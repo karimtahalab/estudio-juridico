@@ -4553,7 +4553,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       '<div class="fc-kv"><div><small>Facturado en '+d.anio+'</small><b class="num">'+fcPE(p.total)+'</b></div><div><small>'+(d.corte<12?'Estimado a diciembre':'Cierre del año')+'</small><b class="num">'+fcPE(p.estDic)+'</b></div>'+
       '<div><small>Promedio por mes</small><b class="num">'+fcPE(p.promedio)+'</b></div><div><small>Comprobantes</small><b class="num">'+p.n+(fcDia(p.ultimo)?' <small>· último '+fcDia(p.ultimo)+'</small>':'')+'</b></div></div></div>'+
       '<div><h4>Mes por mes</h4>'+fcColumnas(p.meses, d, 'Facturación de '+p.nombre+' por mes', 500)+'</div></div>';
-    if (p.partes.length>1) h+='<h4>Por dónde factura</h4><div class="fc-box" style="margin-top:6px">'+fcReparto(p.partes.map(function(x){ var g=fcRama(d, x.ramas[0]); return {ks:x.ramas, l:x.detalle||(g?g.nombre:x.hoja), s:plural(x.n,x.app?'factura':'comprobante',x.app?'facturas':'comprobantes'), m:x.total}; }))+'</div>';
+    if (p.partes.length>1) h+='<h4>Para qué rama facturó</h4><div class="fc-box" style="margin-top:6px">'+fcReparto(p.partes.map(function(x){ var g=fcRama(d, x.ramas[0]); return {ks:x.ramas, l:fcParteTxt(d, x), s:plural(x.n,x.app?'factura':'comprobante',x.app?'facturas':'comprobantes'), m:x.total}; }))+'</div>';
     var av=fcAvisos(d, [p.nombre]).filter(function(t){ return t.indexOf('<b>'+esc(p.nombre)+'</b>')===0; });
     if (av.length) h+='<h4>Para revisar en la planilla</h4><ul class="fc-rev" style="margin-top:6px">'+av.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ul>';
     if (p.usd) h+='<p class="hint">'+plural(p.usd,'comprobante está','comprobantes están')+' en dólares: se toma el importe en pesos que figura en la planilla.</p>';
@@ -4621,19 +4621,29 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       '<ul class="fc-mini">'+ps.slice().sort(function(a,b){ return a.resto-b.resto; }).map(function(p){ var est=FC_EST[p.estado]?p.estado:'margen';
         return '<li class="est-'+est+'"><button data-fcir="'+esc(p.nombre)+'" aria-label="'+esc(p.nombre+': '+(p.resto>=0?'puede facturar '+fcPE(p.resto):'se pasó por '+fcPE(-p.resto))+'. '+FC_EST[est]+'. Ver el detalle')+'"><span class="n">'+esc(p.nombre)+'</span>'+fcBarra(p, d, false, 0)+'<b class="num">'+(p.resto>=0?fcM(p.resto):'−'+fcM(-p.resto).replace('−',''))+'</b></button></li>'; }).join('')+'</ul>';
   }
-  // Quién factura para cada rama y cuánto de su tope anual usó cada uno facturando para ella
+  // Cómo se llama una parte de lo que facturó alguien: la rama, y si sale de su punto de venta o es anterior a tener uno por rama
+  function fcParteTxt(d, x){
+    if (x.otras) return 'Otras ramas';
+    var rs=fcJunta(x.ramas.map(function(k){ var g=fcRama(d, k); return g?g.corto:(FC_NOM[k]||k); }));
+    if (x.pv && x.pv.length) return rs+' · punto de venta '+x.pv.join(' y ');
+    if (x.antes) return rs+' · sin separar (antes del '+fcDia(x.antes)+')';
+    return x.detalle||rs;
+  }
+  // Quién factura para cada rama y cuánto de su tope anual usó cada uno facturando para ella.
+  // «Sin separar»: lo que facturó antes de tener un punto de venta por rama (no se sabe de cuál fue: figura en todas las suyas)
   function fcQuienRama(d){
-    var T=d.tope, P={}, hayComp=false, conApp=[]; d.personas.forEach(function(p){ P[p.nombre]=p; });
+    var T=d.tope, P={}, haySin=false, conApp=[]; d.personas.forEach(function(p){ P[p.nombre]=p; });
     var gs=(d.ramas||[]).filter(function(g){ return g.k!=='OTRAS' && g.k!=='SIN RAMA' && (g.personas||[]).length; }); if (!gs.length) return '';
+    var pc=function(n){ return Math.round(Math.max(0, n)/T.limite*100); };
     var h=gs.map(function(g){
       var ps=g.personas.map(function(n){ return P[n]; }).filter(Boolean);
       return '<div class="fc-qrr"><h3>'+fcPunto(g.k)+esc(g.nombre)+'</h3><div class="fc-qrs">'+ps.map(function(p){
-        var enRama=0, comp=false; (p.partes||[]).forEach(function(x){ if (x.ramas.indexOf(g.k)!==-1){ enRama+=x.total; if (x.ramas.length>1) comp=true; } });
-        var pr=Math.round(Math.max(0, enRama)/T.limite*100), pt=Math.round(Math.max(0, p.total)/T.limite*100), est=FC_EST[p.estado]?p.estado:'margen';
-        if (comp){ hayComp=true; if (p.app && Object.keys(p.app.porRama||{}).length && conApp.indexOf(p)===-1) conApp.push(p); }
-        return '<div class="fc-qrc est-'+est+'" role="img" aria-label="'+esc(p.nombre+': usó el '+pr+' % de su tope facturando para '+g.corto+(comp?' y las otras ramas de su monotributo':'')+(pt!==pr?'; '+pt+' % en total':''))+'"><span class="fc-bar"><i class="fc-fill tot" style="width:'+Math.min(100, pt)+'%"></i><i class="fc-fill" style="width:'+Math.min(100, pr)+'%"></i></span><b>'+esc(p.nombre)+'</b><small><b>'+pr+' %'+(comp?'*':'')+'</b></small>'+(pt!==pr?'<small>'+pt+' % en total</small>':'')+'</div>'; }).join('')+'</div></div>'; }).join('');
-    return '<h2 class="sec-t">Quién factura en cada rama</h2><p class="sec-sub">El porcentaje es lo que cada uno ya usó de su tope anual ('+fcM(T.limite)+') facturando para esa rama.</p><div class="fc-qr">'+h+'</div>'+
-      (hayComp?'<p class="hint">* Factura para más de una rama con el mismo monotributo: el porcentaje es todo lo que usó, porque la planilla de la contadora no dice de qué rama es cada factura.'+(conApp.length?' Según las facturas cargadas en la app en '+d.anio+': '+conApp.map(function(p){ return esc(p.nombre)+' '+fcAppRamasTxt(d, p); }).join('; ')+'.':'')+'</p>':'');
+        var solo=0, junto=0; (p.partes||[]).forEach(function(x){ if (x.ramas.indexOf(g.k)===-1) return; if (x.ramas.length>1) junto+=x.total; else solo+=x.total; });
+        var a=pc(solo), b=pc(junto), pt=pc(p.total), est=FC_EST[p.estado]?p.estado:'margen';
+        if (b){ haySin=true; if (p.app && Object.keys(p.app.porRama||{}).length && conApp.indexOf(p)===-1) conApp.push(p); }
+        return '<div class="fc-qrc est-'+est+'" role="img" aria-label="'+esc(p.nombre+': usó el '+a+' % de su tope facturando para '+g.corto+(b?', más un '+b+' % sin separar por rama':'')+'; '+pt+' % en total')+'"><span class="fc-bar"><i class="fc-fill tot" style="width:'+Math.min(100, pt)+'%"></i>'+(b?'<i class="fc-proy" style="left:'+Math.min(100, a)+'%;width:'+Math.max(0, Math.min(100, a+b)-Math.min(100, a))+'%"></i>':'')+'<i class="fc-fill" style="width:'+Math.min(100, a)+'%"></i></span><b>'+esc(p.nombre)+'</b><small><b>'+a+' %</b></small>'+(b?'<small>+ '+b+' % sin separar</small>':'')+(pt!==a?'<small>'+pt+' % en total</small>':'')+'</div>'; }).join('')+'</div></div>'; }).join('');
+    return '<h2 class="sec-t">Quién factura en cada rama</h2><p class="sec-sub">El porcentaje es lo que cada uno ya usó de su tope anual ('+fcM(T.limite)+') facturando para esa rama. Sale del punto de venta de cada factura.</p><div class="fc-qr">'+h+'</div>'+
+      (haySin?'<p class="hint"><b>Sin separar:</b> lo que facturó antes de tener un punto de venta por rama. No se puede saber de qué rama fue, así que figura en todas las suyas.'+(conApp.length?' Según las facturas cargadas en la app en '+d.anio+': '+conApp.map(function(p){ return esc(p.nombre)+' '+fcAppRamasTxt(d, p); }).join('; ')+'.':'')+'</p>':'');
   }
   // A quién le conviene facturar el importe. Orden: 1) quien queda lejos del tope (menos del 90 %); 2) quien no cambia de categoría con esa factura
   // (no le sube la cuota), del que más margen conserva al que menos; 3) de los que cambian, quien queda en la categoría más baja (la cuota más barata).
