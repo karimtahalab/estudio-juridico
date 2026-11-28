@@ -28,6 +28,7 @@ class Planilla:
             {'fila': 11, 'fecha': '2026-11-03', 'nombre': 'Ana Prueba Gómez', 'tipo': 'In itinere', 'lesion': 'Fractura de muñeca (prueba)', 'atiende': 'Mica', 'app': True},
             {'fila': 12, 'fecha': '2026-11-03', 'nombre': 'Beto Prueba Díaz', 'tipo': 'Accidente de trabajo', 'lesion': 'Lumbalgia (prueba)', 'atiende': 'Cele', 'app': True},
             {'fila': 13, 'fecha': '2026-11-04', 'nombre': 'Caro Prueba Ruiz', 'tipo': 'Accidente de trabajo', 'lesion': 'Hombro (prueba)', 'atiende': 'Mica', 'app': True}]
+        if os.environ.get('ATIENDE_VACIO'): self.clientes[1]['atiende'] = ''
     def foto(self, arg):
         with self.lock:
             return {'rama': 'ART', 'ramas': ['ART', 'LABORAL'], 'modo': 'carga', 'alias': {}, 'periodo': {'tipo': 'semana', 'desde': '2026-11-02', 'hasta': '2026-11-08'},
@@ -96,6 +97,21 @@ def correr(br, vp):
     pg.wait_for_selector('[data-rsabrir]', timeout=40000); pg.click('[data-rsabrir]')
     pg.wait_for_selector('.rs-cli [data-rsconf]', timeout=40000); pg.wait_for_timeout(300)
     res = {'inicio': estado(), 'linea': []}
+    if os.environ.get('ATIENDE_VACIO'):
+        ped_save = lambda: [p for p in ped if p[0] == 'saveFin2']
+        pg.click('.rs-cli [data-rsconf="12"]'); pg.wait_for_timeout(500)
+        res['hoja_atiende_elegido'] = pg.eval_on_selector_all('#sheet.on [data-f2pick^="atiende|"].on', 'bs=>bs.map(b=>b.textContent)')
+        res['hoja_atiende_opciones'] = pg.eval_on_selector_all('#sheet.on [data-f2pick^="atiende|"]', 'bs=>bs.map(b=>b.textContent)')
+        pg.locator('#sheet.on [data-f2pick^="atiende|"]').first.scroll_into_view_if_needed(); shot('atiende_vacio')
+        pg.click('#sheet.on [data-f2save]'); pg.wait_for_timeout(400)
+        res['sin_elegir_toast'] = (pg.text_content('#toast') or '')[:60]; res['sin_elegir_saves'] = len(ped_save()); res['sin_elegir_hoja_abierta'] = bool(pg.query_selector('#sheet.on'))
+        pg.wait_for_timeout(SAVE_MS + 500); res['sin_elegir_planilla_beto'] = dict([c for c in pl.clientes if c['fila'] == 12][0])
+        if pg.query_selector('#sheet.on [data-f2pick="atiende|Cele"]'):
+            pg.click('#sheet.on [data-f2pick="atiende|Cele"]'); pg.wait_for_timeout(200); pg.click('#sheet.on [data-f2save]'); pg.wait_for_timeout(SAVE_MS + 500)
+        res['con_cele_saves'] = len(ped_save()); res['planilla_beto'] = [c for c in pl.clientes if c['fila'] == 12][0]
+        pg.wait_for_timeout(GET_MS + 500); pg.click('.rs-cli [data-rsconf="11"]'); pg.wait_for_timeout(500)
+        res['ana_atiende_elegido'] = pg.eval_on_selector_all('#sheet.on [data-f2pick^="atiende|"].on', 'bs=>bs.map(b=>b.textContent)')
+        res['errores'] = errs; ctx.close(); api_srv.shutdown(); return res
     shot('1_para_confirmar')
     def confirmar(fila):
         pg.click('.rs-cli [data-rsconf="%d"]' % fila); pg.wait_for_timeout(400)
