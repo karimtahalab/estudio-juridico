@@ -7922,7 +7922,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var b=f2Base()||{}, v={}, hoy=nowBA().date;
     f2Campos(sh.tipo).forEach(function(c){
       if (c.tipo==='fecha' && !c.vacio) v[c.k]=hoy;
-      if (c.quien) v[c.k]=f2Alias(state.me&&state.me.nombre, c.ops)||'';
+      if (c.quien && !(sh.confirmar && sh.tipo==='cliente')) v[c.k]=f2Alias(state.me&&state.me.nombre, c.ops)||''; // al confirmar un cliente que anotó la app, quién lo atendió no se completa con quien carga
       if (c.k==='reparto') v[c.k]=(c.ops||[])[0]||'';
       if (c.k==='cuotas') v[c.k]='1';
       if (c.k==='mes1') v[c.k]=(c.ops||[])[+hoy.slice(5,7)-1]||'';
@@ -7979,6 +7979,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function f2Guardar(opts){
     var sh=state.sheet, d=state.draft, cs=f2Campos(sh.tipo); opts=opts||{};
     if (!opts.borrar){ for (var i=0;i<cs.length;i++){ var c=cs[i]; if (c.req && !String(d.v[c.k]||'').trim()){ toast('Completá '+c.label.toLowerCase()+'.', true); return; } } }
+    if (!opts.borrar && sh.confirmar && sh.tipo==='cliente'){ var cq=cs.filter(function(c){ return c.k==='atiende'; })[0]; if (cq && !String(d.v.atiende||'').trim()){ toast('Elegí quién lo atendió.', true); return; } }
     var shC=JSON.parse(JSON.stringify(sh)), dC=JSON.parse(JSON.stringify(d)), rama=f2Rama(), kk=f2Key();
     closeSheet(); toast(opts.borrar?'Borrando…':'Guardando…');
     var pid=(state.f2Pid=(state.f2Pid||0)+1);
