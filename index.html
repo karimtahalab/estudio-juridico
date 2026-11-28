@@ -1095,6 +1095,7 @@ a.save.wa-go svg{width:20px;height:20px}
 .fc-rec{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--green-bg);font-size:14.5px;line-height:1.4}
 .fc-rec svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--green)}
 .fc-rec.no{background:var(--red-bg)}.fc-rec.no svg{color:var(--red)}
+.fc-rec.justo{background:var(--amber-bg)}.fc-rec.justo svg{color:var(--amber)}
 .fc-rec small{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-2)}
 .fc-rec0{color:var(--ink-2)}
 .fc-recb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--green);color:#fff;font-size:11.5px;font-weight:800;vertical-align:2px}
@@ -4639,17 +4640,16 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       var ps=g.personas.map(function(n){ return P[n]; }).filter(Boolean);
       return '<div class="fc-qrr"><h3>'+fcPunto(g.k)+esc(g.nombre)+'</h3><div class="fc-qrs">'+ps.map(function(p){
         var solo=0, junto=0; (p.partes||[]).forEach(function(x){ if (x.ramas.indexOf(g.k)===-1) return; if (x.ramas.length>1) junto+=x.total; else solo+=x.total; });
-        var a=pc(solo), b=pc(junto), pt=pc(p.total), est=FC_EST[p.estado]?p.estado:'margen';
+        var a=pc(solo), b=pc(junto), pt=pc(p.total), est=FC_EST[p.estado]?p.estado:'margen', gr=(a || !b) ? a : b; // gr: el número grande
         if (b){ haySin=true; if (p.app && Object.keys(p.app.porRama||{}).length && conApp.indexOf(p)===-1) conApp.push(p); }
-        return '<div class="fc-qrc est-'+est+'" role="img" aria-label="'+esc(p.nombre+': usó el '+a+' % de su tope facturando para '+g.corto+(b?', más un '+b+' % sin separar por rama':'')+'; '+pt+' % en total')+'"><span class="fc-bar"><i class="fc-fill tot" style="width:'+Math.min(100, pt)+'%"></i>'+(b?'<i class="fc-proy" style="left:'+Math.min(100, a)+'%;width:'+Math.max(0, Math.min(100, a+b)-Math.min(100, a))+'%"></i>':'')+'<i class="fc-fill" style="width:'+Math.min(100, a)+'%"></i></span><b>'+esc(p.nombre)+'</b><small><b>'+a+' %</b></small>'+(b?'<small>+ '+b+' % sin separar</small>':'')+(pt!==a?'<small>'+pt+' % en total</small>':'')+'</div>'; }).join('')+'</div></div>'; }).join('');
-    return '<h2 class="sec-t">Quién factura en cada rama</h2><p class="sec-sub">El porcentaje es lo que cada uno ya usó de su tope anual ('+fcM(T.limite)+') facturando para esa rama. Sale del punto de venta de cada factura.</p><div class="fc-qr">'+h+'</div>'+
-      (haySin?'<p class="hint"><b>Sin separar:</b> lo que facturó antes de tener un punto de venta por rama. No se puede saber de qué rama fue, así que figura en todas las suyas.'+(conApp.length?' Según las facturas cargadas en la app en '+d.anio+': '+conApp.map(function(p){ return esc(p.nombre)+' '+fcAppRamasTxt(d, p); }).join('; ')+'.':'')+'</p>':'');
+        return '<div class="fc-qrc est-'+est+'" role="img" aria-label="'+esc(p.nombre+': usó el '+a+' % de su tope facturando para '+g.corto+(b?(a?', más un '+b+' % sin separar por rama':' (sin separar por rama)'):'')+'; '+pt+' % en total')+'"><span class="fc-bar"><i class="fc-fill tot" style="width:'+Math.min(100, pt)+'%"></i>'+(b?'<i class="fc-proy" style="left:'+Math.min(100, a)+'%;width:'+Math.max(0, Math.min(100, a+b)-Math.min(100, a))+'%"></i>':'')+'<i class="fc-fill" style="width:'+Math.min(100, a)+'%"></i></span><b>'+esc(p.nombre)+'</b><small><b>'+gr+' %</b></small>'+(b?'<small>'+(a?'+ '+b+' % sin separar':'sin separar por rama')+'</small>':'')+(pt!==gr?'<small>'+pt+' % en total</small>':'')+'</div>'; }).join('')+'</div></div>'; }).join('');
+    var hayPv=d.personas.some(function(p){ return (p.partes||[]).some(function(x){ return x.pv && x.pv.length; }); });
+    return '<h2 class="sec-t">Quién factura en cada rama</h2><p class="sec-sub">El porcentaje es lo que cada uno ya usó de su tope anual ('+fcM(T.limite)+') facturando para esa rama.'+(hayPv?' Sale del punto de venta de cada factura.':'')+'</p><div class="fc-qr">'+h+'</div>'+
+      (haySin?'<p class="hint"><b>Sin separar:</b> '+(hayPv?'lo que facturó antes de tener un punto de venta por rama. No se puede saber de qué rama fue, así que figura en todas las suyas.':'factura para más de una rama con el mismo monotributo y todavía no se puede saber de qué rama es cada factura: el porcentaje es todo lo que usó, y se repite en cada una de sus ramas.')+(conApp.length?' Según las facturas cargadas en la app en '+d.anio+': '+conApp.map(function(p){ return esc(p.nombre)+' '+fcAppRamasTxt(d, p); }).join('; ')+'.':'')+'</p>':'');
   }
-  // A quién le conviene facturar el importe. Orden: 1) quien queda lejos del tope (menos del 90 %); 2) quien no cambia de categoría con esa factura
-  // (no le sube la cuota), del que más margen conserva al que menos; 3) de los que cambian, quien queda en la categoría más baja (la cuota más barata).
-  function fcSimOrden(a, b){ return (b.lejos-a.lejos) || (b.igual-a.igual) || (a.igual ? 0 : a.ci-b.ci) || (b.s.resto-a.s.resto); }
-  function fcSimDatos(d, ps, monto){ var idx={}; d.categorias.forEach(function(c, i){ idx[c.cat]=i; });
-    return ps.map(function(p){ var s=fcSimDe(p, d, monto); return {p:p, s:s, igual:(s.cat||'')===(p.cat||''), lejos:s.entra && s.pct<0.9, ci:(s.cat in idx) ? idx[s.cat] : 99}; }); }
+  // A quién le conviene facturar el importe. El único criterio es no pasarse del tope (la H): va primero quien queda con más margen.
+  function fcSimOrden(a, b){ return b.s.resto-a.s.resto; }
+  function fcSimDatos(d, ps, monto){ return ps.map(function(p){ var s=fcSimDe(p, d, monto); return {p:p, s:s, lejos:s.entra && s.pct<0.9}; }); }
   // Si con esa factura cambia de categoría, cuánto le sube la cuota
   function fcSimCuota(p, d, s){ if (!s.entra || !p.cat || !s.cat || s.cat===p.cat) return ''; var a=fcCuota(d, p.cat), b=fcCuota(d, s.cat);
     return ' Sube de la '+p.cat+' a la '+s.cat+(a && b && a!==b ? ': la cuota pasaría de '+fcM(a)+' a '+fcM(b)+' por mes.' : '.'); }
@@ -4661,13 +4661,15 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (sinRama) // sin rama elegida: una sugerencia por rama (cada factura sale por una rama, y en cada una facturan personas distintas)
       return '<span class="fc-rec porrama">'+FC_ICO.margen+'<span><b>Depende de la rama de la factura:</b><ul class="fc-recs">'+V.fs.map(function(g){
         var R=mejor(d.personas.filter(function(p){ return p.ramas.indexOf(g.k)!==-1; })), otros=R.si.slice(1).filter(function(x){ return x.lejos; });
-        return '<li>'+fcPunto(g.k)+'<span><b>'+esc(g.corto)+':</b> '+(R.si.length ? 'conviene <b>'+esc(R.si[0].p.nombre)+'</b>'+(otros.length?'. También '+(otros.length>1?'pueden':'puede')+' '+nom(otros):'') : 'nadie puede facturar '+fcPE(monto)+' sin pasar de la '+T)+'.</span></li>'; }).join('')+'</ul><small>Elegí la rama para ver cómo queda cada uno.</small></span></span>';
+        return '<li>'+fcPunto(g.k)+'<span><b>'+esc(g.corto)+':</b> '+(R.si.length ? 'conviene <b>'+esc(R.si[0].p.nombre)+'</b>'+(R.si[0].lejos?'':' (queda al límite)')+(otros.length?'. Le '+(otros.length>1?'siguen':'sigue')+' '+nom(otros):'') : 'nadie puede facturar '+fcPE(monto)+' sin pasar de la '+T)+'.</span></li>'; }).join('')+'</ul><small>Elegí la rama para ver cómo queda cada uno.</small></span></span>';
     var R=mejor(ps), si=R.si, no=R.no;
     if (!si.length) return '<span class="fc-rec no">'+FC_ICO.pasado+'<span><b>'+(ps.length>1?'Nadie puede':esc(ps[0].nombre)+' no puede')+' facturar '+fcPE(monto)+'</b>'+(V.gs?' para '+esc(V.gs.corto):'')+' sin pasar de la '+T+'.'+(ps.length>1?' Hay que dividirla entre dos o más personas.':'')+'</span></span>';
     var g=si[0], otros=si.slice(1).filter(function(x){ return x.lejos; }), justos=si.slice(1).filter(function(x){ return !x.lejos; });
-    return '<span class="fc-rec">'+FC_ICO.margen+'<span>'+(V.gs?'Para '+esc(V.gs.corto)+', conviene':'Conviene')+' <b>'+esc(g.p.nombre)+'</b>: '+(g.igual?'sigue en la '+esc(g.s.cat||'–'):'pasa a la '+esc(g.s.cat||'–'))+' y le quedan '+fcM(g.s.resto)+' para facturar.'+
-      (otros.length?' También '+(otros.length>1?'pueden':'puede')+' '+nom(otros)+'.':'')+(justos.length?' '+(justos.length>1?'Quedarían':'Quedaría')+' al límite: '+nom(justos)+'.':'')+(no.length?' Se '+(no.length>1?'pasarían':'pasaría')+': '+nom(no)+'.':'')+
-      '<small>Orden: primero quien queda lejos del tope y no cambia de categoría (no le sube la cuota); después, quien queda en la categoría más baja.</small></span></span>';
+    var q=justos.length>1?'quedarían':'quedaría'; // si hasta el primero queda al límite (90 % o más del tope), el cartel va en ámbar y lo dice
+    return '<span class="fc-rec'+(g.lejos?'':' justo')+'">'+(g.lejos?FC_ICO.margen:FC_ICO.cerca)+'<span>'+(V.gs?'Para '+esc(V.gs.corto)+', conviene':'Conviene')+' <b>'+esc(g.p.nombre)+'</b>: es quien queda más lejos del tope de la '+T+
+      (g.lejos ? '. Después de esa factura todavía puede facturar '+fcM(g.s.resto)+'.' : ', y aun así queda al límite: después de esa factura le quedan '+fcM(g.s.resto)+'.')+
+      (otros.length?' Le '+(otros.length>1?'siguen':'sigue')+' '+nom(otros)+'.':'')+(justos.length?' '+(g.lejos ? q.charAt(0).toUpperCase()+q.slice(1) : 'También '+q)+' al límite: '+nom(justos)+'.':'')+(no.length?' Se '+(no.length>1?'pasarían':'pasaría')+': '+nom(no)+'.':'')+
+      '<small>El criterio es no pasarse de la '+T+': va primero quien queda con más margen.</small></span></span>';
   }
   function fcSimTxt(n){ return n ? Math.round(n).toLocaleString('es-AR') : ''; }
   // Quiénes se ven (según la rama elegida arriba)
