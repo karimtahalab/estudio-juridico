@@ -6493,7 +6493,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     call('getFin2', arg).then(function(d){ if (state.f2!==C || !C[k] || C[k].gen!==gen) return;
       // Llegó mientras todavía se está guardando algo: mostraría la lista sin eso. Se deja lo que se ve; al terminar de guardar se pide de nuevo (f2Tras)
       if (!ramaX && (state.f2Pend||0)>0 && C[k].prev){ C[k].espera=true; return; }
-      C[k]=d; if (k!==f2Key()) return; if (enFinanzas()) render(); if (state.sheet && state.sheet.type==='fin2' && !$('sheet').querySelector('[data-f2save]')) renderSheet(); })
+      C[k]=d; if (k!==f2Key()) return; if (enFinanzas()) render(); if (state.sheet && state.sheet.type==='fin2' && !$('sheet').querySelector('[data-f2save],.f2-comp')) renderSheet(); })
       .catch(function(e){ if (state.f2!==C || !C[k] || C[k].gen!==gen) return; if (ramaX && k!==f2Key()){ delete C[k]; return; } C[k]={error:(e&&e.message)||'No se pudieron cargar las finanzas.', prev:prev}; if (enFinanzas()) render(); });
   }
   // Lo que se ve en pantalla de ese período (aunque se esté actualizando atrás)
@@ -6523,6 +6523,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function f2Alias(n, ops){ var al=((f2Base()||{}).alias||{})[n]||[], c=[n].concat(al); for (var i=0;i<c.length;i++) if ((ops||[]).indexOf(c[i])!==-1) return c[i]; return ''; }
   function f2Esmio(v){ var me=state.me&&state.me.nombre; if (!me || !v) return false; return v===me || (((f2Base()||{}).alias||{})[me]||[]).indexOf(v)!==-1; }
   function f2At(tipo, x){ return x.pend ? 'disabled aria-busy="true"' : 'data-f2edit="'+tipo+'|'+x.fila+'"'; }
+  // Gasto compartido: el motor le pone una marca (#C…) en cada rama para poder borrarlo entero. En pantalla no se muestra.
+  var F2_MARCA=/\s*·?\s*#C[0-9A-F]{6}(?![0-9A-Za-z])/;
+  function f2Compartido(o){ return !!o && F2_MARCA.test(String(o.detalle||'')); }
+  function f2SinMarca(s){ return String(s||'').replace(F2_MARCA,'').trim(); }
   function f2Fila(t, icon, tit, sub, monto, attr){
     if (/aria-busy/.test(attr)) sub='⏳ Guardando'+(sub?' · '+sub:'');
     return '<li><button '+attr+'><span class="w"><b>'+icon+' '+esc(tit)+'</b><span>'+esc(sub)+'</span></span><span class="go2 num">'+esc(monto)+'</span></button></li>';
@@ -6823,7 +6827,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       var re=b.retiros||[];
       var reHtml = b.tieneRetiros ? f2Sec('Retiros de honorarios', re.length, re.length?R.retirado:null, '', 'Lo que cada socio sacó de la caja (pestaña Honorarios). La Caja lo descuenta sola.')+
         (re.length ? '<ul class="todo">'+re.map(function(x){ return f2Fila('re','🏦', 'Retiro de '+(x.socio||'socio'), [shortDate(x.fecha), x.sale?'salió de '+x.sale:'', x.mesRep?'reparto de '+String(x.mesRep).toLowerCase():'', x.detalle].filter(Boolean).join(' · '), plata(x.monto), f2At('retiro',x)); }).join('')+'</ul>' : emptyBox('Sin retiros cargados')) : '';
-      body+=ga.length ? '<ul class="todo">'+ga.map(function(g){ return f2Fila('ga','💸', g.categoria||'Gasto', [shortDate(g.fecha), g.pago?'pagó '+g.pago:'', g.reparto && g.propio!==g.monto ? g.reparto+' (total '+plata(g.monto)+')' : '', g.detalle].filter(Boolean).join(' · '), (g.propio==null?plata(g.monto)+' total':plata(g.propio)), f2At('gasto',g)); }).join('')+'</ul>' : emptyBox('Sin gastos cargados');
+      body+=ga.length ? '<ul class="todo">'+ga.map(function(g){ return f2Fila('ga','💸', g.categoria||'Gasto', [shortDate(g.fecha), g.pago?'pagó '+g.pago:'', g.reparto && g.propio!==g.monto ? g.reparto+' (total '+plata(g.monto)+')' : '', f2SinMarca(g.detalle)].filter(Boolean).join(' · '), (g.propio==null?plata(g.monto)+' total':plata(g.propio)), f2At('gasto',g)); }).join('')+'</ul>' : emptyBox('Sin gastos cargados');
       body+=reHtml;
     }
     if (sem) body+='<button class="btn3 f2-share" data-f2share>Compartir el reporte de la semana</button>';
@@ -7013,7 +7017,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       var val=d.v[c.k]==null?'':d.v[c.k], id='f2c'+i, lab='<label for="'+id+'">'+esc(c.label)+(c.req?'':' <small>(opcional)</small>')+'</label>';
       var ayuda=c.ayuda?'<p class="hint" style="margin:4px 2px 0">'+esc(c.ayuda)+'</p>':'';
       var noRep=(c.tipo==='opcion' && c.k==='reparto') ? (((f2Base()||{}).repartoNo)||[]) : [];
-      var noRepH=noRep.length?'<p class="hint f2-norep" style="margin:4px 2px 0">Los repartos apagados también anotan el gasto en otra rama: esos los cargan Karim o Julián.</p>':'';
+      var noRepH=noRep.length?'<p class="hint f2-norep" style="margin:4px 2px 0">Los repartos apagados incluyen una rama que todavía no está en la app.</p>':'';
       if (c.tipo==='opcion' && (c.ops||[]).length && (c.ops||[]).length<=6){
         html+='<div class="field"><span class="lbl">'+esc(c.label)+(c.req?'':' <small>(opcional)</small>')+'</span><div class="pick">'+c.ops.map(function(o){ var on=val===o, no=noRep.indexOf(o)!==-1; return '<button class="'+(on?'on':'')+'" data-f2pick="'+c.k+'|'+esc(o)+'" aria-pressed="'+on+'"'+(no?' disabled':'')+'>'+esc(o)+'</button>'; }).join('')+'</div>'+noRepH+ayuda+'</div>';
       } else if (c.tipo==='opcion'){
@@ -7026,9 +7030,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       }
     });
     if (sh.tipo==='gasto' && d.v.reparto && !/100%|^Solo/.test(d.v.reparto)) html+='<p class="hint">El gasto compartido se anota también en las planillas de las otras ramas, cada una con su parte.</p>';
-    html+='<div class="save-wrap"><button class="save" data-f2save>'+(sh.confirmar?'✔ Confirmar cliente':'Guardar')+'</button>';
+    // Un gasto compartido ya cargado no se corrige (quedaría distinto en cada rama): se borra entero y se carga de nuevo
+    var comp=sh.tipo==='gasto' && sh.fila && f2Compartido((((f2Base()||{}).gastos)||[]).filter(function(g){ return g.fila===sh.fila; })[0]);
+    html+='<div class="save-wrap">'+(comp ? '<p class="note f2-comp" style="margin:0 0 12px">Es un <b>gasto compartido</b>: está anotado en todas las ramas del reparto. Para cambiarlo, borralo (sale de todas) y cargalo de nuevo.</p>' : '<button class="save" data-f2save>'+(sh.confirmar?'✔ Confirmar cliente':'Guardar')+'</button>');
     if (sh.fila && (sh.tipo==='cobro' || sh.tipo==='gasto' || sh.tipo==='factura' || sh.tipo==='retiro')){ var qn=({cobro:'este cobro', gasto:'este gasto', factura:'esta factura', retiro:'este retiro'})[sh.tipo];
-      html+= d.borrar ? '<button class="danger armed" data-f2borrar="2">🗑 Sí, borrar '+qn+' de la planilla</button><button class="link" data-f2borrar="0" style="display:block;margin:10px auto 0">Cancelar</button>' : '<button class="danger" data-f2borrar="1">🗑 Borrar '+qn+'</button>'; }
+      html+= d.borrar ? '<button class="danger armed" data-f2borrar="2">🗑 Sí, borrar '+qn+(comp?' de todas las ramas':' de la planilla')+'</button><button class="link" data-f2borrar="0" style="display:block;margin:10px auto 0">Cancelar</button>' : '<button class="danger" data-f2borrar="1">🗑 Borrar '+qn+'</button>'; }
     if (sh.fila && sh.tipo==='cliente' && sh.confirmar)
       html+= d.borrar ? '<p class="hint" style="margin:14px 2px 0">Sale de la lista de clientes'+(f2Rama()==='ART'?' y de Ingresos ART':'')+'. Hacelo solo si al final no firmó.</p><button class="danger armed" data-f2borrar="2">Sí, sacarlo: no firmó</button><button class="link" data-f2borrar="0" style="display:block;margin:10px auto 0">Cancelar</button>' : '<button class="danger" data-f2borrar="1">No firmó: sacarlo de la lista</button>';
     html+='</div>';
@@ -7047,7 +7053,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     call('saveFin2', {rama:rama, tipo:shC.tipo, datos:dC.v, orig:dC.orig||null, fila:shC.fila||0, borrar:!!opts.borrar, forzar:!!opts.forzar, confirmar:!!shC.confirmar}).then(function(r){
       state.f2Pend=Math.max(0,(state.f2Pend||1)-1);
       if (r && r.duplicado){ f2Volver(kk, copiaD); reabrir(r.duplicado); f2Tras(kk, true); if (enFinanzas()) render(); return; } // no se guardó nada: la fila de "Guardando" se saca
-      toast(opts.borrar?(shC.tipo==='cliente'?'Listo: salió de la lista de clientes':'Borrado de la planilla'):((shC.confirmar?'✔ Cliente confirmado':'✔ Guardado en la planilla')+(r && r.ramas && r.ramas.length>1?' de '+r.ramas.map(function(x){ return F2_RAMA[x]; }).join(', '):'')+(r && r.ingreso && !r.ingreso.error?(r.ingreso.estado==='nuevo'?' y anotado en '+r.ingreso.hoja+' (N° '+r.ingreso.n+')':(shC.confirmar?' y actualizado en '+r.ingreso.hoja:' (ya estaba en '+r.ingreso.hoja+')')):'')));
+      toast(opts.borrar?(shC.tipo==='cliente'?'Listo: salió de la lista de clientes':(r && r.compartido && r.ramas && r.ramas.length>1 ? 'Gasto compartido borrado de '+fcJunta(r.ramas.map(function(x){ return F2_RAMA[x]; })) : 'Borrado de la planilla')):((shC.confirmar?'✔ Cliente confirmado':'✔ Guardado en la planilla')+(r && r.ramas && r.ramas.length>1?' de '+r.ramas.map(function(x){ return F2_RAMA[x]; }).join(', '):'')+(r && r.ingreso && !r.ingreso.error?(r.ingreso.estado==='nuevo'?' y anotado en '+r.ingreso.hoja+' (N° '+r.ingreso.n+')':(shC.confirmar?' y actualizado en '+r.ingreso.hoja:' (ya estaba en '+r.ingreso.hoja+')')):'')));
       f2Listo(kk, pid, r && r.fila);
       f2Tras(kk); if (enFinanzas()) render();
     }).catch(function(e){ state.f2Pend=Math.max(0,(state.f2Pend||1)-1); f2Volver(kk, copiaD); reabrir(null); toast((e&&e.message)||'No se pudo guardar.', true); f2Tras(kk, true); if (enFinanzas()) render(); });
