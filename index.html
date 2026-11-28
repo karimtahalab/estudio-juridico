@@ -1047,6 +1047,16 @@ a.save.wa-go svg{width:20px;height:20px}
 .alta-fila{display:flex;align-items:center;gap:14px;white-space:nowrap}
 .alta-fila b{font-size:26px;letter-spacing:3px;line-height:1.2}
 /* Facturación vista por un socio */
+.fc-pp td.fc-pn{padding-left:14px;font-size:15px;white-space:nowrap;overflow-wrap:normal}
+.fc-esc.fc-pp{table-layout:auto}
+.fc-esc.fc-pp th:nth-child(n),.fc-esc.fc-pp td:nth-child(n){width:auto}
+.fc-esc.fc-pp th:first-child,.fc-esc.fc-pp td:first-child{padding-left:14px;padding-right:12px}
+.fc-pp td.fc-cl small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap}
+.fc-cb{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.fc-cb.sube{background:var(--amber-bg);color:var(--ink)}
+.fc-cb.mal{background:var(--red-bg);color:var(--red)}
+.fc-cb.igual{background:var(--green-bg,var(--paper-2));color:var(--ink)}
+@media (max-width:420px){.fc-cb{white-space:normal}}
 .fc-filtro{margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--blue-bg);font-size:14.5px;line-height:1.4;color:var(--ink)}
 .pick button:disabled{opacity:.42}
 /* Cierre de la semana (intakers) */
@@ -4607,7 +4617,17 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var fuera=ps.filter(function(p){ return !p.cat; });
     if (fuera.length) filas+='<tr class="sobre"><td class="fc-cl"><b>✕</b></td><td class="tp">Fuera del monotributo</td><td><span class="vac">–</span></td><td>'+nombres(fuera, true)+'</td></tr>';
     var sinDato=ps.filter(function(p){ return !p.catActual; }), ritmo=ps.filter(function(p){ return fcRitmoPasa(p, d); });
-    return '<h2 class="sec-t">Categoría actual y proyectada</h2><p class="sec-sub">Actual: la vigente desde la última recategorización. Proyectada: la que le corresponde a cada uno por lo facturado en '+d.anio+' hasta hoy.</p>'+
+    // Una fila por persona: en qué categoría está desde la última recategorización y a cuál va por lo facturado hasta hoy
+    var idx={}; d.categorias.forEach(function(c, i){ idx[c.cat]=i; });
+    var tp=function(l){ var c=d.categorias[idx[l]]; return c?'<small>'+fcM(c.hasta)+'</small>':''; };
+    var porP=ps.map(function(p){
+      var a=p.catActual, b=p.cat, sube=a && b ? idx[b]-idx[a] : 0, fuera=!b, lim=b && idx[b]>idx[T.cat];
+      var cambio=fuera ? '<span class="fc-cb mal">Se pasa</span>' : (!a ? '<span class="fc-cb">Sin dato</span>' : (sube>0 ? '<span class="fc-cb '+(lim?'mal':'sube')+'">▲ Sube '+sube+'</span>' : (sube<0 ? '<span class="fc-cb baja">▼ Baja '+(-sube)+'</span>' : '<span class="fc-cb igual">= Igual</span>')));
+      return '<tr><td class="fc-pn"><b>'+esc(p.nombre)+'</b></td><td class="fc-cl">'+(a?'<b>'+esc(a)+'</b>'+tp(a):'<span class="vac">–</span>')+'</td><td class="fc-cl">'+(b?'<b>'+esc(b)+'</b>'+tp(b):'<b>✕</b>')+'</td><td>'+cambio+'</td></tr>';
+    }).join('');
+    return '<h2 class="sec-t">Categoría de cada uno</h2><p class="sec-sub"><b>Hoy</b>: la que tiene desde la última recategorización. <b>Proyectada</b>: la que le tocaría en la próxima, por lo facturado en '+d.anio+' hasta hoy. Debajo de cada letra, su tope anual.</p>'+
+      '<table class="fc-esc fc-pp"><thead><tr><th scope="col">Quién</th><th scope="col">Hoy</th><th scope="col">Proyectada</th><th scope="col">Cambio</th></tr></thead><tbody>'+porP+'</tbody></table>'+
+      '<h2 class="sec-t" style="margin-top:22px">Topes de cada categoría</h2><p class="sec-sub">La misma información, vista por categoría.</p>'+
       '<table class="fc-esc"><thead><tr><th scope="col"><span class="sr">Categoría</span></th><th scope="col">Tope anual'+(hayCosto?' · cuota mensual':'')+'</th><th scope="col">Actual</th><th scope="col">Proyectada</th></tr></thead><tbody>'+filas+'</tbody></table>'+
       fcArcaTxt(d, state.fc)+
       (ritmo.length?'<div class="fc-aviso" role="note">'+FC_AVISO+'<span>'+(ps.some(function(p){ return p.resto<0; })?'':'Con lo facturado hasta hoy nadie pasa de la '+esc(T.cat)+'. ')+'Si lo que falta del año se factura al ritmo promedio de '+d.anio+', la '+(ritmo.length>1?'pasarían':'pasaría')+' antes de fin de año '+fcJunta(ritmo.map(function(p){ return '<b>'+esc(p.nombre)+'</b>'; }))+'. Es una estimación.</span></div>':'')+
