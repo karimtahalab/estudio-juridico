@@ -1030,7 +1030,89 @@ a.save.wa-go svg{width:20px;height:20px}
 .wg-bq.wg-cli{background:color-mix(in srgb,var(--blue) 16%,var(--paper));color:var(--blue);border-left:3px solid var(--blue);border-radius:6px;opacity:1;justify-content:flex-start;padding:0 3px;overflow:hidden}
 .wg-bq.wg-cli span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.15;text-align:left;font-size:12px}
 .wg-bq.wg-cli b{font-weight:800}
-.lk.lk-cli{white-space:nowrap}
+/* Agenda: anotar una visita o bloquear, debajo del título del día */
+.ag-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.ag-acc-b{display:flex;align-items:center;gap:9px;min-height:54px;padding:8px 12px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;text-align:left;color:var(--ink)}
+.ag-acc-b>.ic{font-size:20px;flex:none;line-height:1}
+.ag-acc-b svg{width:20px;height:20px;flex:none;color:var(--ink-2)}
+.ag-acc-b b{display:block;font-size:14.5px;font-weight:800;line-height:1.15}
+.ag-acc-b small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px;line-height:1.15}
+.ag-acc-b.cli{box-shadow:0 0 0 1.5px var(--blue) inset;background:color-mix(in srgb,var(--blue) 7%,var(--paper))}
+.ag-acc-b.cli b{color:var(--blue)}
+@media (max-width:359px){.ag-acc-b small{display:none}}
+/* Alta con clave */
+.pin.pin-alta{letter-spacing:8px;font-size:28px}
+.alta-box{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px;padding:9px 14px;border-radius:12px;background:var(--amber-bg);color:var(--ink);text-align:left}
+.alta-box small{font-weight:600;color:var(--ink-2)}
+.alta-fila{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.alta-fila b{font-size:26px;letter-spacing:3px;line-height:1.2}
+/* Facturación vista por un socio */
+.fc-pp td.fc-pn{padding-left:14px;font-size:15px;white-space:nowrap;overflow-wrap:normal}
+.fc-esc.fc-pp{table-layout:auto}
+.fc-esc.fc-pp th:nth-child(n),.fc-esc.fc-pp td:nth-child(n){width:auto}
+.fc-esc.fc-pp th:first-child,.fc-esc.fc-pp td:first-child{padding-left:14px;padding-right:12px}
+.fc-pp td.fc-cl small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap}
+.fc-cb{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.fc-cb.sube{background:var(--amber-bg);color:var(--ink)}
+.fc-cb.mal{background:var(--red-bg);color:var(--red)}
+.fc-cb.igual{background:var(--green-bg,var(--paper-2));color:var(--ink)}
+@media (max-width:420px){.fc-cb{white-space:normal}}
+.fc-tabs{display:flex;gap:2px;margin:12px 0 2px;border-bottom:1px solid var(--line)}
+.fc-tabs button{flex:1 1 0;min-width:0;padding:11px 2px 10px;font-weight:700;font-size:14px;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.fc-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.fc-tabs .ct{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--amber);color:#fff;font-size:11.5px;font-weight:800;vertical-align:1px}
+@media (max-width:380px){.fc-tabs button{font-size:13px}}
+.fc-al{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.fc-al li{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;font-size:14.5px;line-height:1.4;color:var(--ink)}
+.fc-al li svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--ink-2)}
+.fc-al li.a3{background:var(--red-bg);box-shadow:none}.fc-al li.a3 svg{color:var(--red)}
+.fc-al li.a2{background:var(--amber-bg);box-shadow:none}.fc-al li.a2 svg{color:var(--amber)}
+.fc-al li.a0 svg{color:var(--green)}
+.fc-mini{list-style:none;margin:8px 0 0;padding:2px 0;background:var(--paper);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line) inset}
+.fc-mini li+li{border-top:1px solid var(--line)}
+.fc-mini button{display:grid;grid-template-columns:72px 1fr 86px;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 14px;text-align:left;color:var(--ink)}
+.fc-mini .n{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-mini b{font-size:15px;font-weight:800;white-space:nowrap;text-align:right}
+.fc-mini .est-pasado b,.fc-mini li.est-pasado b{color:var(--red)}
+@media (min-width:700px){.fc-mini button{grid-template-columns:120px 1fr 110px}}
+.fc-qr{display:grid;gap:8px;margin-top:8px}
+.fc-qrr{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line) inset;padding:13px 14px 13px}
+.fc-qrr h3{margin:0 0 11px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+.fc-qrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}
+.fc-qrc{min-width:0;text-align:center}
+.fc-qrc .fc-bar{height:10px}
+.fc-qrc .fc-fill.tot{opacity:.3}
+.fc-qrc>b{display:block;margin-top:6px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-qrc small{display:block;font-size:12px;color:var(--ink-2);line-height:1.35}
+.fc-qrc small b{font-weight:800;color:var(--ink);font-size:15px}
+@media (min-width:700px){.fc-qrs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.fc-simg{margin:0 0 13px}
+.fc-simg>b{display:block;font-size:13.5px;margin-bottom:7px}
+.fc-simgs{display:flex;flex-wrap:wrap;gap:6px}
+.fc-recs{list-style:none;margin:7px 0 2px;padding:0;display:grid;gap:6px}
+.fc-recs li{display:flex;gap:8px;align-items:baseline}
+.fc-recs .fc-dot{flex:none}
+.fc-rec{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--green-bg);font-size:14.5px;line-height:1.4}
+.fc-rec svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--green)}
+.fc-rec.no{background:var(--red-bg)}.fc-rec.no svg{color:var(--red)}
+.fc-rec.justo{background:var(--amber-bg)}.fc-rec.justo svg{color:var(--amber)}
+.fc-rec small{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-2)}
+.fc-rec0{color:var(--ink-2)}
+.fc-recb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--green);color:#fff;font-size:11.5px;font-weight:800;vertical-align:2px}
+.fc-p.rec{box-shadow:0 0 0 2px var(--green) inset;border-radius:14px}
+.fc-row.consim .fc-cat{display:none}
+.fc-cu{display:block;margin-top:4px;font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.fc-filtro{margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--blue-bg);font-size:14.5px;line-height:1.4;color:var(--ink)}
+.pick button:disabled{opacity:.42}
+/* Cierre de la semana (intakers) */
+.rc-box{display:flex;flex-direction:column;gap:6px;margin:18px 0 4px;padding:14px;border-radius:var(--r-lg);background:var(--paper);box-shadow:0 0 0 1.5px var(--amber) inset}
+.rc-box.ok{box-shadow:0 0 0 1.5px var(--green) inset}
+.rc-box>b{font-size:17px}
+.rc-box>span{font-size:14.5px;color:var(--ink-2)}
+.rc-box .save{margin-top:8px}
+.rc-box .link{margin-top:2px}
+.rc-est{display:block;margin-top:8px;font-weight:700;color:var(--ink)}
+.rc-est.ok{color:var(--green)}
 .cli-acts{display:flex;gap:8px;margin-top:12px}
 .cli-acts .btn3{margin-top:0;flex:1;text-decoration:none;color:var(--ink)}
 .rt-lnk{background:none;border:0;padding:0;color:var(--mint-ink);font-weight:700;text-decoration:underline;font-size:inherit}
@@ -1656,7 +1738,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
 
   /* ---------- servidor ---------- */
   // Lo que cambia la agenda o los leads: mientras algo de esto está en camino, una actualización no pisa lo que se ve
-  var ESCRIBE={saveAction:1, saveResumenes:1, deshacerResultado:1, agendar:1, reagendaSinDia:1, derivar:1, agendarNuevo:1, cambiarFase:1, editarDatos:1, agregarNota:1, saveBloqueo:1, deleteBloqueo:1, pedirInterna:1, responderInterna:1, derivarMarca:1, saveDisponibilidad:1};
+  var ESCRIBE={guardarSemana:1, saveAction:1, saveResumenes:1, deshacerResultado:1, agendar:1, reagendaSinDia:1, derivar:1, agendarNuevo:1, cambiarFase:1, editarDatos:1, agregarNota:1, saveBloqueo:1, deleteBloqueo:1, pedirInterna:1, responderInterna:1, derivarMarca:1, saveDisponibilidad:1};
   // Lo que se puede repetir sin duplicar nada: si se corta internet o el servidor no contesta, se reintenta solo antes de avisar
   var REINTENTA={getData:1, saveAction:1, cambiarFase:1, saveResumenes:1, editarDatos:1, deshacerResultado:1};
   // Finanzas: cada pedido lleva la llave (PIN de finanzas). Vive solo en la memoria de la app: al cerrarla, se vuelve a pedir
@@ -1947,13 +2029,21 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       cta+
     '</li>';
   }
+  // Debajo del título del día: anotar la visita de un cliente (no es consulta) o bloquear un horario
+  function agAcciones(d){
+    if (!bqPersonas().length) return '';
+    return '<div class="ag-acc"><button class="ag-acc-b cli" data-nuevocli="'+d+'"><span class="ic" aria-hidden="true">👤</span><span><b>Anotar visita de cliente</b><small>No cuenta como consulta</small></span></button>'+
+      '<button class="ag-acc-b" data-nuevo="'+d+'">'+I.lock+'<span><b>Bloquear horario</b><small>No se agenda ahí</small></span></button></div>';
+  }
+  // A quién le puede anotar algo en la agenda cada uno: administración e intakers, a cualquiera de los que ven; el resto, solo a sí mismo
+  function bqPersonas(){ var ps=personas(), yo=state.me&&state.me.nombre; return (rol()==='admin' || puede('confirmar')) ? ps : ps.filter(function(p){ return p===yo; }); }
   function bqRow(b, o){
     o = o || {};
     if (esCli(b)){ var c=cliDe(b);
       return '<li class="it bq cli">'+
-        '<button class="it-main" data-bloq="'+esc(b.id)+'" aria-label="Ver turno con '+esc(c.nombre)+'">'+
+        '<button class="it-main" data-bloq="'+esc(b.id)+'" aria-label="Ver la visita de '+esc(c.nombre)+'">'+
           '<span class="tm num">'+(o.showDate?'<small>'+shortDate(b.fecha)+'</small>':'')+esc(b.desde)+'<span class="to">a '+esc(b.hasta)+'</span></span>'+
-          '<span class="tx"><span class="nm">👤 '+esc(c.nombre)+'</span><span class="bq-note"><b class="cli-tag">Cliente</b> no es consulta'+(c.nota?' · '+esc(c.nota):'')+'</span></span>'+
+          '<span class="tx"><span class="nm">👤 '+esc(c.nombre)+'</span><span class="bq-note"><b class="cli-tag">Visita de cliente</b> no es consulta'+(c.nota?' · '+esc(c.nota):'')+'</span></span>'+
         '</button>'+(c.tel?'<span class="it-acts"><a class="ib" href="'+telHref(c.tel)+'" target="_top" aria-label="Llamar a '+esc(c.nombre)+'">'+I.call+'</a><a class="ib wa" href="'+waHref(c.tel)+'" target="_blank" rel="noopener" aria-label="WhatsApp a '+esc(c.nombre)+'">'+I.chat+'</a></span>':'<span></span>')+'</li>';
     }
     var rail = b.todoDia ? '<span style="font-size:17px">Todo<br>el día</span>' : esc(b.desde)+'<span class="to">a '+esc(b.hasta)+'</span>';
@@ -2013,7 +2103,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (cur!=='todas' && !c[cur]) cur = state.chip[view] = 'todas';
     return '<div class="chips" role="tablist" aria-label="Filtrar">'+defs.filter(function(d){ return d[0]==='todas' || c[d[0]]; }).map(function(d){
       return '<button class="chip'+(cur===d[0]?' on':'')+'" data-chip="'+view+':'+d[0]+'" role="tab" aria-selected="'+(cur===d[0])+'">'+d[1]+' <b class="num">'+c[d[0]]+'</b></button>';
-    }).join('')+(withBlock?'<button class="chip add" data-nuevo="'+withBlock+'">'+I.lock+'Bloquear horario</button><button class="chip add" data-nuevocli="'+withBlock+'">👤 Turno con cliente</button>':'')+'</div>';
+    }).join('')+(withBlock?'<button class="chip add" data-nuevo="'+withBlock+'">'+I.lock+'Bloquear horario</button><button class="chip add" data-nuevocli="'+withBlock+'">👤 Visita de cliente</button>':'')+'</div>';
   }
   function applyChip(view, items){
     var cur = state.chip[view]||'todas';
@@ -2062,7 +2152,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (!items.length && !bqs.length){
       var man=nextHabil(d), nMan=onDate(man).length;
       body += emptyBox('Hoy no hay consultas', '', nMan?'<button class="go" data-view="manana">Ver '+(man===addDays(d,1)?'mañana':shortDate(man))+': '+plural(nMan,'consulta','consultas')+'</button>':'') +
-        '<div class="chips" style="justify-content:center"><button class="chip add" data-nuevo="'+d+'">'+I.lock+'Bloquear horario</button><button class="chip add" data-nuevocli="'+d+'">👤 Turno con cliente</button></div>';
+        agAcciones(d);
     } else {
       body += chips('hoy',items,d) + (docket(shown,{nowLine:all, blocks: all?bqs:[]}) || emptyBox('Nada en este filtro'));
     }
@@ -2073,7 +2163,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var lab = d===addDays(today,1) ? 'Mañana' : 'Próximo día hábil';
     var conf = items.filter(function(l){ return confFinal(l)==='Confirmó'; }).length;
     var body = (items.length||bqs.length) ? chips('manana',items,d) + (docket(shown,{blocks: all?bqs:[]}) || emptyBox('Nada en este filtro'))
-      : emptyBox('No hay consultas ese día') + '<div class="chips" style="justify-content:center"><button class="chip add" data-nuevo="'+d+'">'+I.lock+'Bloquear horario</button><button class="chip add" data-nuevocli="'+d+'">👤 Turno con cliente</button></div>';
+      : emptyBox('No hay consultas ese día') + agAcciones(d);
     return { h1:DIAS[dow(d)]+' '+dnum(d)+' de '+MESES[mnum(d)], p:lab+(items.length?', '+plural(items.length,'consulta','consultas')+', '+conf+' '+(conf===1?'confirmó':'confirmaron'):''), extra:seg(), body:body };
   }
 
@@ -2111,7 +2201,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         '<span class="dw">'+DIAS_C[dow(x.d)]+'</span><span class="dn num">'+dnum(x.d)+'</span><span class="dc">'+cnt+bqMarcas(x.bq)+'</span>'+miniBar(x.items)+'</button>';
     }).join('')+'</div>';
     var shown=applyChip('semana',selItems), allChip=state.chip.semana==='todas';
-    var body = tiles + '<h2 class="sec-t">'+longDate(sel)+(sel===today?', hoy':'')+'<button class="lk" data-nuevo="'+sel+'">'+I.lock+'Bloquear</button><button class="lk lk-cli" data-nuevocli="'+sel+'">👤 Cliente</button></h2>' +
+    var body = tiles + '<h2 class="sec-t">'+longDate(sel)+(sel===today?', hoy':'')+'</h2>'+agAcciones(sel) +
       ((selItems.length||selBq.length) ? (selItems.length?chips('semana',selItems):'') + (docket(shown,{nowLine: sel===today && allChip, blocks: allChip?selBq:[]}) || emptyBox('Nada en este filtro')) : emptyBox('Sin consultas este día'));
     return { h1:'Semana', p:plural(all.length,'consulta','consultas')+' en total', extra:seg()+weekNav(), body:body };
   }
@@ -2143,7 +2233,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var shown=applyChip('semana',selItems), allChip=state.chip.semana==='todas';
     var conf=selItems.filter(function(l){ return confFinal(l)==='Confirmó'; }).length;
     var body=novBanner()+tiles+(sel===today && selItems.length ? heroHoy(selItems) : '')+
-      '<h2 class="sec-t">'+(et ? et+', '+longDate(sel).toLowerCase() : longDate(sel))+'<button class="lk" data-nuevo="'+sel+'">'+I.lock+'Bloquear</button><button class="lk lk-cli" data-nuevocli="'+sel+'">👤 Cliente</button></h2>'+
+      '<h2 class="sec-t">'+(et ? et+', '+longDate(sel).toLowerCase() : longDate(sel))+'</h2>'+agAcciones(sel)+
       ((selItems.length||selBq.length) ? (selItems.length?chips('semana',selItems):'') + (docket(shown,{nowLine: sel===today && allChip, blocks: allChip?selBq:[]}) || emptyBox('Nada en este filtro')) : emptyBox('Sin consultas este día'));
     return { h1:'Agenda', p:(et||cap(DIAS[dow(sel)]))+' '+dnum(sel)+(selItems.length ? ', '+plural(selItems.length,'consulta','consultas')+(sel>=today ? ', '+conf+' '+(conf===1?'confirmó':'confirmaron') : '') : ''), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:deBoton()+body };
   }
@@ -2289,7 +2379,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       var who = state.abog!=='Todas' ? state.abog : ((state.data.user&&state.data.user.abogada)||'');
       var hh = Math.min(19, Math.max(8, Math.ceil((nowBA().min+1)/30)*30/60|0));
       state.draft={ abogada:who, fecha:sh.fecha||nowBA().date, todoDia:false, desde:('0'+hh).slice(-2)+':00', hasta:('0'+(hh+1)).slice(-2)+':00', aclaracion:'' };
-      if (sh.cliente){ var yoCli=state.me&&state.me.nombre; state.draft.cliente=true; state.draft.nombre=''; state.draft.tel=''; state.draft.nota=''; state.draft.hasta=cliMas(state.draft.desde, 30); if (yoCli && personas().indexOf(yoCli)!==-1) state.draft.abogada=yoCli; else if (personas().length===1) state.draft.abogada=personas()[0]; }
+      if (sh.cliente){ var yoCli=state.me&&state.me.nombre; state.draft.cliente=true; state.draft.nombre=''; state.draft.tel=''; state.draft.nota=''; state.draft.hasta=cliMas(state.draft.desde, 30); var bpC=bqPersonas(); if (yoCli && bpC.indexOf(yoCli)!==-1) state.draft.abogada=yoCli; else if (bpC.indexOf(state.draft.abogada)===-1) state.draft.abogada=bpC.length===1?bpC[0]:''; }
+      else { var bpN=bqPersonas(); if (bpN.indexOf(state.draft.abogada)===-1) state.draft.abogada=bpN.length===1?bpN[0]:''; } // bloquear: solo a quien le puede bloquear
     }
     if (sh.type==='bloq') state.draft={ armed:false };
     if (sh.type==='pegar') state.draft={ step:'paste', text:'', items:[] };
@@ -2507,7 +2598,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   function sheetNuevo(){
     if (state.draft && state.draft.cliente) return sheetCli();
-    var d=state.draft, ppl=personas();
+    var d=state.draft, ppl=bqPersonas();
     var html = '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Bloquear horario</h2><p class="hint" style="margin:4px 0 0">Los intakers lo ven en la pestaña BLOQUEOS de la planilla y no agendan en ese horario.</p></div><button class="close" data-close aria-label="Cerrar">'+I.x+'</button></div>';
     html += '<div class="field"><span class="lbl">¿Quién no está disponible?</span><div class="pick" role="radiogroup">'+ppl.map(function(p){
       var ramas=(state.data.ramasPorPersona||{})[p]; var sub = ramas ? ramas.map(ramaLabel).join(' y ') : '';
@@ -2553,9 +2644,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function cliMas(h, min){ var m=hmin(h); if (m===null) return h; m=Math.max(0, Math.min(m+min, 23*60+30)); return ('0'+(m/60|0)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
   function bqMarcas(bq){ var c=bq.filter(esCli).length, o=bq.length-c; return (o?' 🔒':'')+(c?' 👤':''); }
   function sheetCli(){
-    var d=state.draft, ppl=personas();
-    var html = '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Turno con un cliente</h2><p class="hint" style="margin:4px 0 0">Para alguien que ya es cliente. Se ve en la agenda y no cuenta como consulta agendada en ningún reporte. En ese horario no se agendan consultas.</p></div><button class="close" data-close aria-label="Cerrar">'+I.x+'</button></div>';
-    if (ppl.length>1 || !d.abogada) html += '<div class="field"><span class="lbl">¿Con quién es el turno?</span><div class="pick" role="radiogroup">'+ppl.map(function(p){
+    var d=state.draft, ppl=bqPersonas();
+    var html = '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Visita de un cliente</h2><p class="hint" style="margin:4px 0 0">Para alguien que ya es cliente y viene al estudio: a firmar, a traer papeles, a sacarse una duda. Se ve en la agenda, no cuenta como consulta en ningún reporte y en ese horario no se agendan consultas.</p></div><button class="close" data-close aria-label="Cerrar">'+I.x+'</button></div>';
+    if (ppl.length>1 || !d.abogada) html += '<div class="field"><span class="lbl">¿A quién viene a ver?</span><div class="pick" role="radiogroup">'+ppl.map(function(p){
       return '<button data-bqwho="'+esc(p)+'" class="'+(d.abogada===p?'on':'')+'" role="radio" aria-checked="'+(d.abogada===p)+'">'+esc(p)+'</button>'; }).join('')+'</div></div>';
     html += '<div class="field"><label for="cliNom">Cliente</label><input class="inp" id="cliNom" type="text" autocomplete="off" placeholder="Nombre y apellido" value="'+esc(d.nombre||'')+'"></div>';
     html += '<div class="field"><label for="cliTel">Teléfono <small>(opcional)</small></label><input class="inp" id="cliTel" type="tel" inputmode="tel" autocomplete="off" placeholder="Ej.: 261 555 1234" value="'+esc(d.tel||'')+'"></div>';
@@ -2564,21 +2655,21 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     html += '<div class="field"><label for="cliNota">¿A qué viene? <small>(opcional)</small></label><textarea id="cliNota" style="margin-top:0" placeholder="Ej.: firma el poder, trae papeles, pregunta por su causa">'+esc(d.nota||'')+'</textarea></div>';
     var ch = choques(d);
     if (ch.length) html += '<div class="warn">Ojo: '+esc(d.abogada)+' ya tiene '+plural(ch.length,'consulta','consultas')+' en ese horario: '+ch.map(function(l){ return esc(l.hora)+' '+esc(l.nombre); }).join(', ')+'.</div>';
-    var err = !d.abogada ? 'Elegí con quién es' : (d.hasta<=d.desde ? 'La hora de fin tiene que ser después de la de inicio' : '');
-    html += '<div class="save-wrap"><button class="save" data-savebq '+(err?'disabled':'')+'>'+(err||'Anotar turno')+'</button></div>';
+    var err = !d.abogada ? 'Elegí a quién viene a ver' : (d.hasta<=d.desde ? 'La hora de fin tiene que ser después de la de inicio' : '');
+    html += '<div class="save-wrap"><button class="save" data-savebq '+(err?'disabled':'')+'>'+(err||'Anotar visita')+'</button></div>';
     return html;
   }
   function sheetCliVer(b){
     var c=cliDe(b);
-    var html = head(esc(b.desde), 'a '+esc(b.hasta), '👤 '+esc(c.nombre), '<p class="hint" style="margin:6px 0 0">'+longDate(b.fecha)+' · turno con cliente de '+esc(b.abogada)+'. No cuenta como consulta.</p>');
+    var html = head(esc(b.desde), 'a '+esc(b.hasta), '👤 '+esc(c.nombre), '<p class="hint" style="margin:6px 0 0">'+longDate(b.fecha)+' · visita de un cliente de '+esc(b.abogada)+'. No cuenta como consulta.</p>');
     html += '<div class="blk"><div class="box">'+
       (c.nota?'<div class="kv stack"><span>A qué viene</span><b>'+esc(c.nota)+'</b></div>':'')+
       (c.tel?'<div class="kv"><span>Teléfono</span><b>'+esc(c.tel)+'</b></div>':'')+
       (b.creadoPor?'<div class="kv"><span>Lo anotó</span><b>'+esc(b.creadoPor)+'</b></div>':'')+
-      (!c.nota && !c.tel && !b.creadoPor?'<div class="kv"><span>Turno</span><b>Con un cliente del estudio</b></div>':'')+
+      (!c.nota && !c.tel && !b.creadoPor?'<div class="kv"><span>Visita</span><b>De un cliente del estudio</b></div>':'')+
     '</div></div>';
     if (c.tel) html += '<div class="cli-acts"><a class="btn3" href="'+telHref(c.tel)+'" target="_top">'+I.call+' Llamar</a><a class="btn3" href="'+waHref(c.tel)+'" target="_blank" rel="noopener">'+I.chat+' WhatsApp</a></div>';
-    html += '<button class="danger'+(state.draft&&state.draft.armed?' armed':'')+'" data-delbq>'+(state.draft&&state.draft.armed?'Tocá de nuevo para sacarlo':'Sacar este turno de la agenda')+'</button>';
+    html += '<button class="danger'+(state.draft&&state.draft.armed?' armed':'')+'" data-delbq>'+(state.draft&&state.draft.armed?'Tocá de nuevo para sacarla':'Sacar esta visita de la agenda')+'</button>';
     return html;
   }
   document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-nuevocli]'); if (!t) return; openSheet({type:'nuevo', fecha:t.getAttribute('data-nuevocli'), cliente:true}); });
@@ -2588,8 +2679,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     busySheet(true);
     call('saveBloqueo',{fecha:d.fecha, desde:d.desde, hasta:d.hasta, todoDia:cli?false:d.todoDia, abogada:d.abogada, aclaracion:cli?cliAclaracion(d):d.aclaracion}).then(function(list){
       state.data.bloqueos = list || state.data.bloqueos;
-      closeSheet(); render(); toast(cli?'👤 Turno anotado en la agenda':'🔒 Horario bloqueado');
-    }).catch(function(e){ renderSheet(); toast(e.message||(cli?'No se pudo anotar el turno.':'No se pudo guardar el bloqueo.'), true); });
+      closeSheet(); render(); toast(cli?'👤 Visita anotada en la agenda':'🔒 Horario bloqueado');
+    }).catch(function(e){ renderSheet(); toast(e.message||(cli?'No se pudo anotar la visita.':'No se pudo guardar el bloqueo.'), true); });
   }
   function sheetBloq(){
     var b=findBloq(state.sheet.id); if (!b) return null;
@@ -2609,7 +2700,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     busySheet(true);
     call('deleteBloqueo', {id:b.id}).then(function(list){
       state.data.bloqueos = list || state.data.bloqueos;
-      closeSheet(); render(); toast(esCli(b)?'Turno sacado de la agenda':'Bloqueo eliminado');
+      closeSheet(); render(); toast(esCli(b)?'Visita sacada de la agenda':'Bloqueo eliminado');
     }).catch(function(e){ renderSheet(); toast(e.message||'No se pudo eliminar.', true); });
   }
 
@@ -3219,6 +3310,12 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var eq=(state.data&&state.data.equipo)||state.equipo||[], cur=state.me&&state.me.nombre, L=state.login||(state.login={});
     var cerrar=(state.sheet.first && !state.me)?'':'<button class="close" data-close aria-label="Cerrar">'+I.x+'</button>';
     if (L.n){
+      // Alta con clave: antes de elegir el PIN, la clave de un solo uso que genera administración
+      if (L.crear && L.alta && !L.claveOk) return '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Hola, '+esc(L.n)+'</h2><p class="hint" style="margin:4px 0 0">Es la primera vez que entrás. Escribí la <b>clave de alta</b> de 6 números que te pasaron Karim o Julián. Después elegís tu PIN.</p></div>'+cerrar+'</div>'+
+        '<div class="pin-wrap"><input id="alta" class="pin pin-alta num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="Clave de alta de 6 números" value="'+esc(L.clave||'')+'">'+
+        (L.err?'<p class="pin-err" role="alert">'+esc(L.err)+'</p>':'')+
+        '<button class="save" data-pinok>Seguir</button><button class="dv-lnk" data-pinback>Elegir otro nombre</button>'+
+        '<p class="hint" style="text-align:center;margin-top:8px">¿No la tenés? Pedísela a Karim o a Julián: la generan en Equipo y PINs.</p></div>';
       var tit=L.crear ? (L.paso2?'Repetí el PIN para confirmarlo.':'Es la primera vez que entrás: elegí un PIN de 4 números. Lo vas a usar para entrar desde cualquier celular o compu.') : 'Poné tu PIN de 4 números.';
       return '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Hola, '+esc(L.n)+'</h2><p class="hint" style="margin:4px 0 0">'+tit+'</p></div>'+cerrar+'</div>'+
         '<div class="pin-wrap"><input id="pin" class="pin num" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN de 4 números"'+(L.busy?' disabled':'')+'>'+
@@ -3236,7 +3333,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var pines=state.me && state.me.rol==='admin' && state.data && state.data.pines;
     if (pines){
       html += '<p class="grp-lbl">PIN de cada persona</p><div class="box pin-list">'+pines.map(function(x){ var conf=L.reset===x.nombre;
-        return '<div class="kv"><span>'+esc(x.nombre)+'</span><b>'+(x.tiene?'✓ Tiene PIN':'Todavía no creó el suyo')+
+        return '<div class="kv"><span>'+esc(x.nombre)+'</span><b>'+(x.tiene?'✓ Tiene PIN':'Todavía no creó el suyo')+(x.alta && !x.tiene ? altaHtml(x, L) : '')+
           (x.tiene && x.nombre!==cur ? ' <button class="mini'+(conf?' warn':'')+'" data-pinreset="'+esc(x.nombre)+'">'+(conf?'¿Seguro? Tocá de nuevo':'Resetear')+'</button>' : '')+
           (x.bloqueado ? '<br><span class="pin-bloq">'+(x.fijo?'Bloqueado por intentos':'Bloqueado 15 min')+'</span> <button class="mini" data-pindesbloq="'+esc(x.nombre)+'">Desbloquear</button>' : '')+
           (x.fin ? '<br><small class="fin-pin">🔒 Finanzas: '+(x.fin.bloqueado?'<span class="pin-bloq">bloqueado</span>':(x.fin.tiene?'✓ tiene PIN':'sin crear'))+'</small>'+((x.fin.tiene||x.fin.bloqueado) && x.nombre!==cur ? ' <button class="mini'+(L.freset===x.nombre?' warn':'')+'" data-finpinreset="'+esc(x.nombre)+'">'+(L.freset===x.nombre?'¿Seguro? Tocá de nuevo':'Resetear')+'</button>':'') : '')+'</b></div>'; }).join('')+'</div>'+
@@ -3245,31 +3342,50 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (state.me && !soloPin) html += '<button class="dv-lnk" data-salir>Salir de la app en este dispositivo</button>';
     return html+'<div style="height:12px"></div>';
   }
+  // Alta con clave (la contadora): administración genera una clave de un solo uso y se la pasa; con esa clave crea su PIN
+  function altaHtml(x, L){
+    var c=L.altaClave && L.altaClave.n===x.nombre ? L.altaClave : null;
+    if (c) return '<br><span class="alta-box"><small>Clave de alta de '+esc(x.nombre)+'</small><span class="alta-fila"><b class="num">'+esc(c.clave)+'</b><button class="mini" data-copiar="'+esc(c.clave)+'">Copiar</button></span></span><br><small class="fin-pin">Pasásela a '+esc(x.nombre)+' junto con el link de la app. Vale '+c.dias+' días, sirve una sola vez y no se vuelve a mostrar.</small>';
+    return '<br><small class="fin-pin">🔑 Entra con una clave de alta: '+(x.alta.vigente?'generada, todavía sin usar':'sin generar')+'</small> <button class="mini" data-altaclave="'+esc(x.nombre)+'"'+(L.altaBusy?' disabled':'')+'>'+(L.altaBusy?'Generando…':(x.alta.vigente?'Generar otra':'Generar clave'))+'</button>';
+  }
+  function altaClaveUI(n){
+    var L=state.login||(state.login={}); if (L.altaBusy) return; L.altaBusy=true; renderSheet();
+    call('altaClave', {nombre:n}).then(function(r){ L.altaBusy=false; L.altaClave={n:r.nombre, clave:r.clave, dias:r.dias}; if (state.data && r.pines) state.data.pines=r.pines; if (state.sheet && state.sheet.type==='yo') renderSheet(); })
+      .catch(function(e){ L.altaBusy=false; if (state.sheet && state.sheet.type==='yo') renderSheet(); toast((e&&e.message)||'No se pudo generar la clave.', true); });
+  }
+  document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-altaclave]'); if (!t) return; altaClaveUI(t.getAttribute('data-altaclave')); });
   /* ---------- Ingreso con PIN ---------- */
   function yoElegir(n){
     // La lista del equipo ya dice si cada uno tiene PIN: la pantalla correcta aparece al instante
-    var e=((state.equipo||[]).filter(function(x){ return x.nombre===n; })[0])||{}, L=state.login={n:n};
+    var e=((state.equipo||[]).filter(function(x){ return x.nombre===n; })[0])||{}, L=state.login={n:n, alta:!!e.alta};
     if (typeof e.tiene==='boolean'){ L.crear=!e.tiene; L.paso2=false; renderSheet(); focusPin(); return; }
     renderSheet(); focusPin();
     call('tienePin', {nombre:n}).then(function(t){
       if (state.login!==L || L.busy || L.crear===!t) return;
       var p=$('pin'), v=p?p.value:''; L.crear=!t; L.paso2=false; renderSheet();
-      var p2=$('pin'); if (p2){ p2.value=v; p2.focus(); } // lo que ya escribió no se borra
+      var p2=$('pin'); if (p2){ p2.value=v; p2.focus(); } else focusPin(); // lo que ya escribió no se borra
     }).catch(function(){});
   }
-  function focusPin(){ setTimeout(function(){ var p=$('pin'); if (p){ p.value=''; p.focus(); } }, 60); }
+  function focusPin(){ setTimeout(function(){ var p=$('pin'); if (p){ p.value=''; p.focus(); return; } var a=$('alta'); if (a) a.focus(); }, 60); } // en el paso de la clave de alta, el foco va ahí
   function pinOk(){
     var L=state.login||{}, inp=$('pin'), v=inp?inp.value.trim():''; if (!L.n || L.busy) return;
+    if (L.crear && L.alta && !L.claveOk){ // paso de la clave de alta
+      var ia=$('alta'), cv=ia?String(ia.value||'').replace(/\D/g,''):'';
+      if (!/^\d{6}$/.test(cv)){ L.err='La clave de alta tiene 6 números.'; L.clave=cv; renderSheet(); var ia2=$('alta'); if (ia2) ia2.focus(); return; }
+      L.clave=cv; L.claveOk=true; L.err=null; renderSheet(); focusPin(); return;
+    }
     if (!/^\d{4}$/.test(v)){ L.err='Son 4 números.'; renderSheet(); focusPin(); return; }
     L.err=null;
     if (L.crear && !L.paso2){ L.pin1=v; L.paso2=true; renderSheet(); focusPin(); return; }
     if (L.crear && v!==L.pin1){ L.err='No coinciden. Elegí el PIN de nuevo.'; L.paso2=false; L.pin1=null; renderSheet(); focusPin(); return; }
     L.busy=true; renderSheet();
-    call(L.crear?'crearPin':'login', {nombre:L.n, pin:v}).then(function(r){
+    call(L.crear?'crearPin':'login', {nombre:L.n, pin:v, clave:(L.crear && L.alta) ? L.clave : undefined}).then(function(r){
       L.busy=false;
       if (r && r.crear){ L.crear=true; L.paso2=false; L.err=null; renderSheet(); focusPin(); return; }
       store('tok', r.tok); state.login={}; pickYo(r.nombre);
-    }).catch(function(e){ L.busy=false; L.err=(e&&e.message)||'No se pudo entrar.'; if (L.crear){ L.paso2=false; L.pin1=null; } renderSheet(); focusPin(); });
+    }).catch(function(e){ L.busy=false; L.err=(e&&e.message)||'No se pudo entrar.'; if (L.crear){ L.paso2=false; L.pin1=null; }
+      if (L.crear && /clave de alta/i.test(L.err)){ L.alta=true; L.claveOk=false; renderSheet(); var ia=$('alta'); if (ia){ ia.focus(); ia.select(); } return; } // vuelve a pedir la clave
+      renderSheet(); focusPin(); });
   }
   function abrirIngreso(){
     if (state.sheet && state.sheet.type==='yo') return;
@@ -3318,6 +3434,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     call('resetPin', {nombre:n}).then(function(p){ if (state.data) state.data.pines=p; if (state.sheet && state.sheet.type==='yo') renderSheet(); render(); toast('Listo: '+n+' crea un PIN nuevo la próxima vez que entre.'); })
       .catch(function(e){ if (x && antes){ x.tiene=antes.tiene; x.bloqueado=antes.bloqueado; x.fijo=antes.fijo; } if (state.sheet && state.sheet.type==='yo') renderSheet(); toast((e&&e.message)||'No se pudo resetear.', true); });
   }
+  // Clave de alta: solo números; con los 6, sigue sola
+  document.addEventListener('input', function(ev){
+    if (!ev.target || ev.target.id!=='alta') return;
+    var v=String(ev.target.value||'').replace(/\D/g,'').slice(0,6); if (v!==ev.target.value) ev.target.value=v;
+    var L=state.login||{}; if (L.err && v.length){ L.err=null; var er=document.querySelector('#sheet .pin-err'); if (er) er.remove(); }
+    if (v.length===6) setTimeout(function(){ var L2=state.login||{}; if ($('alta') && !L2.claveOk) pinOk(); }, 150);
+  });
+  document.addEventListener('keydown', function(ev){ if (ev.key==='Enter' && ev.target && ev.target.id==='alta'){ ev.preventDefault(); pinOk(); } });
   // PIN: al llegar a 4 números sigue solo (sin tocar "Entrar")
   document.addEventListener('input', function(ev){
     if (!ev.target || ev.target.id!=='pin') return;
@@ -4075,7 +4199,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     });
     html+='</tbody></table></div>';
     var notas=[];
-    if (!ca) notas.push('Los intakers todavía no cargaron esta semana en CARGA SEMANAL.');
+    if (!ca) notas.push(ctrl ? 'Los intakers todavía no cargaron esta semana en CARGA SEMANAL.' : 'Esta rama todavía no está guardada en CARGA SEMANAL.');
     else {
       var s=['reag','ns','vnf','firm'].reduce(function(t,k){ return t+(repNum(ca,k)||0); },0), cc=repNum(ca,'cons');
       if (cc!==null && s!==cc) notas.push('En CARGA SEMANAL las cuentas no cierran: pidieron reagendar + no vinieron + no firmaron + firmaron suman '+s+', pero en consultas pusieron '+cc+'. Tendrían que dar lo mismo.');
@@ -4270,10 +4394,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var FC_AVISO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.5v5.5M12 16.4h.01"/></svg>';
   var FC_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';
   var FC_FLECHA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>';
+  var FC_NOM={TRANSITO:'Tránsito', ART:'ART', LABORAL:'Laboral', PARTICULARES:'Particulares', OTRAS:'Otras ramas', 'SIN RAMA':'Sin rama'}; // nombre de una rama que no está entre las que se ven
   var FC_COL={TRANSITO:'t', ART:'a', LABORAL:'l'}; // color de cada rama (las demás, gris)
   function fcPuede(){ return !!P().facturacion; }
   function fcConLlave(){ return !!(state.data && state.data.finAcceso); } // quien tiene Finanzas entra con la misma llave
-  function enFacturacion(){ return state.view==='facturacion' || (state.view==='reportes' && state.repModo==='factura'); }
+  function enFacturacion(){ return state.view==='facturacion' || (state.view==='reportes' && state.repModo==='factura') || (state.view==='finanzas' && state.f2Per==='factura'); }
   function fcLoad(fresco){
     var prev=state.fc||{}; if (prev.cargando) return;
     var yo=state.me&&state.me.nombre, mio=state.fc={cargando:true, d:prev.d, quien:yo};
@@ -4383,7 +4508,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var A=d.app;
     if (A && !nombres){
       if ((A.sinPersona||[]).length) out.push('En Finanzas de la app hay facturas a nombre de <b>'+fcJunta(A.sinPersona.map(esc))+'</b>, que no '+(A.sinPersona.length>1?'son contribuyentes':'es contribuyente')+' de la planilla de la contadora: no se suman acá. Revisá «Quién facturó».');
-      if ((A.errores||[]).length) out.push('Para sumar lo que se carga en la app falta la pestaña de facturación en la planilla contable de '+fcJunta(A.errores.map(function(k){ var g=fcRama(d, k); return '<b>'+(g?esc(g.corto):esc(k))+'</b>'; }))+'.');
+      if ((A.errores||[]).length) out.push('Para sumar lo que se carga en la app falta la pestaña de facturación en la planilla contable de '+fcJunta(A.errores.map(function(k){ var g=fcRama(d, k); return '<b>'+(g?esc(g.corto):esc(FC_NOM[k]||k))+'</b>'; }))+'.');
     }
     return out;
   }
@@ -4391,7 +4516,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function fcAppPend(p){ return p.app && p.app.pend>0 ? p.app.pend : 0; }
   function fcAppTot(d, ps){ return ps.reduce(function(a,p){ return a+fcAppPend(p); },0); }
   // Cuánto cargó en la app para cada rama en el año: «ART $ 1,2 M · Laboral $ 0,5 M»
-  function fcAppRamasTxt(d, p){ var R=(p.app&&p.app.porRama)||{}; return Object.keys(R).sort(function(a,b){ return R[b]-R[a]; }).map(function(k){ var g=fcRama(d, k); return (g?esc(g.corto):esc(k))+' '+fcM(R[k]); }).join(' · '); }
+  function fcAppRamasTxt(d, p){ var R=(p.app&&p.app.porRama)||{}; return Object.keys(R).sort(function(a,b){ return R[b]-R[a]; }).map(function(k){ var g=fcRama(d, k); return (g?esc(g.corto):esc(FC_NOM[k]||k))+' '+fcM(R[k]); }).join(' · '); }
   function fcCatP(p){ return p.cat || 'Fuera'; } // proyectada: por lo facturado hasta hoy
   // ¿Pasaría el tope a diciembre si lo que falta del año se factura al ritmo promedio? (es una estimación, no la proyectada)
   function fcRitmoPasa(p, d){ return d.corte<12 && p.resto>=0 && p.estDic>d.tope.limite+0.5; }
@@ -4429,7 +4554,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       '<div class="fc-kv"><div><small>Facturado en '+d.anio+'</small><b class="num">'+fcPE(p.total)+'</b></div><div><small>'+(d.corte<12?'Estimado a diciembre':'Cierre del año')+'</small><b class="num">'+fcPE(p.estDic)+'</b></div>'+
       '<div><small>Promedio por mes</small><b class="num">'+fcPE(p.promedio)+'</b></div><div><small>Comprobantes</small><b class="num">'+p.n+(fcDia(p.ultimo)?' <small>· último '+fcDia(p.ultimo)+'</small>':'')+'</b></div></div></div>'+
       '<div><h4>Mes por mes</h4>'+fcColumnas(p.meses, d, 'Facturación de '+p.nombre+' por mes', 500)+'</div></div>';
-    if (p.partes.length>1) h+='<h4>Por dónde factura</h4><div class="fc-box" style="margin-top:6px">'+fcReparto(p.partes.map(function(x){ var g=fcRama(d, x.ramas[0]); return {ks:x.ramas, l:x.detalle||(g?g.nombre:x.hoja), s:plural(x.n,x.app?'factura':'comprobante',x.app?'facturas':'comprobantes'), m:x.total}; }))+'</div>';
+    if (p.partes.length>1) h+='<h4>Para qué rama facturó</h4><div class="fc-box" style="margin-top:6px">'+fcReparto(p.partes.map(function(x){ var g=fcRama(d, x.ramas[0]); return {ks:x.ramas, l:fcParteTxt(d, x), s:plural(x.n,x.app?'factura':'comprobante',x.app?'facturas':'comprobantes'), m:x.total}; }))+'</div>';
     var av=fcAvisos(d, [p.nombre]).filter(function(t){ return t.indexOf('<b>'+esc(p.nombre)+'</b>')===0; });
     if (av.length) h+='<h4>Para revisar en la planilla</h4><ul class="fc-rev" style="margin-top:6px">'+av.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ul>';
     if (p.usd) h+='<p class="hint">'+plural(p.usd,'comprobante está','comprobantes están')+' en dólares: se toma el importe en pesos que figura en la planilla.</p>';
@@ -4444,17 +4569,17 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var extra = monto ? '<i class="fc-add" style="left:'+(pct*100).toFixed(2)+'%;width:'+((pm-pct)*100).toFixed(2)+'%"></i>' : (enLista && d.corte<12 && pp>pct ? '<i class="fc-proy" style="left:'+(pct*100).toFixed(2)+'%;width:'+((pp-pct)*100).toFixed(2)+'%"></i>' : '');
     return '<span class="fc-bar">'+extra+'<i class="fc-fill" style="width:'+(pct*100).toFixed(2)+'%"></i>'+tks+'</span>';
   }
-  function fcFila(p, d, abierto, monto){
+  function fcFila(p, d, abierto, monto, rec){
     var T=d.tope, est=FC_EST[p.estado]?p.estado:'margen';
-    var rs=p.ramas.map(function(k){ var g=fcRama(d, k); return '<span>'+fcPunto(k)+esc(g?g.corto:k)+'</span>'; }).join('');
+    var rs=p.ramas.map(function(k){ var g=fcRama(d, k); return '<span>'+fcPunto(k)+esc(g?g.corto:(FC_NOM[k]||k))+'</span>'; }).join('');
     var pc=Math.round(p.total/T.limite*100), sim='', sTxt='';
     var fig=p.resto>=0 ? '<small>Puede facturar</small><b>'+fcM(p.resto)+'</b><small>sin pasar de la '+esc(T.cat)+'</small>' : '<small>Se pasó de la '+esc(T.cat)+' por</small><b>'+fcM(-p.resto)+'</b>';
     if (monto){ var s=fcSimDe(p, d, monto);
       sTxt=s.entra ? 'Con '+fcM(monto)+' más queda en la '+(s.cat||'–')+' y todavía puede facturar '+fcM(s.resto)+'.' : (p.resto<0 ? 'Ya pasó la '+T.cat+': con '+fcM(monto)+' más quedaría '+fcM(-s.resto)+' por encima del tope.' : 'Con '+fcM(monto)+' más se pasa de la '+T.cat+' por '+fcM(-s.resto)+'.');
-      sim='<span class="fc-simr '+(s.entra?(s.pct>=0.9?'justo':'ok'):'no')+'">'+(s.entra?(s.pct>=0.9?FC_ICO.cerca:FC_ICO.margen):FC_ICO.pasado)+'<span>'+(s.entra ? 'Con '+fcM(monto)+' más queda en la <b>'+esc(s.cat||'–')+'</b> y todavía puede facturar <b>'+fcM(s.resto)+'</b>.' : (p.resto<0 ? 'Ya pasó la '+esc(T.cat)+': con '+fcM(monto)+' más quedaría <b>'+fcM(-s.resto)+' por encima</b> del tope.' : 'Con '+fcM(monto)+' más <b>se pasa de la '+esc(T.cat)+'</b> por '+fcM(-s.resto)+'.'))+'</span></span>'; }
+      sim='<span class="fc-simr '+(s.entra?(s.pct>=0.9?'justo':'ok'):'no')+'">'+(s.entra?(s.pct>=0.9?FC_ICO.cerca:FC_ICO.margen):FC_ICO.pasado)+'<span>'+(s.entra ? 'Con '+fcM(monto)+' más queda en la <b>'+esc(s.cat||'–')+'</b> y todavía puede facturar <b>'+fcM(s.resto)+'</b>.'+esc(fcSimCuota(p, d, s)) : (p.resto<0 ? 'Ya pasó la '+esc(T.cat)+': con '+fcM(monto)+' más quedaría <b>'+fcM(-s.resto)+' por encima</b> del tope.' : 'Con '+fcM(monto)+' más <b>se pasa de la '+esc(T.cat)+'</b> por '+fcM(-s.resto)+'.'))+'</span></span>'; }
     var aria=p.nombre+': facturó '+fcPE(p.total)+', el '+pc+' % del tope de la '+T.cat+'. '+(p.resto>=0?'Puede facturar '+fcPE(p.resto)+' más sin pasar de la '+T.cat:'Se pasó de la '+T.cat+' por '+fcPE(-p.resto))+(fcAppPend(p)?'. Incluye '+fcPE(p.app.pend)+' cargados en la app':'')+'. Categoría actual '+(p.catActual||'sin dato')+', proyectada '+(p.cat||'fuera del monotributo')+'. '+(fcSaltaAntes(p, d)?'Con '+fcPE(p.restoCat)+' más pasa a la '+p.catSig+'. ':'')+(fcRitmoPasa(p, d)?fcRitmoTxt(p)+'. ':'')+FC_EST[est]+'.'+(sTxt?' '+sTxt:'');
-    return '<li class="fc-p est-'+est+(abierto?' on':'')+'"><button class="fc-row'+(sim?' consim':'')+'" data-fcopen="'+esc(p.nombre)+'" aria-expanded="'+(!!abierto)+'" aria-label="'+esc(aria)+'">'+
-      '<span class="fc-who"><b>'+esc(p.nombre)+I.chev+'</b><small>'+rs+(fcAppPend(p)?'<span class="fc-appb">+ '+fcM(p.app.pend)+' de la app</span>':'')+'</small></span>'+
+    return '<li class="fc-p est-'+est+(abierto?' on':'')+(rec?' rec':'')+'"><button class="fc-row'+(sim?' consim':'')+'" data-fcopen="'+esc(p.nombre)+'" aria-expanded="'+(!!abierto)+'" aria-label="'+esc((rec?'Conviene. ':'')+aria)+'">'+
+      '<span class="fc-who"><b>'+esc(p.nombre)+I.chev+(rec?'<span class="fc-recb">Conviene</span>':'')+'</b><small>'+rs+(fcAppPend(p)?'<span class="fc-appb">+ '+fcM(p.app.pend)+' de la app</span>':'')+'</small></span>'+
       '<span class="fc-fig">'+fig+'</span>'+
       fcBarra(p, d, true, monto)+fcCats(p, d)+
       '<span class="fc-meta"><span class="fc-fact"><span>Facturó '+fcM(p.total)+'</span><i> · </i><span>'+pc+' % del tope</span></span><span class="fc-st">'+FC_ICO[est]+FC_EST[est]+'</span></span>'+sim+
@@ -4463,17 +4588,88 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   // La lista entera (el renglón de las letras y una fila por persona). Va aparte para poder redibujarla sola mientras se escribe un importe
   function fcListaHtml(d, ps, monto){
     var T=d.tope, eje=d.categorias.filter(function(c){ return c.hasta<=T.limite+1; }).map(function(c){ return '<i style="left:'+(c.desde/T.limite*100).toFixed(2)+'%;width:'+((c.hasta-c.desde)/T.limite*100).toFixed(2)+'%">'+esc(c.cat)+'</i>'; }).join('');
-    return '<li class="fc-eje" aria-hidden="true"><span class="lbl">Categoría del monotributo</span><span class="ej">'+eje+'</span></li>'+ps.map(function(p){ return fcFila(p, d, state.fcOpen===p.nombre, monto); }).join('');
+    return '<li class="fc-eje" aria-hidden="true"><span class="lbl">Categoría del monotributo</span><span class="ej">'+eje+'</span></li>'+(function(){
+      var orden=ps.slice(), conv='';
+      if (monto){ var X={}; fcSimDatos(d, ps, monto).forEach(function(x){ X[x.p.nombre]=x; });
+        orden.sort(function(a,b){ var x=X[a.nombre], y=X[b.nombre]; return (y.s.entra-x.s.entra) || (x.s.entra ? fcSimOrden(x, y) : b.resto-a.resto); });
+        var V=fcVista(d); if (orden.length>1 && X[orden[0].nombre].s.entra && (V.sel || V.fs.length<2)) conv=orden[0].nombre; }
+      else orden.sort(function(a,b){ return b.resto-a.resto; });
+      return orden.map(function(p){ return fcFila(p, d, state.fcOpen===p.nombre, monto, p.nombre===conv); }).join('');
+    })();
   }
-  // Quiénes pueden facturar el importe que se está probando
+  var FC_TABS=[['resumen','Resumen'],['quien','Facturar'],['cats','Categorías'],['control','Detalle']];
+  function fcTabSel(){ var t=state.fcTab; return FC_TABS.some(function(x){ return x[0]===t; }) ? t : 'resumen'; }
+  function fcTabs(tab, nRev){ return '<div class="fc-tabs" role="tablist" aria-label="Qué ver de la facturación">'+FC_TABS.map(function(x){ return '<button data-fctab="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'" role="tab" aria-selected="'+(tab===x[0])+'">'+x[1]+(x[0]==='control' && nRev?'<span class="ct" aria-label="'+nRev+' para revisar">'+nRev+'</span>':'')+'</button>'; }).join('')+'</div>'; }
+  function fcKpiCierre(d){ var dias=fcDiasCierre(d);
+    return dias>0 ? '<div class="fc-kpi"><h3>Cierre del año</h3><b>'+dias+(dias===1?' día':' días')+'</b><small>Lo facturado hasta el 31 de diciembre es lo que cuenta para la recategorización de febrero.</small></div>'
+                  : '<div class="fc-kpi"><h3>Año cerrado</h3><b>'+d.anio+'</b><small>Lo facturado en el año es lo que cuenta para la recategorización.</small></div>'; }
+  // Lo que hay que mirar hoy, una línea por cosa y lo más grave primero
+  function fcAlertas(d, ps, suben){
+    var T=d.tope, L=[], grave=0, add=function(n, ico, h){ if (n>=2) grave++; L.push('<li class="a'+n+'">'+ico+'<span>'+h+'</span></li>'); };
+    ps.forEach(function(p){ if (p.resto<0) add(3, FC_ICO.pasado, '<b>'+esc(p.nombre)+' se pasó de la '+esc(T.cat)+'</b> por '+fcM(-p.resto)+'. Lo que falte facturar este año conviene que salga a nombre de otro.'); });
+    ps.forEach(function(p){ if (p.resto>=0 && p.estado==='limite') add(3, FC_ICO.limite, '<b>'+esc(p.nombre)+' está al límite de la '+esc(T.cat)+'</b>: le quedan '+fcM(p.resto)+(fcRitmoPasa(p, d)?', y a su ritmo los factura en '+fcTiempoTxt(p.margenMeses||0):'')+'.'); });
+    ps.forEach(function(p){ if (p.estado==='cerca') add(2, FC_ICO.cerca, '<b>'+esc(p.nombre)+' está cerca del tope</b>: le quedan '+fcM(p.resto)+'.'); });
+    suben.forEach(function(p){ var ca=fcCuota(d, p.catActual), cb=p.cat?fcCuota(d, p.cat):0;
+      add(2, FC_ICO.cerca, '<b>'+esc(p.nombre)+' sube de categoría</b> en la próxima recategorización: de la '+esc(p.catActual)+' a '+(p.cat?'la '+esc(p.cat):'fuera del monotributo')+(ca && cb && cb!==ca?'. La cuota pasa de '+fcM(ca)+' a '+fcM(cb)+' por mes':'')+'.'); });
+    var app=fcAppTot(d, ps); if (app) add(1, FC_ICO.margen, 'Hay '+fcM(app)+' cargados en la app que la contadora todavía no pasó a su planilla. Ya están sumados acá.');
+    if (!grave) L.unshift('<li class="a0">'+FC_ICO.margen+'<span><b>Todo en orden.</b> Nadie está cerca del tope de la '+esc(T.cat)+' ni sube de categoría.</span></li>');
+    return '<h2 class="sec-t">Para tener en cuenta</h2><ul class="fc-al">'+L.join('')+'</ul>';
+  }
+  // Todos de un vistazo, del que menos margen tiene al que más. Tocar a uno abre su detalle en «Facturar»
+  function fcMini(d, ps){
+    var T=d.tope;
+    return '<h2 class="sec-t">Cuánto puede facturar cada uno</h2><p class="sec-sub">Lo que le queda a cada uno en '+d.anio+' sin pasar de la '+esc(T.cat)+' ('+fcM(T.limite)+' al año por persona). La barra es lo que ya facturó. Tocá a alguien para ver su detalle.</p>'+
+      '<ul class="fc-mini">'+ps.slice().sort(function(a,b){ return a.resto-b.resto; }).map(function(p){ var est=FC_EST[p.estado]?p.estado:'margen';
+        return '<li class="est-'+est+'"><button data-fcir="'+esc(p.nombre)+'" aria-label="'+esc(p.nombre+': '+(p.resto>=0?'puede facturar '+fcPE(p.resto):'se pasó por '+fcPE(-p.resto))+'. '+FC_EST[est]+'. Ver el detalle')+'"><span class="n">'+esc(p.nombre)+'</span>'+fcBarra(p, d, false, 0)+'<b class="num">'+(p.resto>=0?fcM(p.resto):'−'+fcM(-p.resto).replace('−',''))+'</b></button></li>'; }).join('')+'</ul>';
+  }
+  // Cómo se llama una parte de lo que facturó alguien: la rama, y si sale de su punto de venta o es anterior a tener uno por rama
+  function fcParteTxt(d, x){
+    if (x.otras) return 'Otras ramas';
+    var rs=fcJunta(x.ramas.map(function(k){ var g=fcRama(d, k); return g?g.corto:(FC_NOM[k]||k); }));
+    if (x.pv && x.pv.length) return rs+' · punto de venta '+x.pv.join(' y ');
+    if (x.antes) return rs+' · sin separar (antes del '+fcDia(x.antes)+')';
+    return x.detalle||rs;
+  }
+  // Quién factura para cada rama y cuánto de su tope anual usó cada uno facturando para ella.
+  // «Sin separar»: lo que facturó antes de tener un punto de venta por rama (no se sabe de cuál fue: figura en todas las suyas)
+  function fcQuienRama(d){
+    var T=d.tope, P={}, haySin=false, conApp=[]; d.personas.forEach(function(p){ P[p.nombre]=p; });
+    var gs=(d.ramas||[]).filter(function(g){ return g.k!=='OTRAS' && g.k!=='SIN RAMA' && (g.personas||[]).length; }); if (!gs.length) return '';
+    var pc=function(n){ return Math.round(Math.max(0, n)/T.limite*100); };
+    var h=gs.map(function(g){
+      var ps=g.personas.map(function(n){ return P[n]; }).filter(Boolean);
+      return '<div class="fc-qrr"><h3>'+fcPunto(g.k)+esc(g.nombre)+'</h3><div class="fc-qrs">'+ps.map(function(p){
+        var solo=0, junto=0; (p.partes||[]).forEach(function(x){ if (x.ramas.indexOf(g.k)===-1) return; if (x.ramas.length>1) junto+=x.total; else solo+=x.total; });
+        var a=pc(solo), b=pc(junto), pt=pc(p.total), est=FC_EST[p.estado]?p.estado:'margen', gr=(a || !b) ? a : b; // gr: el número grande
+        if (b){ haySin=true; if (p.app && Object.keys(p.app.porRama||{}).length && conApp.indexOf(p)===-1) conApp.push(p); }
+        return '<div class="fc-qrc est-'+est+'" role="img" aria-label="'+esc(p.nombre+': usó el '+a+' % de su tope facturando para '+g.corto+(b?(a?', más un '+b+' % sin separar por rama':' (sin separar por rama)'):'')+'; '+pt+' % en total')+'"><span class="fc-bar"><i class="fc-fill tot" style="width:'+Math.min(100, pt)+'%"></i>'+(b?'<i class="fc-proy" style="left:'+Math.min(100, a)+'%;width:'+Math.max(0, Math.min(100, a+b)-Math.min(100, a))+'%"></i>':'')+'<i class="fc-fill" style="width:'+Math.min(100, a)+'%"></i></span><b>'+esc(p.nombre)+'</b><small><b>'+gr+' %</b></small>'+(b?'<small>'+(a?'+ '+b+' % sin separar':'sin separar por rama')+'</small>':'')+(pt!==gr?'<small>'+pt+' % en total</small>':'')+'</div>'; }).join('')+'</div></div>'; }).join('');
+    var hayPv=d.personas.some(function(p){ return (p.partes||[]).some(function(x){ return x.pv && x.pv.length; }); });
+    return '<h2 class="sec-t">Quién factura en cada rama</h2><p class="sec-sub">El porcentaje es lo que cada uno ya usó de su tope anual ('+fcM(T.limite)+') facturando para esa rama.'+(hayPv?' Sale del punto de venta de cada factura.':'')+'</p><div class="fc-qr">'+h+'</div>'+
+      (haySin?'<p class="hint"><b>Sin separar:</b> '+(hayPv?'lo que facturó antes de tener un punto de venta por rama. No se puede saber de qué rama fue, así que figura en todas las suyas.':'factura para más de una rama con el mismo monotributo y todavía no se puede saber de qué rama es cada factura: el porcentaje es todo lo que usó, y se repite en cada una de sus ramas.')+(conApp.length?' Según las facturas cargadas en la app en '+d.anio+': '+conApp.map(function(p){ return esc(p.nombre)+' '+fcAppRamasTxt(d, p); }).join('; ')+'.':'')+'</p>':'');
+  }
+  // A quién le conviene facturar el importe. El único criterio es no pasarse del tope (la H): va primero quien queda con más margen.
+  function fcSimOrden(a, b){ return b.s.resto-a.s.resto; }
+  function fcSimDatos(d, ps, monto){ return ps.map(function(p){ var s=fcSimDe(p, d, monto); return {p:p, s:s, lejos:s.entra && s.pct<0.9}; }); }
+  // Si con esa factura cambia de categoría, cuánto le sube la cuota
+  function fcSimCuota(p, d, s){ if (!s.entra || !p.cat || !s.cat || s.cat===p.cat) return ''; var a=fcCuota(d, p.cat), b=fcCuota(d, s.cat);
+    return ' Sube de la '+p.cat+' a la '+s.cat+(a && b && a!==b ? ': la cuota pasaría de '+fcM(a)+' a '+fcM(b)+' por mes.' : '.'); }
   function fcSimResumen(d, ps, monto){
-    if (!monto) return '';
-    var si=[], no=[];
-    ps.slice().sort(function(a,b){ return b.resto-a.resto; }).forEach(function(p){ (fcSimDe(p, d, monto).entra?si:no).push(esc(p.nombre)); });
-    var T=esc(d.tope.cat), m='<b>'+fcPE(monto)+'</b>';
-    if (!si.length) return (ps.length>1?'Nadie puede':esc(ps[0].nombre)+' no puede')+' facturar '+m+' sin pasar de la '+T+'.';
-    if (!no.length) return (ps.length>1?'Cualquiera de los '+ps.length:si[0])+' puede facturar '+m+' sin pasar de la '+T+'.';
-    return '<b>'+si.length+' de '+ps.length+'</b> '+(si.length>1?'pueden':'puede')+' facturar '+m+' sin pasar de la '+T+(si.length>1?' (cada uno por separado)':'')+': '+fcJunta(si)+'. Se '+(no.length>1?'pasarían':'pasaría')+' '+fcJunta(no)+'.';
+    var V=fcVista(d), sinRama=!V.sel && V.fs.length>1, T=esc(d.tope.cat);
+    if (!monto) return '<span class="fc-rec0">'+(sinRama?'Elegí la rama y poné el importe: te digo a nombre de quién conviene.':'Poné el importe y te digo a nombre de quién conviene. Sin importe, la lista va del que más margen tiene al que menos.')+'</span>';
+    var nom=function(xs){ return fcJunta(xs.map(function(x){ return esc(x.p.nombre); })); };
+    var mejor=function(qs){ var X=fcSimDatos(d, qs, monto); return {si:X.filter(function(x){ return x.s.entra; }).sort(fcSimOrden), no:X.filter(function(x){ return !x.s.entra; })}; };
+    if (sinRama) // sin rama elegida: una sugerencia por rama (cada factura sale por una rama, y en cada una facturan personas distintas)
+      return '<span class="fc-rec porrama">'+FC_ICO.margen+'<span><b>Depende de la rama de la factura:</b><ul class="fc-recs">'+V.fs.map(function(g){
+        var R=mejor(d.personas.filter(function(p){ return p.ramas.indexOf(g.k)!==-1; })), otros=R.si.slice(1).filter(function(x){ return x.lejos; });
+        return '<li>'+fcPunto(g.k)+'<span><b>'+esc(g.corto)+':</b> '+(R.si.length ? 'conviene <b>'+esc(R.si[0].p.nombre)+'</b>'+(R.si[0].lejos?'':' (queda al límite)')+(otros.length?'. Le '+(otros.length>1?'siguen':'sigue')+' '+nom(otros):'') : 'nadie puede facturar '+fcPE(monto)+' sin pasar de la '+T)+'.</span></li>'; }).join('')+'</ul><small>Elegí la rama para ver cómo queda cada uno.</small></span></span>';
+    var R=mejor(ps), si=R.si, no=R.no;
+    if (!si.length) return '<span class="fc-rec no">'+FC_ICO.pasado+'<span><b>'+(ps.length>1?'Nadie puede':esc(ps[0].nombre)+' no puede')+' facturar '+fcPE(monto)+'</b>'+(V.gs?' para '+esc(V.gs.corto):'')+' sin pasar de la '+T+'.'+(ps.length>1?' Hay que dividirla entre dos o más personas.':'')+'</span></span>';
+    var g=si[0], otros=si.slice(1).filter(function(x){ return x.lejos; }), justos=si.slice(1).filter(function(x){ return !x.lejos; });
+    var q=justos.length>1?'quedarían':'quedaría'; // si hasta el primero queda al límite (90 % o más del tope), el cartel va en ámbar y lo dice
+    return '<span class="fc-rec'+(g.lejos?'':' justo')+'">'+(g.lejos?FC_ICO.margen:FC_ICO.cerca)+'<span>'+(V.gs?'Para '+esc(V.gs.corto)+', conviene':'Conviene')+' <b>'+esc(g.p.nombre)+'</b>: es quien queda más lejos del tope de la '+T+
+      (g.lejos ? '. Después de esa factura todavía puede facturar '+fcM(g.s.resto)+'.' : ', y aun así queda al límite: después de esa factura le quedan '+fcM(g.s.resto)+'.')+
+      (otros.length?' Le '+(otros.length>1?'siguen':'sigue')+' '+nom(otros)+'.':'')+(justos.length?' '+(g.lejos ? q.charAt(0).toUpperCase()+q.slice(1) : 'También '+q)+' al límite: '+nom(justos)+'.':'')+(no.length?' Se '+(no.length>1?'pasarían':'pasaría')+': '+nom(no)+'.':'')+
+      '<small>El criterio es no pasarse de la '+T+': va primero quien queda con más margen.</small></span></span>';
   }
   function fcSimTxt(n){ return n ? Math.round(n).toLocaleString('es-AR') : ''; }
   // Quiénes se ven (según la rama elegida arriba)
@@ -4504,7 +4700,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   function fcRamas(d){
     var gs=fcFiltros(d); if (gs.length<2) return '';
-    return '<h2 class="sec-t">Margen por rama</h2><p class="sec-sub">El margen de cada rama es lo que todavía pueden facturar, sin pasar de la '+esc(d.tope.cat)+', quienes facturan para ella: la suma de lo que puede facturar cada uno, que es el importe que va debajo de su nombre. Tocá una rama para ver solo a los suyos.</p><div class="fc-ramas">'+gs.map(function(g){
+    return '<h2 class="sec-t">Margen por rama</h2><p class="sec-sub">Lo que todavía pueden facturar, sumados, quienes facturan para cada rama. Tocá una rama para ver solo a los suyos.</p><div class="fc-ramas">'+gs.map(function(g){
       var ps=d.personas.filter(function(p){ return p.ramas.indexOf(g.k)!==-1; }), nota=fcNotaRama(g, d), usado=g.cupo>0 ? Math.round((1-g.margen/g.cupo)*100) : 0;
       var aria=g.nombre+': facturan '+fcJunta(g.personas)+'. Pueden facturar '+fcPE(g.margen)+' más sin pasar de la '+d.tope.cat+'; ya usaron el '+usado+' % de su tope (la suma de los topes de cada uno).'+(g.limite.length?' Al límite: '+fcJunta(g.limite)+'.':'');
       return '<button class="fc-rama" data-fcgrupo="'+esc(g.k)+'" aria-label="'+esc(aria)+'">'+
@@ -4537,7 +4733,19 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var fuera=ps.filter(function(p){ return !p.cat; });
     if (fuera.length) filas+='<tr class="sobre"><td class="fc-cl"><b>✕</b></td><td class="tp">Fuera del monotributo</td><td><span class="vac">–</span></td><td>'+nombres(fuera, true)+'</td></tr>';
     var sinDato=ps.filter(function(p){ return !p.catActual; }), ritmo=ps.filter(function(p){ return fcRitmoPasa(p, d); });
-    return '<h2 class="sec-t">Categoría actual y proyectada</h2><p class="sec-sub">Actual: la vigente desde la última recategorización. Proyectada: la que le corresponde a cada uno por lo facturado en '+d.anio+' hasta hoy.</p>'+
+    // Una fila por persona: en qué categoría está desde la última recategorización y a cuál va por lo facturado hasta hoy
+    var idx={}; d.categorias.forEach(function(c, i){ idx[c.cat]=i; });
+    var tp=function(l){ var c=d.categorias[idx[l]]; return c?'<small>'+fcM(c.hasta)+'</small>':''; };
+    var porP=ps.map(function(p){
+      var a=p.catActual, b=p.cat, sube=a && b ? idx[b]-idx[a] : 0, fuera=!b, lim=b && idx[b]>idx[T.cat];
+      var cambio=fuera ? '<span class="fc-cb mal">Se pasa</span>' : (!a ? '<span class="fc-cb">Sin dato</span>' : (sube>0 ? '<span class="fc-cb '+(lim?'mal':'sube')+'">▲ Sube '+sube+'</span>' : (sube<0 ? '<span class="fc-cb baja">▼ Baja '+(-sube)+'</span>' : '<span class="fc-cb igual">= Igual</span>')));
+      var cuA=a?fcCuota(d, a):0, cuB=b?fcCuota(d, b):0;
+      if (cuA && cuB && cuA!==cuB) cambio+='<small class="fc-cu">Cuota: '+fcM(cuA)+' → '+fcM(cuB)+' por mes</small>';
+      return '<tr><td class="fc-pn"><b>'+esc(p.nombre)+'</b></td><td class="fc-cl">'+(a?'<b>'+esc(a)+'</b>'+tp(a):'<span class="vac">–</span>')+'</td><td class="fc-cl">'+(b?'<b>'+esc(b)+'</b>'+tp(b):'<b>✕</b>')+'</td><td>'+cambio+'</td></tr>';
+    }).join('');
+    return '<h2 class="sec-t">Categoría de cada uno</h2><p class="sec-sub"><b>Hoy</b>: la que tiene desde la última recategorización. <b>Proyectada</b>: la que le tocaría en la próxima, por lo facturado en '+d.anio+' hasta hoy. Debajo de cada letra, su tope anual.</p>'+
+      '<table class="fc-esc fc-pp"><thead><tr><th scope="col">Quién</th><th scope="col">Hoy</th><th scope="col">Proyectada</th><th scope="col">Cambio</th></tr></thead><tbody>'+porP+'</tbody></table>'+
+      '<h2 class="sec-t" style="margin-top:22px">Topes de cada categoría</h2><p class="sec-sub">La misma información, vista por categoría.</p>'+
       '<table class="fc-esc"><thead><tr><th scope="col"><span class="sr">Categoría</span></th><th scope="col">Tope anual'+(hayCosto?' · cuota mensual':'')+'</th><th scope="col">Actual</th><th scope="col">Proyectada</th></tr></thead><tbody>'+filas+'</tbody></table>'+
       fcArcaTxt(d, state.fc)+
       (ritmo.length?'<div class="fc-aviso" role="note">'+FC_AVISO+'<span>'+(ps.some(function(p){ return p.resto<0; })?'':'Con lo facturado hasta hoy nadie pasa de la '+esc(T.cat)+'. ')+'Si lo que falta del año se factura al ritmo promedio de '+d.anio+', la '+(ritmo.length>1?'pasarían':'pasaría')+' antes de fin de año '+fcJunta(ritmo.map(function(p){ return '<b>'+esc(p.nombre)+'</b>'; }))+'. Es una estimación.</span></div>':'')+
@@ -4548,7 +4756,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function fcTabla(d, ps){
     var fila=function(t, f, cls){ return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+t+'</td>'+ps.map(f).join(''); };
     var h='<div class="f2t-wrap"><table class="f2t fc-tabla"><thead><tr><th>'+d.anio+'</th>'+ps.map(function(p){ return '<th>'+esc(p.nombre)+'</th>'; }).join('')+'<th>Total</th></tr></thead><tbody>';
-    h+=fila('Factura para', function(p){ return '<td class="num">'+p.ramas.map(function(k){ var g=fcRama(d, k); return esc(g?g.corto:k); }).join('<br>')+'</td>'; })+'<td></td></tr>';
+    h+=fila('Factura para', function(p){ return '<td class="num">'+p.ramas.map(function(k){ var g=fcRama(d, k); return esc(g?g.corto:(FC_NOM[k]||k)); }).join('<br>')+'</td>'; })+'<td></td></tr>';
     FC_MES.forEach(function(nom, m){ var ok=m<=d.mesHasta, t=0;
       h+=fila(fcMayus(nom), function(p){ t+=p.meses[m]; return '<td class="num">'+(ok?(p.meses[m]?fcN(p.meses[m]):'–'):'')+'</td>'; }, ok?'':'no')+'<td class="num">'+(ok?fcN(t):'')+'</td></tr>'; });
     if (fcAppTot(d, ps)) h+=fila('Cargado en la app (falta en la planilla)', function(p){ return '<td class="num">'+(fcAppPend(p)?fcN(p.app.pend):'–')+'</td>'; })+'<td class="num">'+fcN(fcAppTot(d, ps))+'</td></tr>';
@@ -4564,7 +4772,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return h+'</tbody></table></div><p class="hint">En pesos, sin centavos.</p>';
   }
   function viewFacturacion(sola){
-    var tit={ h1: sola?'Facturación':'Reportes', p:'Facturación y monotributo', extra: sola?'':repModoSeg(), body:'' };
+    var enFin=sola==='fin'; // un socio la abre desde Finanzas
+    var tit={ h1: enFin?'Finanzas':(sola?'Facturación':'Reportes'), p:'Facturación y monotributo', extra: enFin?f2PerSeg('factura'):(sola?'':repModoSeg()), body:'' };
     if (state.verComo){ tit.body=emptyBox('No se abre en «Ver como»', '<span>La facturación se mira desde tu propia vista, en Reportes.</span>'); return tit; }
     // Con Finanzas cerrada no queda nada en memoria: se vuelve a pedir al entrar
     if (fcConLlave() && !finTok()){ state.fc=null; var vl=viewFinLlave(); vl.h1=tit.h1; vl.p='La facturación se abre con el PIN de finanzas'; vl.extra=tit.extra; return vl; }
@@ -4581,24 +4790,22 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       p.partes.forEach(function(x){ var k=x.ramas.join('+'); if (!(k in porC)){ porC[k]={ks:x.ramas, m:0, q:[]}; orden.push(k); } porC[k].m+=x.total; if (porC[k].q.indexOf(p.nombre)===-1) porC[k].q.push(p.nombre); }); });
     // ¿Alguno de los que se ven factura también para otra rama? (lo suyo no se puede separar)
     var mixtos=ps.filter(function(p){ return p.partes.some(function(x){ return x.ramas.length>1; }); }).map(function(p){ return p.nombre; });
-    var body='';
+    var body='', tab=fcTabSel(), bRamas='';
+    if (d.filtro && tab==='resumen') body+='<div class="fc-filtro" role="note">Ves a quienes facturan para <b>'+esc(fcJunta((d.filtro.ramas||[]).map(function(k){ return FC_NOM[k]||k; })))+'</b>. De cada uno figura todo lo que facturó en el año, porque el tope del monotributo es uno solo por persona.</div>';
     if (C.error) body+='<div class="warn">No se pudo actualizar: '+esc(C.error)+' Se muestra lo leído el '+esc(d.act||'')+'.</div>';
-    if ((d.faltan||[]).length){ var fm=d.faltan.map(function(m){ return FC_MES[m]; });
+    if ((d.faltan||[]).length && (tab==='resumen' || tab==='control')){ var fm=d.faltan.map(function(m){ return FC_MES[m]; });
       var hace=fcDias(d.hasta, d.hoy);
       body+='<div class="fc-aviso" role="note">'+FC_AVISO+'<span>Comprobantes cargados hasta el <b>'+fcDia(d.hasta, true)+'</b>'+(hace>7?' (hace '+hace+' días)':'')+'. '+fcMayus(fcJunta(fm))+' todavía no '+(fm.length>1?'están cargados':'está cargado')+' en la planilla'+(fcAppTot(d, ps)?'. Ya están sumados los '+fcM(fcAppTot(d, ps))+' que se cargaron en la app después del '+fcDia(d.hasta)+'; si se facturó algo más y no se cargó,':':')+' lo que se facturó después hay que restarlo de lo que acá figura que puede facturar cada uno.</span></div>'; }
     var notaSel=gs ? fcNotaRama(gs, d) : '', ordenC={}, queda=d.corte<12 ? ', en lo que queda de '+d.anio+',' : ',';
     d.categorias.forEach(function(c, i){ ordenC[c.cat]=i; });
     // Suben de categoría: por lo facturado hasta hoy ya les corresponde una más alta que la actual
     var suben=ps.filter(function(p){ return (p.catActual in ordenC) && (p.cat ? ordenC[p.cat] : 99)>ordenC[p.catActual]; });
-    body+='<div class="fc-kpis"><div class="fc-hero"><h3>Facturado en '+d.anio+(gs?' por quienes facturan para '+esc(gs.para||gs.corto):'')+'</h3><span class="v">'+fcM(tot)+'</span><span class="s">'+fcN(n)+' comprobantes de '+plural(ps.length,'contribuyente','contribuyentes')+' · cargado hasta el '+fcDia(d.hasta)+(fcAppTot(d, ps)?' + '+fcM(fcAppTot(d, ps))+' cargados en la app':'')+(gs && mixtos.length?'. Incluye todo lo que facturaron: la planilla no dice de qué rama es cada factura':'')+'</span>'+fcColumnas(meses, d, 'Facturación por mes', 640, 190)+'</div>'+
+    if (tab==='resumen') body+='<div class="fc-kpis"><div class="fc-hero"><h3>Facturado en '+d.anio+(gs?' por quienes facturan para '+esc(gs.para||gs.corto):'')+'</h3><span class="v">'+fcM(tot)+'</span><span class="s">'+fcN(n)+' comprobantes de '+plural(ps.length,'contribuyente','contribuyentes')+' · cargado hasta el '+fcDia(d.hasta)+(fcAppTot(d, ps)?' + '+fcM(fcAppTot(d, ps))+' cargados en la app':'')+(gs && mixtos.length?'. Incluye todo lo que facturaron: la planilla no dice de qué rama es cada factura':'')+'</span>'+fcColumnas(meses, d, 'Facturación por mes', 640, 190)+'</div>'+
       '<div class="fc-kpi"><h3>Pueden facturar todavía</h3><b>'+fcM(margen)+'</b><small>'+(ps.length>1?'Entre los '+ps.length:esc(ps[0].nombre))+queda+' sin '+(ps.length>1?'que nadie pase':'pasar')+' de la '+esc(T.cat)+' ('+fcM(T.limite)+' en el año por persona).</small></div>'+
-      '<div class="fc-kpi'+(lim.length?' al':'')+'"><h3>Al límite de la '+esc(T.cat)+'</h3><b>'+(lim.length?lim.length+' de '+ps.length:'Ninguno')+'</b>'+(lim.length?'<small>Lo que todavía puede facturar cada uno:</small><ul class="kl">'+lim.map(function(p){ return '<li><span>'+esc(p.nombre)+'</span><b>'+(p.resto>=0?fcM(p.resto):'se pasó por '+fcM(-p.resto))+'</b></li>'; }).join('')+'</ul>':'<small>Nadie llegó al 90 % del tope ni lo alcanzaría antes de fin de año al ritmo que viene.</small>')+'</div>'+
-      '<div class="fc-kpi fc-kpi3"><h3>Suben de categoría</h3><b>'+(suben.length?suben.length+' de '+ps.length:'Ninguno')+'</b>'+(suben.length?'<small class="ccs">'+suben.map(function(p){ return '<span class="cc">'+esc(p.nombre)+' <i>'+esc(p.catActual)+' → '+esc(fcCatP(p))+'</i></span>'; }).join('')+'</small><small>Por lo facturado hasta hoy ya '+(suben.length>1?'les':'le')+' corresponde una categoría más alta que la actual.</small>':'<small class="solo">Por lo facturado hasta hoy, nadie pasa a una categoría más alta que la actual.</small>')+'</div></div>';
-    if (notaSel) body+='<p class="fc-nota">'+fcPunto(sel)+'<span>'+notaSel+'</span></p>';
-    var dias=fcDiasCierre(d);
-    if (dias>0) body+='<p class="fc-cierre">'+(dias===1?'Falta <b>1 día</b>':'Faltan <b>'+dias+' días</b>')+' para el 31 de diciembre: lo que se facture hasta ese día es lo que cuenta para la recategorización de febrero.</p>';
-    if (!sel) body+=fcRamas(d);
-    body+='<h2 class="sec-t">Cuánto puede facturar cada uno</h2><p class="sec-sub">Lo que cada uno puede facturar todavía'+(d.corte<12?' en '+d.anio:'')+' sin pasar del tope de la '+esc(T.cat)+' ('+fcM(T.limite)+' en el año). La barra es lo que ya facturó contra ese tope; las divisiones marcan el tope de cada categoría. Tocá un nombre para ver el detalle.</p>'+
+      fcKpiCierre(d)+'</div>'+fcAlertas(d, ps, suben)+fcMini(d, ps)+fcQuienRama(d);
+    if (notaSel && tab==='resumen') body+='<p class="fc-nota">'+fcPunto(sel)+'<span>'+notaSel+'</span></p>';
+    if (!sel && tab==='control') bRamas=fcRamas(d);
+    if (tab==='quien') body+='<h2 class="sec-t">¿A nombre de quién facturo?</h2><p class="sec-sub">'+(fs.length>1?'Elegí la rama y poné el importe':'Poné el importe de la factura')+'. Te muestro quién puede facturarla sin pasar de la '+esc(T.cat)+' ('+fcM(T.limite)+' al año por persona) y a quién le conviene.</p>'+
       '<p class="fc-ayl"><button class="rt-lnk" data-fcayuda aria-expanded="'+(!!state.fcAyuda)+'">'+(state.fcAyuda?'Ocultar la explicación':'¿Cómo se lee este panel?')+'</button></p>'+
       (state.fcAyuda?'<div class="fc-ayuda"><dl>'+
         '<dt>Tope de la '+esc(T.cat)+'</dt><dd>El estudio busca que nadie pase de la categoría '+esc(T.cat)+': son '+fcM(T.limite)+' facturados en el año por persona'+(T.planilla?' (la columna «LIMITE para quedar en la '+esc(T.cat)+'» de RESUMEN)':'')+'.</dd>'+
@@ -4611,19 +4818,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         '<dt>Parte rayada de la barra</dt><dd>Lo que sumaría hasta diciembre si sigue facturando al ritmo promedio del año. Es una estimación.</dd>'+
         '<dt>Probar una factura</dt><dd>Muestra cómo quedaría cada uno si factura ese importe. Es una cuenta en pantalla: no guarda ni cambia nada en la planilla.</dd>'+
       '</dl></div>':'')+
-      '<div class="fc-sim"><label for="fcSimIn"><b>Probar una factura.</b> Poné un importe y mirá quién puede facturarlo sin pasar de la '+esc(T.cat)+'.</label>'+
+      '<div class="fc-sim">'+(fs.length>1?'<div class="fc-simg" role="group" aria-label="Para qué rama es la factura"><b>¿Para qué rama es la factura?</b><span class="fc-simgs">'+fs.map(function(g){ return '<button class="chip'+(g.k===sel?' on':'')+'" data-fcgrupo="'+esc(g.k)+'" aria-pressed="'+(g.k===sel)+'">'+esc(g.corto)+'</button>'; }).join('')+'</span></div>':'')+'<label for="fcSimIn"><b>Importe de la factura</b></label>'+
         '<div class="fc-simc"><span class="in"><i>$</i><input id="fcSimIn" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Importe" value="'+esc(fcSimTxt(monto))+'" data-fcsim aria-describedby="fcSimRes">'+
           '<button class="x" data-fcsimset="0" aria-label="Borrar el importe"'+(monto?'':' hidden')+'>'+FC_X+'</button></span>'+
         '<span class="qs">'+[1,5,10,20].map(function(m){ return '<button class="chip" data-fcsimset="'+(m*1e6)+'">'+fcM(m*1e6).replace(',0','')+'</button>'; }).join('')+'</span></div>'+
         '<p class="fc-simt" id="fcSimRes" aria-live="polite">'+fcSimResumen(d, ps, monto)+'</p></div>'+
       '<p class="fc-ley" aria-hidden="true"><span><i class="k"></i>Facturado</span>'+(d.corte<12?'<span data-fcley="proy"'+(monto?' hidden':'')+'><i class="k p"></i>Lo que sumaría hasta diciembre al ritmo del año</span>':'')+'<span data-fcley="sim"'+(monto?'':' hidden')+'><i class="k s"></i>La factura que se prueba</span></p>'+
       '<ul class="fc-list" id="fcLista">'+fcListaHtml(d, ps, monto)+'</ul>';
-    body+=fcEscalera(d, ps);
-    var partes=(d.reparto||[]).filter(function(c){ return porC[c.k] && porC[c.k].m>0; }).map(function(c){ return {ks:c.ramas, l:c.nombre, s:c.ramas.length>1 || /solo/i.test(c.nombre) ? fcJunta(porC[c.k].q) : '', m:porC[c.k].m}; });
-    if (partes.length>1){
-      body+='<h2 class="sec-t">Por dónde se factura</h2><div class="fc-box">'+fcReparto(partes)+'</div>';
-      if (mixtos.length) body+='<p class="hint">Lo de '+fcJunta(mixtos.map(esc))+' va junto porque '+(mixtos.length>1?'facturan':'factura')+' para más de una rama con el mismo monotributo y la planilla no dice de qué rama es cada factura.'+(function(){ var q=ps.filter(function(p){ return mixtos.indexOf(p.nombre)!==-1 && p.app && Object.keys(p.app.porRama).length; }); return q.length ? ' Según lo cargado en la app en '+d.anio+': '+q.map(function(p){ return esc(p.nombre)+' '+fcAppRamasTxt(d, p); }).join('; ')+'.' : ''; })()+'</p>';
-    }
+    if (tab==='cats') body+=fcEscalera(d, ps);
     var av=fcAvisos(d, sel?ps.map(function(p){ return p.nombre; }):null);
     // Cuotas que faltan en CAT. MON. para las categorías a las que alguien pasaría
     if (d.categorias.some(function(c){ return c.costo; })){
@@ -4631,14 +4833,19 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       d.categorias.forEach(function(c){ if (c.costo) return; var q=ps.filter(function(p){ return p.cat===c.cat && p.catActual!==c.cat; }); if (!q.length) return; sinC.push('la <b>'+esc(c.cat)+'</b>'); q.forEach(function(p){ deQuien.push(esc(p.nombre)); }); });
       if (sinC.length) av.push('En la pestaña <b>CAT. MON.</b> falta la cuota mensual de '+fcJunta(sinC)+', '+(sinC.length>1?'las categorías proyectadas':'la categoría proyectada')+' de '+fcJunta(deQuien)+'.');
     }
-    if (av.length) body+='<h2 class="sec-t">Para revisar en la planilla</h2><ul class="fc-rev">'+av.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ul>';
-    body+='<div class="fc-acc"><button class="chip'+(state.fcTabla?' on':'')+'" data-fctabla aria-expanded="'+(!!state.fcTabla)+'">'+(state.fcTabla?'Ocultar la tabla':'Ver la tabla mes por mes')+'</button></div>';
-    if (state.fcTabla) body+=fcTabla(d, ps);
-    body+='<p class="hint" style="margin-top:14px">Sale de la planilla de facturación que carga la contadora: la app la lee y no le cambia nada. Se suman los comprobantes de cada pestaña (las notas de crédito restan). Los topes son los de la pestaña CAT. MON. y el tope del estudio'+(T.planilla?', el de la columna «LIMITE para quedar en la '+esc(T.cat)+'» de RESUMEN':' es la '+esc(T.cat))+'.</p>'+
-      '<p class="hint">Leído el '+esc(d.act||'')+(C.cargando?' · actualizando…':'')+' · <button class="rt-lnk" data-fcfresco>Actualizar</button></p>';
-    tit.body='<div'+(C.cargando?' style="opacity:.6"':'')+'>'+body+'</div>';
+    if (av.length && tab==='control') body+='<h2 class="sec-t">Para revisar en la planilla</h2><ul class="fc-rev">'+av.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ul>';
+    if (tab==='control') body+=(av.length?'':'<p class="fc-arca" style="margin-top:14px">'+FC_ICO.margen+'<span>No hay nada para revisar en la planilla.</span></p>')+bRamas+'<h2 class="sec-t">Mes por mes</h2><p class="sec-sub">Lo facturado por cada uno. Si no entra, deslizá la tabla de costado.</p>'+fcTabla(d, ps);
+    body+=(tab!=='control'?'':'<p class="hint" style="margin-top:14px">Sale de la planilla de facturación que carga la contadora: la app la lee y no le cambia nada. Se suman los comprobantes de cada pestaña (las notas de crédito restan). Los topes son los de la pestaña CAT. MON. y el tope del estudio'+(T.planilla?', el de la columna «LIMITE para quedar en la '+esc(T.cat)+'» de RESUMEN':' es la '+esc(T.cat))+'.</p>')+
+      '<p class="hint" style="margin-top:14px">Leído el '+esc(d.act||'')+(C.cargando?' · actualizando…':'')+' · <button class="rt-lnk" data-fcfresco>Actualizar</button></p>';
+    tit.body='<div'+(C.cargando?' style="opacity:.6"':'')+'>'+fcTabs(tab, av.length)+body+'</div>';
     return tit;
   }
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest && ev.target.closest('[data-fctab],[data-fcir]'); if (!t) return;
+    if (t.hasAttribute('data-fctab')){ state.fcTab=t.getAttribute('data-fctab'); render(); return; }
+    state.fcTab='quien'; state.fcOpen=t.getAttribute('data-fcir'); render();
+    var el=document.querySelector('.fc-p.on'); if (el && el.scrollIntoView) el.scrollIntoView({block:'start'});
+  });
   document.addEventListener('click', function(ev){
     var t=ev.target.closest && ev.target.closest('[data-fcopen],[data-fcgrupo],[data-fctabla],[data-fcfresco],[data-fcayuda],[data-fcsimset]'); if (!t) return;
     if (t.hasAttribute('data-fcsimset')){ state.fcSim=Number(t.getAttribute('data-fcsimset'))||0; var en=document.getElementById('fcSimIn'); if (en) en.value=fcSimTxt(fcSimMonto()); fcSimPintar(); return; }
@@ -4793,6 +5000,63 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       loadTurno(true); render(); toast('✓ Turno cerrado y reporte copiado: pegalo en el grupo.');
     }).catch(function(e){ state.turCerrando=false; render(); toast(((e&&e.message)||'No se pudo cerrar el turno.')+' El reporte igual quedó copiado.', true); });
   }
+  /* ---------- Cierre de la semana (intakers): revisar, completar lo que falta y guardar. Los números pasan solos a CARGA SEMANAL ---------- */
+  function repCargaIgual(r){ var ca=r.carga; if (!ca) return false; return REP_FILAS.every(function(f){ if (f.sinCarga || f.soloCtrl || (f.ramas && f.ramas.indexOf(r.rama)===-1)) return true; var a=repNum(r.app,f.k), c=repNum(ca,f.k); return a===null || (c===null?0:c)===a; }); }
+  function repPuedeGuardar(d, lun, m0){ return !!(d && d.guardar && lun<=m0 && (d.ramas||[]).length); }
+  function repPasos(d, lun, m0){
+    var g=repPuedeGuardar(d, lun, m0), todas=g && d.ramas.every(repCargaIgual);
+    return '<div class="note" style="margin-top:12px">1. Tocá cada fila y revisá la lista de personas.<br>2. Completá lo que esté en rojo.<br>3. '+
+      (g ? 'Al final, tocá <b>Guardar la semana</b>: los números pasan solos a CARGA SEMANAL.<span class="rc-est'+(todas?' ok':'')+'">'+(todas?'✓ Esta semana ya está guardada.':'Esta semana todavía no está guardada.')+'</span>'
+         : 'Pasá los números a <b>CARGA SEMANAL</b>, columnas C a H, en la fila de esta semana.')+'</div>';
+  }
+  function repCierre(d, lun, m0){
+    if (!repPuedeGuardar(d, lun, m0)) return '';
+    var rs=d.ramas, pend=rs.reduce(function(a,r){ return a+((r.pend||[]).length); },0), todas=rs.every(repCargaIgual), alguna=rs.some(function(r){ return !!r.carga; });
+    var G=state.repGuardando, fz=state.repForzar===state.repSem, h='<div class="rc-box'+(todas?' ok':'')+'">';
+    if (todas) h+='<b>✓ Semana guardada en CARGA SEMANAL</b><span>Lo cargado coincide con lo que cuenta la app.'+(lun===m0?' Si después se carga otro resultado de esta semana, guardala de nuevo.':'')+'</span>';
+    else {
+      h+='<b>'+(alguna?'⚠ Lo cargado en CARGA SEMANAL no coincide con lo de ahora':'Cierre de la semana')+'</b><span>'+
+        (pend ? (pend===1 ? 'Queda 1 consulta sin resultado (arriba, en rojo). Cargala' : 'Quedan '+pend+' consultas sin resultado (arriba, en rojo). Cargalas')+' antes de guardar, así los números no cambian después.'
+          : (alguna ? 'Cambió algo después de guardar, o se cargó a mano. Guardala de nuevo para que quede igual.' : 'Cuando hayas revisado las listas, guardala: los números de las '+(rs.length>1?rs.length+' ramas':'rama')+' pasan solos a la planilla.'))+'</span>';
+      if (pend && fz) h+='<button class="save" data-repguardar="1"'+(G?' disabled':'')+'>'+(G?'Guardando…':'Sí, guardar igual con '+plural(pend,'pendiente','pendientes'))+'</button><button class="link" data-repnoforzar>Todavía no</button>';
+      else h+='<button class="save" data-repguardar="'+(pend?'p':'0')+'"'+(G?' disabled':'')+'>'+(G?'Guardando…':'💾 Guardar la semana')+'</button>';
+    }
+    return h+'<button class="'+(todas?'save':'link')+'" data-repcopiar>📋 Copiar el reporte de la semana</button></div>';
+  }
+  // Texto para pegar en el grupo: los números de cada rama y quiénes firmaron
+  function repTextoSemana(d){
+    var L=['*REPORTE DE LA SEMANA · lunes '+dnum(d.semana)+'/'+(mnum(d.semana)+1)+' al domingo '+dnum(d.hasta)+'/'+(mnum(d.hasta)+1)+'*'];
+    (d.ramas||[]).forEach(function(r){
+      L.push('', '*'+ramaLabel(r.rama).toUpperCase()+'*');
+      REP_FILAS.forEach(function(f){ if (f.soloCtrl || (f.ramas && f.ramas.indexOf(r.rama)===-1)) return; var a=repNum(r.app, f.k); if (a===null) return;
+        var ns=f.k==='firm' ? (((r.listas||{}).firm)||[]).map(function(p){ return p.n; }).filter(Boolean) : [];
+        L.push(f.l+': '+a+(ns.length?' ('+ns.join(', ')+')':'')); });
+      if ((r.pend||[]).length) L.push('⚠ Sin resultado todavía: '+r.pend.length);
+    });
+    return L.join('\n');
+  }
+  function repGuardar(forzar){
+    if (state.repGuardando) return; var sem=state.repSem; state.repGuardando=true; render();
+    call('guardarSemana', {semana:sem, forzar:!!forzar}).then(function(r){
+      state.repGuardando=false;
+      if (r && !r.ok && r.pendientes){ state.repForzar=sem; render(); return; } // justo se cargó una consulta sin resultado: se vuelve a preguntar
+      state.repForzar=null;
+      var mal=((r&&r.ramas)||[]).filter(function(x){ return x.error; });
+      toast(mal.length ? 'No se pudo guardar '+mal.map(function(x){ return ramaLabel(x.rama)+' ('+x.error+')'; }).join(' ni ')+'.' : '✓ Semana guardada en CARGA SEMANAL', !!mal.length);
+      // Lo guardado se ve enseguida en la columna "Cargado"
+      var c=(state.repCache||{})[sem+'|0'];
+      if (c && !c.error){ ((r&&r.ramas)||[]).forEach(function(x){ if (x.error) return; (c.ramas||[]).forEach(function(q){ if (q.rama===x.rama) q.carga=x.carga; }); }); try{ guardar('rep:', sem+'|0', c); }catch(e){} }
+      if (state.repCache) delete state.repCache[sem+'|1']; // el control de administración se arma de nuevo
+      render();
+    }).catch(function(e){ state.repGuardando=false; render(); toast((e&&e.message)||'No se pudo guardar la semana.', true); });
+  }
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest && ev.target.closest('[data-repguardar],[data-repnoforzar],[data-repcopiar]'); if (!t) return;
+    if (t.hasAttribute('data-repnoforzar')){ state.repForzar=null; render(); return; }
+    if (t.hasAttribute('data-repcopiar')){ var c=(state.repCache||{})[repKey(false)]; if (c && !c.error) copiarReporte(repTextoSemana(c)); return; }
+    var v=t.getAttribute('data-repguardar'); if (v==='p'){ state.repForzar=state.repSem; render(); return; }
+    repGuardar(v==='1');
+  });
   function viewReporte(ctrl){
     if (!ctrl && (state.repTipo||store('repTipo')||'turno')==='turno') return viewTurno();
     if (ctrl && state.repModo==='finanzas'){ if (!(state.data && state.data.finAcceso)) state.repModo='control'; else { var vf=viewFin2(); vf.h1='Reportes'; vf.extra=repModoSeg()+vf.extra; return vf; } }
@@ -4816,14 +5080,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     else {
       body+= ctrl
         ? (d.kpisAcceso?'':'<div class="warn">No pude abrir KPIS PRUEBA con tu cuenta.</div>')
-        : semCaja+'<div class="note" style="margin-top:12px">1. Tocá cada fila y revisá la lista de personas.<br>2. Completá lo que esté en rojo.<br>3. Pasá los números a <b>CARGA SEMANAL</b>, columnas C a H, en la fila de esta semana.</div>';
+        : semCaja+repPasos(d, lun, m0);
       if (ctrl){
         var prv=repPrev(state.repSem), semV=state.repSem;
         if (!prv){ setTimeout(function(){ loadRep(true, addDays(semV,-7), true); }, 300); setTimeout(function(){ if (state.view==='reportes' && state.repSem===semV && repPrev(semV)) render(); }, 3500); }
         body+=repHero(d, prv);
         (d.ramas||[]).forEach(function(r){ body+=repCard(r, prv); });
         body+=repComo();
-      } else (d.ramas||[]).forEach(function(r){ body+=repRama(r, ctrl); });
+      } else { (d.ramas||[]).forEach(function(r){ body+=repRama(r, ctrl); }); body+=repCierre(d, lun, m0); }
       if (!(d.ramas||[]).length) body+=emptyBox('No hay planillas de leads para este reporte');
     }
     return { h1: ctrl?'Reportes':'Reporte de la semana', p:(cual?cual+', ':'Semana del ')+semTxt, extra:(ctrl?repModoSeg():repTipoSeg())+nav, body:(ctrl?equipoBtn():'')+(viejo?notaViejo(viejo.t):'')+body };
@@ -5042,7 +5306,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       grupos.forEach(function(g){ var fins=[]; g.items.forEach(function(x){ var k=0; while (fins[k]!==undefined && fins[k]>x.s) k++; fins[k]=x.e; x.k=k; }); g.items.forEach(function(x){ x.n=fins.length; }); });
       var bqh=c.bq.map(function(b){
         var s=b.todoDia?ini:Math.max(ini,hmin(b.desde)), e=b.todoDia?fin:Math.min(fin,hmin(b.hasta)); if (!(e>s)) return '';
-        if (esCli(b)) return '<div class="wg-bq wg-cli" style="top:'+((s-ini)*PX)+'px;height:'+((e-s)*PX)+'px" title="'+esc((b.abogada?b.abogada+': ':'')+'turno con '+cliDe(b).nombre+' (cliente, no es consulta)')+'"><span><b>'+esc(b.desde)+'</b><br>👤 '+esc(cliDe(b).nombre.split(' ')[0])+'</span></div>';
+        if (esCli(b)) return '<div class="wg-bq wg-cli" style="top:'+((s-ini)*PX)+'px;height:'+((e-s)*PX)+'px" title="'+esc((b.abogada?b.abogada+': ':'')+'visita de '+cliDe(b).nombre+' (cliente, no es consulta)')+'"><span><b>'+esc(b.desde)+'</b><br>👤 '+esc(cliDe(b).nombre.split(' ')[0])+'</span></div>';
         return '<div class="wg-bq" style="top:'+((s-ini)*PX)+'px;height:'+((e-s)*PX)+'px" title="'+esc((b.abogada?b.abogada+': ':'')+(b.aclaracion||'No disponible'))+'"><span>🔒'+(b.todoDia?' Todo el día':'')+'</span></div>';
       }).join('');
       var evh=ev.map(function(x){
@@ -5605,7 +5869,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         return '<button class="slot num'+(on?' on':'')+'" data-slot="'+esc(a)+'|'+t+'" aria-pressed="'+on+'" aria-label="'+esc(a)+' a las '+t+'">'+t+'</button>'; }).join('')+'</div>';
       var notas=[];
       if (s.ocup.length && !s.todo) notas.push('Ocupado: '+s.ocup.map(function(o){ return o.hora; }).join(', '));
-      s.bq.filter(function(b){ return !b.todoDia; }).forEach(function(b){ notas.push(esCli(b) ? '👤 '+b.desde+' a '+b.hasta+' turno con '+cliDe(b).nombre : '🔒 '+b.desde+' a '+b.hasta+(b.aclaracion?' ('+b.aclaracion+')':'')); });
+      s.bq.filter(function(b){ return !b.todoDia; }).forEach(function(b){ notas.push(esCli(b) ? '👤 '+b.desde+' a '+b.hasta+' visita de '+cliDe(b).nombre : '🔒 '+b.desde+' a '+b.hasta+(b.aclaracion?' ('+b.aclaracion+')':'')); });
       if (notas.length) html += '<p class="ag-note">'+esc(notas.join('. '))+'</p>';
       html += '</div>';
     });
@@ -5691,7 +5955,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (o) return {ok:false, t:'Tiene consulta a las '+o.hora+' ('+String(o.nombre||'').split(' ')[0]+')'};
     var bq=(state.data.bloqueos||[]).filter(function(b){ return b.abogada===a && b.fecha===l.fecha &&
       (b.todoDia || (m<hmin(b.hasta) && m+D>hmin(b.desde))); })[0];
-    if (bq) return {ok:false, t:esCli(bq) ? 'Tiene un turno con un cliente ('+cliDe(bq).nombre+')' : 'Bloqueó ese horario'+(bq.aclaracion?' ('+bq.aclaracion+')':'')};
+    if (bq) return {ok:false, t:esCli(bq) ? 'Tiene la visita de un cliente ('+cliDe(bq).nombre+')' : 'Bloqueó ese horario'+(bq.aclaracion?' ('+bq.aclaracion+')':'')};
     if (!dispOk(a, l.fecha, h)) return {ok:false, t:'No marcó disponible ese horario'};
     return {ok:true, t:'Libre a las '+h};
   }
@@ -6353,15 +6617,33 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function f2Rama(){ var rs=(state.data && state.data.finRamas)||[]; if (!state.f2Rama || rs.indexOf(state.f2Rama)===-1) state.f2Rama=rs[0]||'ART'; return state.f2Rama; }
   function f2Key(){ return f2Rama()+'|'+(f2Per()==='semana' ? 's'+f2Sem() : f2Mes()); }
   function f2Data(){ return (state.f2||{})[f2Key()]; }
-  function f2Load(fresco, ramaX){
-    // ramaX: precarga de otra rama (mismo período), sin tocar la pantalla
-    var r=ramaX||f2Rama(), k=r+'|'+(f2Per()==='semana' ? 's'+f2Sem() : f2Mes()), C=state.f2||(state.f2={}); if (C[k] && C[k].cargando) return;
+  function f2Load(fresco, ramaX, otra){
+    // ramaX: precarga de otra rama (mismo período), sin tocar la pantalla. otra: pedirla de nuevo aunque haya una en camino (la que estaba en camino se descarta)
+    var r=ramaX||f2Rama(), k=r+'|'+(f2Per()==='semana' ? 's'+f2Sem() : f2Mes()), C=state.f2||(state.f2={}); if (C[k] && C[k].cargando && !otra) return;
     if (ramaX && C[k] && !C[k].error) return;
     var prev=C[k] && !C[k].error && !C[k].cargando ? C[k] : (C[k] && C[k].prev) || f2Guardado(k);
-    C[k]={cargando:true, prev:prev};
+    var gen=(state.f2Gen=(state.f2Gen||0)+1);
+    C[k]={cargando:true, prev:prev, gen:gen};
     var arg={rama:r, fresco:!!fresco}; if (f2Per()==='semana') arg.semana=f2Sem(); else arg.mes=f2Mes();
-    call('getFin2', arg).then(function(d){ if (state.f2!==C) return; C[k]=d; if (k!==f2Key()) return; if (enFinanzas()) render(); if (state.sheet && state.sheet.type==='fin2' && !$('sheet').querySelector('[data-f2save]')) renderSheet(); })
-      .catch(function(e){ if (state.f2!==C) return; if (ramaX && k!==f2Key()){ delete C[k]; return; } C[k]={error:(e&&e.message)||'No se pudieron cargar las finanzas.', prev:prev}; if (enFinanzas()) render(); });
+    call('getFin2', arg).then(function(d){ if (state.f2!==C || !C[k] || C[k].gen!==gen) return;
+      // Llegó mientras todavía se está guardando algo: mostraría la lista sin eso. Se deja lo que se ve; al terminar de guardar se pide de nuevo (f2Tras)
+      if (!ramaX && (state.f2Pend||0)>0 && C[k].prev){ C[k].espera=true; return; }
+      C[k]=d; if (k!==f2Key()) return; if (enFinanzas()) render(); if (state.sheet && state.sheet.type==='fin2' && !$('sheet').querySelector('[data-f2save],.f2-comp')) renderSheet(); })
+      .catch(function(e){ if (state.f2!==C || !C[k] || C[k].gen!==gen) return; if (ramaX && k!==f2Key()){ delete C[k]; return; } C[k]={error:(e&&e.message)||'No se pudieron cargar las finanzas.', prev:prev}; if (enFinanzas()) render(); });
+  }
+  // Lo que se ve en pantalla de ese período (aunque se esté actualizando atrás)
+  function f2Visible(kk){ var D0=(state.f2||{})[kk]; return (D0 && D0.cargando) ? D0.prev : D0; }
+  // Si no se pudo guardar: la lista vuelve a como estaba
+  function f2Volver(kk, copia){ var C=state.f2; if (!copia || !C) return; if (C[kk] && C[kk].cargando) C[kk].prev=copia; else C[kk]=copia; }
+  // Se guardó: esa fila deja de decir "Guardando" y ya se puede tocar, sin esperar a que llegue la lista nueva
+  function f2Listo(kk, pid, fila){ var D=f2Visible(kk); if (!D || D.error) return;
+    ['cobros','gastos','facturas','retiros','clientes'].forEach(function(L){ (D[L]||[]).forEach(function(o){ if (o.pend && o.pid===pid){ if (fila) o.fila=fila; if (o.fila) o.pend=false; } }); }); }
+  // Después de guardar (bien o mal): cuando ya no queda nada guardándose, se trae la lista de la planilla. soloSiEspera: solo si quedó una actualización descartada
+  function f2Tras(kk, soloSiEspera){
+    var C2=state.f2||{}, mira=f2Key()===kk; Object.keys(C2).forEach(function(x){ if (x!==kk || !mira) delete C2[x]; });
+    if (!mira || (state.f2Pend||0)>0) return;
+    if (soloSiEspera && !(C2[kk] && C2[kk].cargando)) return;
+    f2Load(true, null, true);
   }
   // Al abrir finanzas con el PIN: se piden ya el panel y las otras ramas, así al tocarlos están listos
   function f2Precargar(){
@@ -6376,6 +6658,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function f2Alias(n, ops){ var al=((f2Base()||{}).alias||{})[n]||[], c=[n].concat(al); for (var i=0;i<c.length;i++) if ((ops||[]).indexOf(c[i])!==-1) return c[i]; return ''; }
   function f2Esmio(v){ var me=state.me&&state.me.nombre; if (!me || !v) return false; return v===me || (((f2Base()||{}).alias||{})[me]||[]).indexOf(v)!==-1; }
   function f2At(tipo, x){ return x.pend ? 'disabled aria-busy="true"' : 'data-f2edit="'+tipo+'|'+x.fila+'"'; }
+  // Gasto compartido: el motor le pone una marca (#C…) en cada rama para poder borrarlo entero. En pantalla no se muestra.
+  var F2_MARCA=/\s*·?\s*#C[0-9A-F]{6}(?![0-9A-Za-z])/;
+  function f2Compartido(o){ return !!o && F2_MARCA.test(String(o.detalle||'')); }
+  function f2SinMarca(s){ return String(s||'').replace(F2_MARCA,'').trim(); }
   function f2Fila(t, icon, tit, sub, monto, attr){
     if (/aria-busy/.test(attr)) sub='⏳ Guardando'+(sub?' · '+sub:'');
     return '<li><button '+attr+'><span class="w"><b>'+icon+' '+esc(tit)+'</b><span>'+esc(sub)+'</span></span><span class="go2 num">'+esc(monto)+'</span></button></li>';
@@ -6472,7 +6758,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var rs=f2PRamas(), r=f2PRama(), C=state.f2p||(state.f2p={}), d=C[r];
     if (!d){ f2PLoad(false); d=C[r]; }
     var b=(d && !d.cargando && !d.error) ? d : (d && d.prev);
-    var per='<div class="seg2 f2-per" role="tablist"><button data-f2per="semana" role="tab" aria-selected="false">Semana</button><button data-f2per="mes" role="tab" aria-selected="false">Mes</button><button data-f2per="panel" class="on" role="tab" aria-selected="true">📊 Panel</button></div>';
+    var per=f2PerSeg('panel');
     var lbl=function(x){ return x==='TODAS'?'Todas':F2_RAMA[x]; };
     var chips=rs.length>1 ? '<div class="chips" role="group" aria-label="Rama">'+rs.map(function(x){ return '<button class="chip'+(x===r?' on':'')+'" data-f2prama="'+x+'">'+lbl(x)+'</button>'; }).join('')+'</div>' : '';
     var titulo={ h1:'Finanzas', p:'Panel · '+lbl(r)+(b?' · '+b.anio:''), extra:per+chips };
@@ -6594,6 +6880,12 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     call('resetFinPin', {nombre:n}).then(function(p){ if (state.data) state.data.pines=p; if (state.sheet && state.sheet.type==='yo') renderSheet(); toast('Listo: '+n+' crea un PIN de finanzas nuevo la próxima vez.'); })
       .catch(function(e){ toast((e&&e.message)||'No se pudo resetear.', true); });
   }
+  // Semana · Mes · Panel · Facturación (esta última, para los socios desde su pestaña Finanzas: administración la tiene en Reportes)
+  function f2Fact(){ return state.view==='finanzas' && fcPuede(); }
+  function f2PerSeg(cur){
+    var b=function(k, t){ return '<button data-f2per="'+k+'" class="'+(cur===k?'on':'')+'" role="tab" aria-selected="'+(cur===k)+'">'+t+'</button>'; };
+    return '<div class="seg2 f2-per rep4" role="tablist">'+b('semana','Semana')+b('mes','Mes')+(f2PRamas().length?b('panel','📊 Panel'):'')+(f2Fact()?b('factura','🧾 Facturación'):'')+'</div>';
+  }
   function viewFin2(){
     if (!finTok()) return viewFinLlave();
     var v=viewFin2Adentro();
@@ -6601,12 +6893,13 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return v;
   }
   function viewFin2Adentro(){
+    if (f2Per()==='factura'){ if (f2Fact()) return viewFacturacion('fin'); state.f2Per='mes'; }
     if (f2Per()==='panel') return viewF2Panel();
     if (state.rsPaso!=null && f2Per()==='semana') return rsVista();
     var rs=(state.data && state.data.finRamas)||[], r=f2Rama(), d=f2Data(), carga=f2Modo(r)==='carga', sem=f2Per()==='semana';
     if (!d) { f2Load(state.finFresco); state.finFresco=false; d=f2Data(); }
     var nav='<div class="wk-nav"><button class="chip" data-f2mes="-1" aria-label="Anterior">‹</button><b>'+esc(f2PerTxt())+'</b><button class="chip" data-f2mes="1" aria-label="Siguiente">›</button></div>';
-    var per='<div class="seg2 f2-per" role="tablist"><button data-f2per="semana" class="'+(sem?'on':'')+'" role="tab" aria-selected="'+sem+'">Semana</button><button data-f2per="mes" class="'+(!sem?'on':'')+'" role="tab" aria-selected="'+(!sem)+'">Mes</button>'+(f2PRamas().length?'<button data-f2per="panel" role="tab" aria-selected="false">📊 Panel</button>':'')+'</div>';
+    var per=f2PerSeg(sem?'semana':'mes');
     var chips=rs.length>1 ? '<div class="chips" role="group" aria-label="Rama">'+rs.map(function(x){ return '<button class="chip'+(x===r?' on':'')+'" data-f2rama="'+x+'">'+F2_RAMA[x]+'</button>'; }).join('')+'</div>' : '';
     var b=f2Base();
     var titulo={ h1:(carga?(sem?'Reporte semanal':'Reporte del mes'):'Finanzas'), p:F2_RAMA[r]+' · '+f2PerTxt().toLowerCase(), extra:per+nav+chips };
@@ -6669,7 +6962,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       var re=b.retiros||[];
       var reHtml = b.tieneRetiros ? f2Sec('Retiros de honorarios', re.length, re.length?R.retirado:null, '', 'Lo que cada socio sacó de la caja (pestaña Honorarios). La Caja lo descuenta sola.')+
         (re.length ? '<ul class="todo">'+re.map(function(x){ return f2Fila('re','🏦', 'Retiro de '+(x.socio||'socio'), [shortDate(x.fecha), x.sale?'salió de '+x.sale:'', x.mesRep?'reparto de '+String(x.mesRep).toLowerCase():'', x.detalle].filter(Boolean).join(' · '), plata(x.monto), f2At('retiro',x)); }).join('')+'</ul>' : emptyBox('Sin retiros cargados')) : '';
-      body+=ga.length ? '<ul class="todo">'+ga.map(function(g){ return f2Fila('ga','💸', g.categoria||'Gasto', [shortDate(g.fecha), g.pago?'pagó '+g.pago:'', g.reparto && g.propio!==g.monto ? g.reparto+' (total '+plata(g.monto)+')' : '', g.detalle].filter(Boolean).join(' · '), (g.propio==null?plata(g.monto)+' total':plata(g.propio)), f2At('gasto',g)); }).join('')+'</ul>' : emptyBox('Sin gastos cargados');
+      body+=ga.length ? '<ul class="todo">'+ga.map(function(g){ return f2Fila('ga','💸', g.categoria||'Gasto', [shortDate(g.fecha), g.pago?'pagó '+g.pago:'', g.reparto && g.propio!==g.monto ? g.reparto+' (total '+plata(g.monto)+')' : '', f2SinMarca(g.detalle)].filter(Boolean).join(' · '), (g.propio==null?plata(g.monto)+' total':plata(g.propio)), f2At('gasto',g)); }).join('')+'</ul>' : emptyBox('Sin gastos cargados');
       body+=reHtml;
     }
     if (sem) body+='<button class="btn3 f2-share" data-f2share>Compartir el reporte de la semana</button>';
@@ -6796,9 +7089,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     state.rsSacar=null; state.f2Pend=(state.f2Pend||0)+1; if (enFinanzas()) render(); toast('Sacando de la lista…');
     call('saveFin2', {rama:rama, tipo:'cliente', fila:fila, borrar:true}).then(function(){
       state.f2Pend=Math.max(0,(state.f2Pend||1)-1); toast('Listo: salió de la lista de clientes');
-      var C2=state.f2||{}; Object.keys(C2).forEach(function(x){ if (x!==kk || (C2[x] && C2[x].cargando)) delete C2[x]; });
-      if (f2Key()===kk) f2Load(true); if (enFinanzas()) render();
-    }).catch(function(e){ state.f2Pend=Math.max(0,(state.f2Pend||1)-1); if (copia && state.f2) state.f2[kk]=copia; toast((e&&e.message)||'No se pudo sacar.', true); if (enFinanzas()) render(); });
+      f2Tras(kk); if (enFinanzas()) render();
+    }).catch(function(e){ state.f2Pend=Math.max(0,(state.f2Pend||1)-1); f2Volver(kk, copia); toast((e&&e.message)||'No se pudo sacar.', true); f2Tras(kk, true); if (enFinanzas()) render(); });
   }
   document.addEventListener('click', function(ev){
     var t=ev.target.closest && ev.target.closest('[data-rsabrir],[data-rspaso],[data-rssalir],[data-rsconf],[data-rssacar],[data-rssacarok]'); if (!t) return;
@@ -6823,7 +7115,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function f2Rep(acc, k, a, b){
     var busy=state.f2RepBusy||(state.f2RepBusy={}); busy[k]=acc==='unir'?'Eliminando…':'Guardando…'; render();
     call('resolverRepFin2', {rama:f2Rama(), accion:acc, k:k, a:+a, b:+b}).then(function(r){
-      delete busy[k]; toast(acc==='unir'?'✔ Repetido eliminado. Quedó: '+((r&&r.quedo)||''):'Listo, no se vuelve a avisar'); f2Load(true); if (enFinanzas()) render();
+      delete busy[k]; toast(acc==='unir'?'✔ Repetido eliminado. Quedó: '+((r&&r.quedo)||''):'Listo, no se vuelve a avisar'); f2Load(true, null, true); if (enFinanzas()) render();
     }).catch(function(e){ delete busy[k]; toast((e&&e.message)||'No se pudo.', true); if (enFinanzas()) render(); });
   }
   function f2Draft(sh){
@@ -6859,10 +7151,12 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     cs.forEach(function(c,i){
       var val=d.v[c.k]==null?'':d.v[c.k], id='f2c'+i, lab='<label for="'+id+'">'+esc(c.label)+(c.req?'':' <small>(opcional)</small>')+'</label>';
       var ayuda=c.ayuda?'<p class="hint" style="margin:4px 2px 0">'+esc(c.ayuda)+'</p>':'';
+      var noRep=(c.tipo==='opcion' && c.k==='reparto') ? (((f2Base()||{}).repartoNo)||[]) : [];
+      var noRepH=noRep.length?'<p class="hint f2-norep" style="margin:4px 2px 0">Los repartos apagados incluyen una rama que todavía no está en la app.</p>':'';
       if (c.tipo==='opcion' && (c.ops||[]).length && (c.ops||[]).length<=6){
-        html+='<div class="field"><span class="lbl">'+esc(c.label)+(c.req?'':' <small>(opcional)</small>')+'</span><div class="pick">'+c.ops.map(function(o){ var on=val===o; return '<button class="'+(on?'on':'')+'" data-f2pick="'+c.k+'|'+esc(o)+'" aria-pressed="'+on+'">'+esc(o)+'</button>'; }).join('')+'</div>'+ayuda+'</div>';
+        html+='<div class="field"><span class="lbl">'+esc(c.label)+(c.req?'':' <small>(opcional)</small>')+'</span><div class="pick">'+c.ops.map(function(o){ var on=val===o, no=noRep.indexOf(o)!==-1; return '<button class="'+(on?'on':'')+'" data-f2pick="'+c.k+'|'+esc(o)+'" aria-pressed="'+on+'"'+(no?' disabled':'')+'>'+esc(o)+'</button>'; }).join('')+'</div>'+noRepH+ayuda+'</div>';
       } else if (c.tipo==='opcion'){
-        html+='<div class="field">'+lab+'<select class="inp" id="'+id+'" data-f2k="'+c.k+'"><option value="">Elegí…</option>'+(c.ops||[]).map(function(o){ return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>'+ayuda+'</div>';
+        html+='<div class="field">'+lab+'<select class="inp" id="'+id+'" data-f2k="'+c.k+'"><option value="">Elegí…</option>'+(c.ops||[]).map(function(o){ return '<option'+(o===val?' selected':'')+(noRep.indexOf(o)!==-1?' disabled':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>'+noRepH+ayuda+'</div>';
       } else {
         var ty=c.tipo==='fecha'?'date':(c.tipo==='numero'?'number':'text'), im=c.tipo==='monto'?' inputmode="decimal"':'', dl=(c.tipo==='caso' || (c.sug||[]).length) ? ' list="dl'+id+'"' : '';
         html+='<div class="field">'+lab+'<input class="inp'+(c.tipo==='monto'?' num':'')+'" id="'+id+'" type="'+ty+'"'+im+dl+' data-f2k="'+c.k+'" autocomplete="off" value="'+esc(val)+'"'+(c.tipo==='monto'?' placeholder="Ej.: 1.500.000"':'')+'>'+
@@ -6871,9 +7165,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       }
     });
     if (sh.tipo==='gasto' && d.v.reparto && !/100%|^Solo/.test(d.v.reparto)) html+='<p class="hint">El gasto compartido se anota también en las planillas de las otras ramas, cada una con su parte.</p>';
-    html+='<div class="save-wrap"><button class="save" data-f2save>'+(sh.confirmar?'✔ Confirmar cliente':'Guardar')+'</button>';
+    // Un gasto compartido ya cargado no se corrige (quedaría distinto en cada rama): se borra entero y se carga de nuevo
+    var comp=sh.tipo==='gasto' && sh.fila && f2Compartido((((f2Base()||{}).gastos)||[]).filter(function(g){ return g.fila===sh.fila; })[0]);
+    html+='<div class="save-wrap">'+(comp ? '<p class="note f2-comp" style="margin:0 0 12px">Es un <b>gasto compartido</b>: está anotado en todas las ramas del reparto. Para cambiarlo, borralo (sale de todas) y cargalo de nuevo.</p>' : '<button class="save" data-f2save>'+(sh.confirmar?'✔ Confirmar cliente':'Guardar')+'</button>');
     if (sh.fila && (sh.tipo==='cobro' || sh.tipo==='gasto' || sh.tipo==='factura' || sh.tipo==='retiro')){ var qn=({cobro:'este cobro', gasto:'este gasto', factura:'esta factura', retiro:'este retiro'})[sh.tipo];
-      html+= d.borrar ? '<button class="danger armed" data-f2borrar="2">🗑 Sí, borrar '+qn+' de la planilla</button><button class="link" data-f2borrar="0" style="display:block;margin:10px auto 0">Cancelar</button>' : '<button class="danger" data-f2borrar="1">🗑 Borrar '+qn+'</button>'; }
+      html+= d.borrar ? '<button class="danger armed" data-f2borrar="2">🗑 Sí, borrar '+qn+(comp?' de todas las ramas':' de la planilla')+'</button><button class="link" data-f2borrar="0" style="display:block;margin:10px auto 0">Cancelar</button>' : '<button class="danger" data-f2borrar="1">🗑 Borrar '+qn+'</button>'; }
     if (sh.fila && sh.tipo==='cliente' && sh.confirmar)
       html+= d.borrar ? '<p class="hint" style="margin:14px 2px 0">Sale de la lista de clientes'+(f2Rama()==='ART'?' y de Ingresos ART':'')+'. Hacelo solo si al final no firmó.</p><button class="danger armed" data-f2borrar="2">Sí, sacarlo: no firmó</button><button class="link" data-f2borrar="0" style="display:block;margin:10px auto 0">Cancelar</button>' : '<button class="danger" data-f2borrar="1">No firmó: sacarlo de la lista</button>';
     html+='</div>';
@@ -6885,21 +7181,23 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (!opts.borrar){ for (var i=0;i<cs.length;i++){ var c=cs[i]; if (c.req && !String(d.v[c.k]||'').trim()){ toast('Completá '+c.label.toLowerCase()+'.', true); return; } } }
     var shC=JSON.parse(JSON.stringify(sh)), dC=JSON.parse(JSON.stringify(d)), rama=f2Rama(), kk=f2Key();
     closeSheet(); toast(opts.borrar?'Borrando…':'Guardando…');
-    var copiaD=f2Optimista(kk, shC.tipo, shC.confirmar && !opts.borrar ? rsSinApp(dC.v) : dC.v, shC.fila||0, !!opts.borrar);
+    var pid=(state.f2Pid=(state.f2Pid||0)+1);
+    var copiaD=f2Optimista(kk, shC.tipo, shC.confirmar && !opts.borrar ? rsSinApp(dC.v) : dC.v, shC.fila||0, !!opts.borrar, pid);
     state.f2Pend=(state.f2Pend||0)+1; if (enFinanzas()) render();
     var reabrir=function(dup){ state.f2Rama=rama; openSheet(shC); dC.borrar=false; if (dup) dC.dup=dup; state.draft=dC; renderSheet(); };
     call('saveFin2', {rama:rama, tipo:shC.tipo, datos:dC.v, orig:dC.orig||null, fila:shC.fila||0, borrar:!!opts.borrar, forzar:!!opts.forzar, confirmar:!!shC.confirmar}).then(function(r){
       state.f2Pend=Math.max(0,(state.f2Pend||1)-1);
-      if (r && r.duplicado){ reabrir(r.duplicado); if (enFinanzas()) render(); return; }
-      toast(opts.borrar?(shC.tipo==='cliente'?'Listo: salió de la lista de clientes':'Borrado de la planilla'):((shC.confirmar?'✔ Cliente confirmado':'✔ Guardado en la planilla')+(r && r.ramas && r.ramas.length>1?' de '+r.ramas.map(function(x){ return F2_RAMA[x]; }).join(', '):'')+(r && r.ingreso && !r.ingreso.error?(r.ingreso.estado==='nuevo'?' y anotado en '+r.ingreso.hoja+' (N° '+r.ingreso.n+')':(shC.confirmar?' y actualizado en '+r.ingreso.hoja:' (ya estaba en '+r.ingreso.hoja+')')):'')));
-      var C2=state.f2||{}, mira=f2Key()===kk; Object.keys(C2).forEach(function(x){ if (x!==kk || !mira || (C2[x] && C2[x].cargando)) delete C2[x]; });
-      if (f2Key()===kk) f2Load(true); if (enFinanzas()) render();
-    }).catch(function(e){ state.f2Pend=Math.max(0,(state.f2Pend||1)-1); if (copiaD && state.f2) state.f2[kk]=copiaD; reabrir(null); toast((e&&e.message)||'No se pudo guardar.', true); if (enFinanzas()) render(); });
+      if (r && r.duplicado){ f2Volver(kk, copiaD); reabrir(r.duplicado); f2Tras(kk, true); if (enFinanzas()) render(); return; } // no se guardó nada: la fila de "Guardando" se saca
+      toast(opts.borrar?(shC.tipo==='cliente'?'Listo: salió de la lista de clientes':(r && r.compartido && r.ramas && r.ramas.length>1 ? 'Gasto compartido borrado de '+fcJunta(r.ramas.map(function(x){ return F2_RAMA[x]; })) : 'Borrado de la planilla')):((shC.confirmar?'✔ Cliente confirmado':'✔ Guardado en la planilla')+(r && r.ramas && r.ramas.length>1?' de '+r.ramas.map(function(x){ return F2_RAMA[x]; }).join(', '):'')+(r && r.ingreso && !r.ingreso.error?(r.ingreso.estado==='nuevo'?' y anotado en '+r.ingreso.hoja+' (N° '+r.ingreso.n+')':(shC.confirmar?' y actualizado en '+r.ingreso.hoja:' (ya estaba en '+r.ingreso.hoja+')')):'')));
+      f2Listo(kk, pid, r && r.fila);
+      f2Tras(kk); if (enFinanzas()) render();
+    }).catch(function(e){ state.f2Pend=Math.max(0,(state.f2Pend||1)-1); f2Volver(kk, copiaD); reabrir(null); toast((e&&e.message)||'No se pudo guardar.', true); f2Tras(kk, true); if (enFinanzas()) render(); });
   }
   // Lo que se carga se ve al instante en la lista y en los totales (marcado "Guardando"); después llega lo de la planilla
-  function f2Optimista(kk, tipo, v, fila, borrar){
+  function f2Optimista(kk, tipo, v, fila, borrar, pid){
     // Clientes también: lo corregido se ve al instante (con "Guardando"), así al volver a abrirlo no aparece lo de antes
-    var D=(state.f2||{})[kk], lista={cobro:'cobros', gasto:'gastos', factura:'facturas', retiro:'retiros', cliente:'clientes'}[tipo]; if (!D || D.cargando || D.error || !lista) return null;
+    // Se aplica sobre lo que se ve, aunque atrás se esté actualizando (si no, lo segundo que se cargaba seguido no aparecía hasta el final)
+    var D=f2Visible(kk), lista={cobro:'cobros', gasto:'gastos', factura:'facturas', retiro:'retiros', cliente:'clientes'}[tipo]; if (!D || D.cargando || D.error || !lista) return null;
     var copia=JSON.parse(JSON.stringify(D)), xs=D[lista]||(D[lista]=[]), R=D.resumen||(D.resumen={}), rk={cobro:'cobrado', gasto:'gastado', factura:'facturado', retiro:'retirado'}[tipo];
     var val=function(o){ return tipo==='gasto' ? (typeof o.propio==='number' ? o.propio : 0) : (+o.monto||0); };
     var i=-1; for (var j=0;j<xs.length;j++) if (fila && xs[j].fila===fila){ i=j; break; }
@@ -6907,7 +7205,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (borrar) return copia;
     var o=JSON.parse(JSON.stringify(i!==-1?xs[i]:{})); Object.keys(v||{}).forEach(function(k){ o[k]=v[k]; });
     if (tipo!=='cliente') o.monto=finNum(v.monto)||0;
-    o.pend=true; o.fila=fila||0;
+    o.pend=true; o.pid=pid||0; o.fila=fila||0;
     if (tipo==='gasto') o.propio=(!o.reparto || /100%|^Solo/.test(o.reparto)) ? o.monto : null; // compartido: su parte llega con la planilla
     var pd=D.periodo, dentro=!pd || !o.fecha || (o.fecha>=pd.desde && o.fecha<=pd.hasta);
     if (!dentro){ if (i!==-1) xs.splice(i,1); return copia; }
@@ -6918,7 +7216,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   document.addEventListener('click', function(ev){
     var t=ev.target.closest('[data-f2prama],[data-f2pfresco],[data-f2mes],[data-f2per],[data-f2rama],[data-f2retry],[data-f2nuevo],[data-f2edit],[data-f2cobrar],[data-f2mios],[data-f2pick],[data-f2save],[data-f2borrar],[data-f2forzar],[data-f2share],[data-f2completar],[data-f2rep]'); if (!t) return;
     if (t.hasAttribute('data-f2mes')){ f2Mover(+t.getAttribute('data-f2mes')); render(); return; }
-    if (t.hasAttribute('data-f2per')){ var np=t.getAttribute('data-f2per'); if (np===f2Per()) return; if (np==='panel' || f2Per()==='panel'){ state.f2Per=np; render(); window.scrollTo(0,0); return; } if (np==='semana'){ var hoy=nowBA().date; state.f2Sem = f2Mes()===hoy.slice(0,7) ? mondayOf(hoy) : mondayOf(f2Mes()+'-01'); } else state.f2Mes=f2Sem().slice(0,7); state.f2Per=np; render(); return; }
+    if (t.hasAttribute('data-f2per')){ var np=t.getAttribute('data-f2per'); if (np===f2Per()) return; if (np==='panel' || np==='factura' || f2Per()==='panel' || f2Per()==='factura'){ state.f2Per=np; render(); window.scrollTo(0,0); return; } if (np==='semana'){ var hoy=nowBA().date; state.f2Sem = f2Mes()===hoy.slice(0,7) ? mondayOf(hoy) : mondayOf(f2Mes()+'-01'); } else state.f2Mes=f2Sem().slice(0,7); state.f2Per=np; render(); return; }
     if (t.hasAttribute('data-f2rama')){ state.f2Rama=t.getAttribute('data-f2rama'); render(); return; }
     if (t.hasAttribute('data-f2prama')){ state.f2PRama=t.getAttribute('data-f2prama'); render(); return; }
     if (t.hasAttribute('data-f2pfresco')){ f2PLoad(true); render(); return; }
