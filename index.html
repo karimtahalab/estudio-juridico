@@ -187,6 +187,24 @@ main{padding:4px 16px 8px}
 .next.calm::after{display:none}
 .next.calm .next-nm{font-size:18px}
 .next.calm .next-sub{color:var(--ink-2)}
+.qr{margin-top:6px;border-radius:var(--r-lg);padding:14px 14px 12px;background:var(--orange-bg);box-shadow:0 0 0 1px rgba(210,96,26,.25) inset}
+.qr-t{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--orange)}
+.qr-who{display:flex;align-items:center;gap:12px;margin-top:2px;width:100%;text-align:left;color:var(--ink);min-height:44px}
+.qr-who .num{font-weight:800;font-stretch:var(--cond);font-size:30px;line-height:1}
+.qr-who b{display:block;font-size:17px;line-height:1.2}
+.qr-who small{display:block;font-size:13.5px;color:var(--ink-2);font-weight:500}
+.qr-q{margin:6px 2px 8px;font-size:15.5px;font-weight:800;color:var(--ink)}
+.qr .res{gap:8px}
+.qr .ro{min-height:64px;font-size:15px}
+.qr .mot{grid-template-columns:1fr 1fr;margin-top:0}
+.qr .mo{min-height:48px;padding:0 12px;font-size:14.5px;justify-content:center;text-align:center}
+.qr-warn{font-size:14px;color:var(--ink-2);margin:0 2px 10px}
+.qr-row{display:flex;gap:8px;margin-top:8px}
+.qr-row button{flex:1;min-height:46px;border-radius:12px;font-weight:700;font-size:15px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;color:var(--ink)}
+.qr-row button.ok{background:var(--green);color:#fff;box-shadow:none}
+.qr .mo.qr-vol{background:transparent;color:var(--ink-2);box-shadow:0 0 0 1px var(--line) inset}
+.qr-mas{margin:10px 2px 0;font-size:13.5px;color:var(--ink-2)}
+@media (prefers-color-scheme: dark){.qr-row button.ok{color:#04200f}}
 .go{margin-top:12px;height:44px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;width:100%}
 @media (prefers-color-scheme: dark){.go{background:var(--mint);color:#062a20}}
 @media (prefers-color-scheme: dark){.next{box-shadow:0 0 0 1px var(--line) inset}.next-acts a.wa,.big-acts a.wa{color:#04200f}}
@@ -2313,6 +2331,49 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function emptyBox(t, sub, btn){ return '<div class="empty"><b>'+t+'</b>'+(sub||'')+(btn||'')+'</div>'; }
 
   /* ---------- Hoy y Mañana ---------- */
+  /* ---------- Cargar el resultado sin abrir la ficha (abogadas, en la agenda de hoy) ----------
+     Arriba de todo, la consulta de hoy que ya empezó y no tiene resultado (la más reciente primero).
+     No vino / No es caso: un toque y queda guardado con Deshacer. Vino y no firmó: un toque más para el motivo.
+     Firmó: pide "Sí, firmó" (como en la ficha: una firma cargada por error ya cuenta como cliente). Mismo saveAction. */
+  function qrPend(items){
+    if (rol()!=='abogada') return [];
+    var n=nowBA();
+    return items.filter(function(l){ return l.fecha===n.date && !l.parcial && needsResult(l); }).sort(function(a,b){ return byTime(b,a); });
+  }
+  function quickRes(items){
+    var ps=qrPend(items); if (!ps.length) return '';
+    var q=state.qr && ps.filter(function(x){ return x.id===state.qr.id; })[0] ? state.qr : null;
+    var l=q ? ps.filter(function(x){ return x.id===q.id; })[0] : ps[0], paso=q ? q.paso : '', resto=ps.length-1;
+    var m=hmin(l.hora), pasada=m!==null && nowBA().min>=m+PASADO_MIN;
+    var h='<section class="qr" aria-label="Cargar resultado">'+
+      '<div class="qr-t">⚠ '+(pasada?'Ya pasó y falta cargar':'Empezó a las '+esc(l.hora))+'</div>'+
+      '<button class="qr-who" '+(paso==='nofirmo'?'data-qrdet':'data-open')+'="'+esc(l.id)+'"><span class="num">'+esc(l.hora||'--:--')+'</span><span><b>'+esc(l.nombre||'Sin nombre')+'</b><small>'+ramaLabel(l.rama)+(l.abogada?', con '+esc(l.abogada):'')+'</small></span></button>';
+    if (paso==='firmo'){
+      h+='<p class="qr-q">✔ ¿Firmó?</p><p class="qr-warn">Queda registrado como cliente nuevo y no se puede deshacer del todo.</p>'+
+        '<div class="qr-row"><button data-qrvolver>Volver</button><button class="ok" data-qrfirmo="'+esc(l.id)+'">Sí, firmó</button></div>';
+    } else if (paso==='nofirmo'){
+      h+='<p class="qr-q">🔵 Vino y no firmó: ¿por qué?</p><div class="mot" role="group" aria-label="Motivo">'+
+        (state.data.motivos||[]).map(function(mo){ return '<button class="mo" data-qrmot="'+esc(mo)+'" data-qrid="'+esc(l.id)+'">'+esc(mo)+(mo==='Otro'?' ›':'')+'</button>'; }).join('')+
+        '<button class="mo qr-vol" data-qrvolver>‹ Volver</button></div>'+
+        '<p class="qr-mas">Para sumar un detalle, tocá «Otro» o el nombre.</p>';
+    } else {
+      h+='<p class="qr-q">¿Qué pasó en la consulta?</p><div class="res">'+
+        RES.map(function(r){ return '<button class="ro s-'+r.s+'" data-qr="'+r.k+'" data-qrid="'+esc(l.id)+'"><span class="e">'+r.e+'</span>'+r.l+'</button>'; }).join('')+'</div>';
+    }
+    if (resto) h+='<p class="qr-mas">Después: '+plural(resto,'consulta más','consultas más')+' de hoy sin cargar.</p>';
+    return h+'</section>';
+  }
+  function qrGuardar(l, res, motivo){
+    state.qr=null;
+    if (state.verComo){ render(); toast('👁 Estás viendo la app como '+state.verComo+': es solo para mirar y no se guarda nada.'); return; }
+    state.draft={res:res, motivo:res==='nofirmo'?(motivo||null):null, detalle:''};
+    saveResult(l, true);
+  }
+  function qrFicha(l, motivo){
+    state.qr=null;
+    openSheet({type:'lead', id:l.id, focusResult:true});
+    if (state.sheet && state.draft){ state.draft.res='nofirmo'; state.draft.motivo=motivo||null; state.draft.confFirma=false; renderSheet(); }
+  }
   function heroHoy(items){
     var n=nowBA();
     var upcoming = items.filter(function(l){ return isPend(statusOf(l)) && (hmin(l.hora)===null || hmin(l.hora) >= n.min - 10); }).sort(byTime);
@@ -2418,10 +2479,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     }).join('')+'</div>';
     var shown=applyChip('semana',selItems), allChip=state.chip.semana==='todas';
     var conf=selItems.filter(function(l){ return confFinal(l)==='Confirmó'; }).length;
+    var qrH=sel===today ? quickRes(selItems) : '';
     var body=novBanner()+tiles+(sel===today && selItems.length ? heroHoy(selItems) : '')+
       '<h2 class="sec-t">'+(et ? et+', '+longDate(sel).toLowerCase() : longDate(sel))+'</h2>'+agAcciones(sel)+
       ((selItems.length||selBq.length) ? (selItems.length?chips('semana',selItems):'') + (docket(shown,{nowLine: sel===today && allChip, blocks: allChip?selBq:[]}) || emptyBox('Nada en este filtro')) : emptyBox('Sin consultas este día'));
-    return { h1:'Agenda', p:(et||cap(DIAS[dow(sel)]))+' '+dnum(sel)+(selItems.length ? ', '+plural(selItems.length,'consulta','consultas')+(sel>=today ? ', '+conf+' '+(conf===1?'confirmó':'confirmaron') : '') : ''), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:deBoton()+body };
+    return { h1:'Agenda', p:(et||cap(DIAS[dow(sel)]))+' '+dnum(sel)+(selItems.length ? ', '+plural(selItems.length,'consulta','consultas')+(sel>=today ? ', '+conf+' '+(conf===1?'confirmó':'confirmaron') : '') : ''), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:qrH+deBoton()+body };
   }
 
   /* ---------- Resumen ---------- */
@@ -2745,14 +2807,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function busySheet(on, label){ var b=$('sheet').querySelectorAll('button'); for (var i=0;i<b.length;i++) if (!b[i].hasAttribute('data-close')) b[i].disabled=on; var s=$('sheet').querySelector('[data-save],[data-savebq],[data-rvsave],[data-saveag],[data-savecampos]'); if (s && on) s.textContent=label||'Guardando…'; }
   var FASE_DE_RES = {firmo:'Caso en proceso', nofirmo:'Seguimiento', novino:'No show', nocaso:'C'};
   // Guardar sin esperar: se ve cargado al instante y la planilla se actualiza atrás; si falla, vuelve como estaba y se reabre
-  function saveResult(l){
+  function saveResult(l, conNombre){
     var d=state.draft, r=RES.filter(function(x){ return x.k===d.res; })[0];
     var antes={fase:l.fase, motivo:l.motivo||'', detalle:l.detalle||''}, borr=JSON.parse(JSON.stringify(d));
     l.fase=FASE_DE_RES[d.res]||l.fase; l.motivo=d.res==='nofirmo'?(d.motivo||''):''; l.detalle=d.res==='nofirmo'?(d.detalle||''):'';
     closeSheet(); render();
     try{ if (navigator.vibrate) navigator.vibrate(30); }catch(e){}
     var p=call('saveAction',{id:l.id, action:'resultado', value:d.res, motivo:d.motivo, detalle:d.detalle});
-    toastUndo(r.e+' Guardado: '+r.l, function(){ p.then(function(){ deshacerResultado(l.id, antes, r.l); }, function(){}); });
+    toastUndo(r.e+' Guardado: '+r.l+(conNombre?(d.res==='nofirmo'&&d.motivo?' ('+d.motivo+')':'')+' · '+(l.nombre||''):''), function(){ p.then(function(){ deshacerResultado(l.id, antes, r.l); }, function(){}); });
     p.then(function(nl){ if (nl) replaceLead(nl); render(); if (state.sheet && state.sheet.type==='lead' && state.sheet.id===l.id) renderSheet(); })
      .catch(function(e){
        l.fase=antes.fase; l.motivo=antes.motivo; l.detalle=antes.detalle; render();
@@ -6575,7 +6637,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
 
   /* ---------- eventos ---------- */
   document.addEventListener('click', function(ev){
-    var t = ev.target.closest('[data-reptipo],[data-turabrir],[data-turcambiar],[data-turdesdeok],[data-turactual],[data-turver],[data-turretry],[data-turcopiar],[data-turconf],[data-turnoconf],[data-turcerrar],[data-intocultar],[data-reptile],[data-repctl],[data-repsemq],[data-pindesbloq],[data-fin],[data-equipo],[data-view],[data-undo],[data-agotra],[data-agbuscartodo],[data-ficha],[data-pinok],[data-pinback],[data-pinreset],[data-salir],[data-fimodo],[data-fase],[data-notasave],[data-datosave],[data-mnfase],[data-mnsin],[data-dupfase],[data-derivar],[data-reagsindia],[data-pasarbc],[data-dvsel],[data-dvhora],[data-dvsave],[data-deon],[data-deque],[data-desem],[data-decopia],[data-deamplio],[data-dedia],[data-dequick],[data-decopy],[data-devolver],[data-definde],[data-demodo],[data-desave],[data-decancel],[data-repweek],[data-deadm],[data-reprow],[data-repmodo],[data-rtrama],[data-rtfresco],[data-repretry],[data-agmode],[data-wgday],[data-agrama],[data-agfase],[data-agmas],[data-agmes],[data-agvista],[data-agclr],[data-agnuevo],[data-mnrama],[data-mnorigen],[data-mnsig],[data-mncrear],[data-open],[data-result],[data-bloq],[data-nuevo],[data-week],[data-day],[data-sum],[data-chip],[data-abog],[data-close],[data-res],[data-motivo],[data-save],[data-bqwho],[data-bqtodo],[data-agabrir],[data-savebq],[data-delbq],[data-retry],[data-pastefor],[data-pasteall],[data-rvcheck],[data-rvtoggle],[data-rvsave],[data-rvback],[data-yo],[data-yocambiar],[data-vcabrir],[data-vcsalir],[data-vercomo],[data-visto],[data-conf],[data-escribir],[data-agendar],[data-agfirmar],[data-agcorregir],[data-agdia],[data-slot],[data-agcorr],[data-saveag],[data-savecampos]');
+    var t = ev.target.closest('[data-reptipo],[data-turabrir],[data-turcambiar],[data-turdesdeok],[data-turactual],[data-turver],[data-turretry],[data-turcopiar],[data-turconf],[data-turnoconf],[data-turcerrar],[data-intocultar],[data-reptile],[data-repctl],[data-repsemq],[data-pindesbloq],[data-fin],[data-equipo],[data-view],[data-undo],[data-agotra],[data-agbuscartodo],[data-ficha],[data-pinok],[data-pinback],[data-pinreset],[data-salir],[data-fimodo],[data-fase],[data-notasave],[data-datosave],[data-mnfase],[data-mnsin],[data-dupfase],[data-derivar],[data-reagsindia],[data-pasarbc],[data-dvsel],[data-dvhora],[data-dvsave],[data-deon],[data-deque],[data-desem],[data-decopia],[data-deamplio],[data-dedia],[data-dequick],[data-decopy],[data-devolver],[data-definde],[data-demodo],[data-desave],[data-decancel],[data-repweek],[data-deadm],[data-reprow],[data-repmodo],[data-rtrama],[data-rtfresco],[data-repretry],[data-agmode],[data-wgday],[data-agrama],[data-agfase],[data-agmas],[data-agmes],[data-agvista],[data-agclr],[data-agnuevo],[data-mnrama],[data-mnorigen],[data-mnsig],[data-mncrear],[data-open],[data-result],[data-qr],[data-qrfirmo],[data-qrmot],[data-qrdet],[data-qrvolver],[data-bloq],[data-nuevo],[data-week],[data-day],[data-sum],[data-chip],[data-abog],[data-close],[data-res],[data-motivo],[data-save],[data-bqwho],[data-bqtodo],[data-agabrir],[data-savebq],[data-delbq],[data-retry],[data-pastefor],[data-pasteall],[data-rvcheck],[data-rvtoggle],[data-rvsave],[data-rvback],[data-yo],[data-yocambiar],[data-vcabrir],[data-vcsalir],[data-vercomo],[data-visto],[data-conf],[data-escribir],[data-agendar],[data-agfirmar],[data-agcorregir],[data-agdia],[data-slot],[data-agcorr],[data-saveag],[data-savecampos]');
     if (!t) return;
     if (t.hasAttribute('data-intocultar')){ var oc=intOcultas(); ((state.data && state.data.paraMi)||[]).forEach(function(l){ intAbiertaMia(l).forEach(function(x){ var k=intOcId(l, x); if (x.tipo!=='control' && oc.indexOf(k)===-1) oc.push(k); }); }); var antes=store(intOcKey())||'[]'; store(intOcKey(), JSON.stringify(oc.slice(-300))); render(); toastUndo('Listo, lo saqué. Si te llega una consulta nueva, vuelve a aparecer.', function(){ store(intOcKey(), antes); render(); }); return; }
     if (t.hasAttribute('data-pindesbloq')){ var nd=t.getAttribute('data-pindesbloq'); t.disabled=true; t.textContent='Desbloqueando…'; call('desbloquearPin', {nombre:nd}).then(function(p){ if (state.data) state.data.pines=p; if (state.sheet) renderSheet(); render(); toast('Listo: '+nd+' ya puede entrar de nuevo.'); }).catch(function(e){ t.disabled=false; toast((e&&e.message)||'No se pudo desbloquear.', true); }); return; }
@@ -6637,6 +6699,15 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (t.hasAttribute('data-view')){ closeSearch(); state.view=t.getAttribute('data-view'); state.sumOpen=null; render(); window.scrollTo(0,0); return; }
     if (t.hasAttribute('data-open')){ openSheet({type:'lead', id:t.getAttribute('data-open')}); return; }
     if (t.hasAttribute('data-result')){ openSheet({type:'lead', id:t.getAttribute('data-result'), focusResult:true}); return; }
+    if (t.hasAttribute('data-qr')){ var qk=t.getAttribute('data-qr'), ql=findLead(t.getAttribute('data-qrid')); if (!ql) return;
+      if (qk==='firmo' || qk==='nofirmo'){ state.qr={id:ql.id, paso:qk}; render(); return; }
+      qrGuardar(ql, qk); return; }
+    if (t.hasAttribute('data-qrdet')){ var qd=findLead(t.getAttribute('data-qrdet')); if (qd) qrFicha(qd, null); return; }
+    if (t.hasAttribute('data-qrvolver')){ state.qr=null; render(); return; }
+    if (t.hasAttribute('data-qrfirmo')){ var qf=findLead(t.getAttribute('data-qrfirmo')); if (qf) qrGuardar(qf, 'firmo'); return; }
+    if (t.hasAttribute('data-qrmot')){ var qm=t.getAttribute('data-qrmot'), qn=findLead(t.getAttribute('data-qrid')); if (!qn) return;
+      if (qm==='Otro'){ qrFicha(qn, 'Otro'); return; } // "Otro" pide contar qué pasó: se completa en la ficha
+      qrGuardar(qn, 'nofirmo', qm); return; }
     if (t.hasAttribute('data-bloq')){ openSheet({type:'bloq', id:t.getAttribute('data-bloq')}); return; }
     if (t.hasAttribute('data-nuevo')){ openSheet({type:'nuevo', fecha:t.getAttribute('data-nuevo')}); return; }
     if (t.hasAttribute('data-yo')){ yoElegir(t.getAttribute('data-yo')); return; }
