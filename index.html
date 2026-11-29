@@ -2204,6 +2204,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     }
     if (!items.length) return '';
     var falta = items.filter(needsResult).length, man=nextHabil(n.date), nMan=onDate(man).length;
+    if (falta && qrPend(items).length) return ''; // ya está arriba la tarjeta para cargarlas
     if (falta) return '<button class="next-bar warn2" data-chip="hoy:sinres"><span>⚠ '+plural(falta,'consulta','consultas')+' de hoy sin resultado</span><b>Cargar ›</b></button>';
     return nMan ? '<button class="next-bar" data-view="manana"><span>✓ Hoy está todo cargado</span><b>'+(man===addDays(n.date,1)?'Mañana':shortDate(man))+': '+nMan+' ›</b></button>' : '';
   }
