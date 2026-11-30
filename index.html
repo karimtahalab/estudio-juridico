@@ -462,7 +462,8 @@ textarea:focus,.inp:focus,select:focus{outline:none;box-shadow:0 0 0 2.5px var(-
 
 /* ===== Roles, tareas, agendar, novedades ===== */
 .nav button[hidden]{display:none}
-.nav.six button{font-size:10.5px;letter-spacing:-.01em;font-stretch:84%}
+.nav.six button{font-size:10.5px;letter-spacing:-.01em}
+.nav.fg6 button{font-stretch:84%}
 .cp.nw{color:#05261d;background:var(--mint)}
 .cnt{font-weight:800;font-size:13px;min-width:24px;height:22px;border-radius:999px;background:var(--navy);color:#fff;display:inline-grid;place-items:center;padding:0 7px}
 @media (prefers-color-scheme: dark){.cnt{background:var(--navy-2)}}
@@ -3429,7 +3430,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function navList(){ var l=(NAV_ROL[rol()] || NAV_ROL.admin).slice(); if (conPermisos() && !P().agendar) l=l.filter(function(v){ return v!=='agendar'; }); if (rol()!=='admin' && state.data && state.data.finAcceso && l.indexOf('finanzas')===-1) l=l.concat(['finanzas']); if (fgPuede() && l.indexOf('facturacion')===-1) l=l.concat(['facturacion']); if ((P().creativos||[]).length && l.indexOf('guiones')===-1) l=l.concat(['guiones']); l=l.filter(function(v){ return v!=='seguimiento' || segPuede(); }); if (segPuede() && rol()!=='admin' && l.indexOf('seguimiento')===-1) l=l.concat(['seguimiento']); return l; }
   function renderNav(){
     var list=navList(), nav=$('nav'), btns=nav.querySelectorAll('button[data-view]');
-    nav.style.gridTemplateColumns='repeat('+list.length+',1fr)'; nav.classList.toggle('six', list.length>5);
+    nav.style.gridTemplateColumns='repeat('+list.length+',1fr)'; nav.classList.toggle('six', list.length>5); nav.classList.toggle('fg6', list.length>5 && fgPuede()); // seis pestañas por la guía de facturación (Sol): letra más angosta
     for (var i=0;i<btns.length;i++){
       var v=btns[i].getAttribute('data-view'), k=list.indexOf(v), on=v===state.view;
       btns[i].hidden = k===-1; btns[i].style.order = k; btns[i].classList.toggle('on',on); btns[i].setAttribute('aria-current', on?'page':'false');
