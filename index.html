@@ -1434,6 +1434,9 @@ a.save.wa-go svg{width:20px;height:20px}
 .f2t tr.yo td,.f2-hb li.yo{background:var(--blue-bg)}
 .f2-hb .neg{color:var(--red)}
 .f2-hb li small{grid-column:1/-1;color:var(--ink-3);font-size:12px}
+.f2-usd{grid-column:1/-1;display:block;font-size:12.5px;line-height:1.8;color:var(--ink-2)}
+.f2-usd b{background:var(--green-bg);color:var(--green);border-radius:999px;padding:2px 9px;margin-right:4px;font-weight:700;font-size:13px;white-space:nowrap}
+.ftile.usd b{color:var(--green)}
 .f2-cruce li{grid-template-columns:1fr}
 .f2-hb{list-style:none;margin:8px 0 0;padding:4px 0;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px var(--line) inset}
 .f2-hb li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 12px;font-size:14px}
@@ -1745,7 +1748,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var SNAP_ESPERA={enviarWsp:1, levantarLead:1, saveVisto:1, segComentar:1, segGuardar:1, segHecho:1, subirEstudio:1, borrarEstudio:1, saveTraslado:1, trasladoAccion:1, trasladoRecibo:1, noRepetido:1};
   var VC_SALE={equipoLogin:1, tienePin:1, login:1, crearPin:1, logout:1, resetPin:1, desbloquearPin:1};
   var VER_FN={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, verEstudio:1, verRecibo:1}; // lo único que se pide en "Ver como"
-  var FIN_FN={getFin2:1, getFin2Panel:1, saveFin2:1, resolverRepFin2:1, getFinanzas:1, saveFinanza:1, borrarFinanza:1, getFacturacion:1};
+  var FIN_FN={getFin2:1, getFin2Panel:1, saveFin2:1, saveDolares:1, resolverRepFin2:1, getFinanzas:1, saveFinanza:1, borrarFinanza:1, getFacturacion:1};
   function esCorte(e){ return /Sin conexi|no respondi|Failed to fetch|NetworkError|Load failed|network|timeout|JSON|Unexpected token/i.test(String((e&&e.message)||e)); }
   // Lecturas (no guardan nada): si se cuelgan (el celular se bloqueó a mitad del pedido, la señal se cortó sin aviso) se cortan y se vuelven a pedir.
   // Antes un pedido colgado dejaba la pantalla esperando sin fin y frenaba las actualizaciones (registro de uso: getFin2 esperó 18 minutos).
@@ -2454,7 +2457,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function renderSheet(){
     if (!state.sheet) return;
     var y=$('sheet').scrollTop;
-    var ty=state.sheet.type, html = ({lead:sheetLead, bloq:sheetBloq, pegar:sheetPegar, nuevo:sheetNuevo, escribir:sheetEscribir, agendar:sheetAgendar, derivar:sheetDerivar, ficha:sheetFicha, yo:sheetYo, manual:sheetManual, dup:sheetDup, fin:sheetFin, interna:sheetInterna, marca:sheetMarca, guion:sheetGuion, creprint:sheetCrePrint, fin2:sheetFin2, vercomo:sheetVerComo, comsol:sheetComSol, seg:sheetSeg, segver:sheetSegVer, traslado:sheetTraslado, recibo:sheetRecibo, reintegros:sheetReintegros, sinenv:sheetSinEnv})[ty]();
+    var ty=state.sheet.type, html = ({usd:sheetUsd, lead:sheetLead, bloq:sheetBloq, pegar:sheetPegar, nuevo:sheetNuevo, escribir:sheetEscribir, agendar:sheetAgendar, derivar:sheetDerivar, ficha:sheetFicha, yo:sheetYo, manual:sheetManual, dup:sheetDup, fin:sheetFin, interna:sheetInterna, marca:sheetMarca, guion:sheetGuion, creprint:sheetCrePrint, fin2:sheetFin2, vercomo:sheetVerComo, comsol:sheetComSol, seg:sheetSeg, segver:sheetSegVer, traslado:sheetTraslado, recibo:sheetRecibo, reintegros:sheetReintegros, sinenv:sheetSinEnv})[ty]();
     if (html===null){ closeSheet(); return; }
     $('sheet').innerHTML = html; $('sheet').scrollTop=y;
   }
@@ -6720,6 +6723,56 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (!monto) return 'Con '+F2_RAMA[b]+': sin deuda cargada';
     return monto>0 ? F2_RAMA[b]+' le debe '+plataE(monto)+' a '+F2_RAMA[a] : F2_RAMA[a]+' le debe '+plataE(-monto)+' a '+F2_RAMA[b];
   }
+  /* ---------- Dólares de la caja: cuánto del saldo en pesos de cada uno está comprado en dólares (el reparto sigue en pesos) ---------- */
+  function usdTxt(n){ return 'US$ '+(Number(n)||0).toLocaleString('es-AR',{maximumFractionDigits:2}); }
+  function f2UsdLinea(p){
+    if (!(p.usd>0)) return '';
+    var resto=(Number(p.saldo)||0)-(Number(p.usdPesos)||0);
+    return '<span class="f2-usd">💵 <b>'+usdTxt(p.usd)+'</b> en dólares (son '+plataE(p.usdPesos)+' del saldo)'+(Math.abs(resto)>=1?' · en pesos: '+plataE(resto):' · nada en pesos')+'</span>';
+  }
+  function f2UsdCaja(rama){ var d=state.f2p&&state.f2p[rama], b=(d && !d.cargando && !d.error) ? d : (d && d.prev); return b && b.caja; }
+  function f2UsdElegir(n){
+    var d=state.draft, C=f2UsdCaja(state.sheet.rama), p=C && C.personas.filter(function(x){ return x.n===n; })[0]; if (!p) return;
+    d.n=n; d.usd=p.usd>0?String(p.usd):''; d.pesos=p.usd>0?String(Math.round(p.usdPesos||0)):(p.saldo>0?String(Math.round(p.saldo)):''); d.nota=p.usdNota||''; d.tenia=p.usd>0;
+  }
+  function sheetUsd(){
+    var d=state.draft, rama=state.sheet.rama, C=f2UsdCaja(rama); if (!C || !d) return null;
+    var html='<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>💵 Dólares de la caja</h2><p class="hint" style="margin:4px 0 0">El saldo y el reparto siguen en pesos, como en la planilla. Acá anotás cuánto de ese saldo está comprado en dólares; se guarda en la pestaña «💵 Dólares» de la planilla de '+esc(F2_RAMA[rama]||rama)+'.</p></div><button class="close" data-close aria-label="Cerrar">'+I.x+'</button></div>';
+    html+='<div class="field"><span class="lbl">¿Quién tiene los dólares?</span><div class="chips" role="group" aria-label="Quién" style="flex-wrap:wrap;overflow:visible;margin:6px 0 0;padding:0">'+
+      C.personas.map(function(p){ var on=d.n===p.n; return '<button class="chip'+(on?' on':'')+'" data-usdp="'+esc(p.n)+'" aria-pressed="'+on+'">'+esc(p.n)+(p.usd>0?' 💵':'')+'</button>'; }).join('')+'</div></div>';
+    if (d.n){
+      var p=C.personas.filter(function(x){ return x.n===d.n; })[0]||{};
+      html+='<p class="hint" style="margin:0 2px 10px">Saldo de '+esc(d.n)+' en la planilla: <b>'+plataE(p.saldo)+'</b></p>';
+      html+='<div class="field"><label for="usdMonto">¿Cuántos dólares son?</label><input class="inp num" id="usdMonto" inputmode="decimal" autocomplete="off" placeholder="Ej.: 5055" value="'+esc(d.usd||'')+'"></div>';
+      html+='<div class="field"><label for="usdPesos">¿Cuántos pesos del saldo son esos dólares?</label><input class="inp num" id="usdPesos" inputmode="decimal" autocomplete="off" placeholder="Ej.: 8.250.000" value="'+esc(d.pesos||'')+'"><small class="hint" style="display:block;margin:6px 2px 0">Lo que salió comprarlos. Si es todo su saldo, dejalo como está.</small></div>';
+      html+='<div class="field"><label for="usdNota">Nota (opcional)</label><input class="inp" id="usdNota" autocomplete="off" maxlength="200" placeholder="Ej.: comprados el 28/11 a $1.632" value="'+esc(d.nota||'')+'"></div>';
+      html+='<div class="save-wrap"><button class="save" data-usdsave>Guardar</button></div>';
+      if (d.tenia) html+='<button class="btn3" data-usdborrar style="margin-top:8px">Ya no tiene dólares: sacarlo</button>';
+    }
+    return html;
+  }
+  function f2UsdSync(){ var d=state.draft; if (!d) return; var a=$('usdMonto'), b=$('usdPesos'), c=$('usdNota'); if (a) d.usd=a.value; if (b) d.pesos=b.value; if (c) d.nota=c.value; }
+  function f2UsdGuardar(borrar){
+    f2UsdSync(); var d=state.draft, rama=state.sheet.rama;
+    var usd=borrar?0:finNum(d.usd), pesos=borrar?0:finNum(d.pesos);
+    if (!borrar && !(usd>0)){ toast('Poné cuántos dólares son.', true); return; }
+    if (!borrar && !(pesos>0)){ toast('Poné cuántos pesos del saldo son esos dólares.', true); return; }
+    busySheet(true,'Guardando…');
+    call('saveDolares',{rama:rama, n:d.n, usd:usd, pesos:pesos, nota:borrar?'':(d.nota||'')}).then(function(){
+      toast(borrar ? '💵 Listo: '+d.n+' ya no figura con dólares' : '💵 Guardado: '+d.n+' tiene '+usdTxt(usd));
+      closeSheet(); state.f2p={}; f2PLoad(true); render();
+    }).catch(function(e){ busySheet(false); renderSheet(); toast((e&&e.message)||'No se pudo guardar.', true); });
+  }
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest('[data-usdnuevo],[data-usdp],[data-usdsave],[data-usdborrar]'); if (!t) return;
+    if (t.hasAttribute('data-usdnuevo')){ var rm=t.getAttribute('data-usdnuevo'), C=f2UsdCaja(rm); if (!C) return; state.draft={n:''}; var me=state.me&&state.me.nombre, con=C.personas.filter(function(x){ return x.usd>0; });
+      state.sheet={type:'usd', rama:rm}; if (con.length===1) f2UsdElegir(con[0].n); else if (C.personas.some(function(x){ return x.n===me; })) f2UsdElegir(me);
+      openSheet({type:'usd', rama:rm}); return; }
+    if (!state.sheet || state.sheet.type!=='usd') return;
+    if (t.hasAttribute('data-usdp')){ f2UsdSync(); f2UsdElegir(t.getAttribute('data-usdp')); renderSheet(); return; }
+    if (t.hasAttribute('data-usdsave')){ f2UsdGuardar(false); return; }
+    if (t.hasAttribute('data-usdborrar')){ f2UsdGuardar(true); return; }
+  });
   function f2CajaHtml(b, r){
     var me=state.me&&state.me.nombre, html='';
     if (r==='TODAS'){
@@ -6728,7 +6781,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       html+='<div class="f2t-wrap"><table class="f2t"><thead><tr><th>Quién</th>'+J.ramas.map(function(x){ return '<th>'+F2_RAMA[x]+'</th>'; }).join('')+'</tr></thead><tbody>'+
         J.personas.map(function(p){ return '<tr'+(p.n===me?' class="yo"':'')+'><td><b>'+esc(p.n)+'</b></td>'+J.ramas.map(function(x){ var v=p.porRama[x]; return '<td class="num'+(v<0?' neg':'')+'" title="'+(v==null?'':plataE(v))+'">'+(v==null?'·':plataC(v))+'</td>'; }).join('')+'</tr>'; }).join('')+
         '<tr class="tot"><td>💵 Efectivo</td>'+J.ramas.map(function(x){ return '<td class="num">'+plataC(J.efectivo[x]||0)+'</td>'; }).join('')+'</tr></tbody></table></div>'+
-        '<ul class="f2-hb">'+J.personas.map(function(p){ return '<li'+(p.n===me?' class="yo"':'')+'><span><b>'+esc(p.n)+'</b></span><b class="num'+(p.total<0?' neg':'')+'">'+plataE(p.total)+'</b><small>'+(p.total<0?'en total puso '+plataE(-p.total)+' más de lo que tiene de las ramas':'en total tiene '+plataE(p.total)+' de las ramas')+'</small></li>'; }).join('')+'</ul>';
+        '<ul class="f2-hb">'+J.personas.map(function(p){ return '<li'+(p.n===me?' class="yo"':'')+'><span><b>'+esc(p.n)+'</b></span><b class="num'+(p.total<0?' neg':'')+'">'+plataE(p.total)+'</b><small>'+(p.total<0?'en total puso '+plataE(-p.total)+' más de lo que tiene de las ramas':'en total tiene '+plataE(p.total)+' de las ramas')+'</small>'+(p.usd>0?'<span class="f2-usd">💵 <b>'+usdTxt(p.usd)+'</b> de eso lo tiene en dólares</span>':'')+'</li>'; }).join('')+'</ul>';
       if ((J.cruces||[]).length){
         html+='<h2 class="sec-t">Entre ramas</h2><ul class="f2-hb f2-cruce">'+J.cruces.map(function(c){
           return '<li><span>'+(c.ok?'✅ ':'⚠️ ')+esc(f2DeudaTxt(c.a, c.b, c.segunA || -c.segunB))+'</span>'+(c.ok?'':'<small>No coincide: la planilla de '+F2_RAMA[c.a]+' dice «'+esc(f2DeudaTxt(c.a,c.b,c.segunA))+'» y la de '+F2_RAMA[c.b]+' dice «'+esc(f2DeudaTxt(c.b,c.a,c.segunB))+'».</small>')+'</li>'; }).join('')+'</ul>';
@@ -6742,12 +6795,15 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     html+='<h2 class="sec-t">Caja hoy</h2><p class="sec-sub">'+(socios?'Saldo de la plata de Tránsito en la cuenta de cada socio, lo que le toca según su porcentaje y cuánto tiene de más o de menos.':'Plata de '+F2_RAMA[r]+' que tiene cada uno (cobros que recibió menos gastos que pagó y retiros). Negativo = puso de su bolsillo.')+' Sale de la pestaña «'+esc(C.hoja)+'» y cambia solo con cada cobro o gasto.</p>';
     html+='<div class="fin-tabs f2p-tiles"><div class="ftile"><span>💵 Efectivo'+(socios?' (caja fuerte)':'')+'</span><b class="num">'+plataE(C.efectivo)+'</b></div><div class="ftile'+(C.totalMano<0?' bad':'')+'"><span>'+(socios?'En cuentas de socios':'En mano de cada uno')+'</span><b class="num">'+plataE(C.totalMano)+'</b></div>'+
       (socios && C.enFacturan?'<div class="ftile"><span>En cuentas de quienes facturan</span><b class="num">'+plataE(C.enFacturan)+'</b></div>':'')+
+      (C.totalUsd>0?'<div class="ftile usd"><span>💵 En dólares</span><b class="num">'+usdTxt(C.totalUsd)+'</b><small class="f2-sub">son '+plataE(C.totalUsdPesos)+' de los saldos en pesos</small></div>':'')+
       (C.totalCaja!=null?'<div class="ftile'+(C.totalCaja<0?' bad':' good')+'"><span>'+(socios?'Patrimonio':'Total en caja')+'</span><b class="num">'+plataE(C.totalCaja)+'</b><small class="f2-sub">'+(socios?'cuentas + caja fuerte'+(C.enFacturan?' + quienes facturan':''):'con créditos y deudas')+'</small></div>':'')+'</div>';
     html+='<ul class="f2-hb">'+C.personas.map(function(p){ var ex=[];
         if (socios && p.deberia!=null) ex.push('le toca '+plataE(p.deberia)+(p.pct?' ('+p.pct+')':''));
         if (socios && p.noReparte) ex.push('factura para Tránsito: lo suyo no se reparte hasta que se lo pasa a un socio');
         if (p.arqueo!=null) ex.push('contado '+plataE(p.arqueo)+(p.dif?' · diferencia '+plataE(p.dif):''));
-        return '<li'+(p.n===me?' class="yo"':'')+'><span><b>'+esc(p.n)+'</b></span><b class="num'+(p.saldo<0?' neg':'')+'">'+plataE(p.saldo)+'</b><small>'+esc(f2CajaSaldoTxt(p, r))+(ex.length?' · '+esc(ex.join(' · ')):'')+'</small></li>'; }).join('')+'</ul>';
+        return '<li'+(p.n===me?' class="yo"':'')+'><span><b>'+esc(p.n)+'</b></span><b class="num'+(p.saldo<0?' neg':'')+'">'+plataE(p.saldo)+'</b><small>'+esc(f2CajaSaldoTxt(p, r))+(ex.length?' · '+esc(ex.join(' · ')):'')+'</small>'+f2UsdLinea(p)+'</li>'; }).join('')+'</ul>';
+    if (C.usdOk && !state.verComo) html+='<button class="btn3" data-usdnuevo="'+esc(r)+'">💵 Cargar dólares de alguien</button>';
+    if (C.usdError) html+='<div class="warn">'+esc(C.usdError)+'</div>';
     var cr=(C.creditos||[]).filter(function(k){ return k.saldo || k.con; });
     if (cr.length) html+='<h2 class="sec-t">Créditos y deudas</h2><ul class="f2-hb">'+cr.map(function(k){ return '<li><span>'+esc(k.con && k.con!==r ? f2DeudaTxt(r, k.con, k.saldo) : k.concepto)+'</span><b class="num'+(k.saldo<0?' neg':'')+'">'+plataE(k.saldo)+'</b><small>'+esc(k.concepto)+'</small></li>'; }).join('')+'</ul>';
     if ((C.movimientos||[]).length) html+='<p class="hint">Últimos movimientos con otras ramas: '+C.movimientos.map(function(m){ return esc(m.fecha+' '+m.rama+' '+m.concepto+' '+plataE(m.monto)); }).join(' · ')+'</p>';
