@@ -6802,7 +6802,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         if (socios && p.noReparte) ex.push('factura para Tránsito: lo suyo no se reparte hasta que se lo pasa a un socio');
         if (p.arqueo!=null) ex.push('contado '+plataE(p.arqueo)+(p.dif?' · diferencia '+plataE(p.dif):''));
         return '<li'+(p.n===me?' class="yo"':'')+'><span><b>'+esc(p.n)+'</b></span><b class="num'+(p.saldo<0?' neg':'')+'">'+plataE(p.saldo)+'</b><small>'+esc(f2CajaSaldoTxt(p, r))+(ex.length?' · '+esc(ex.join(' · ')):'')+'</small>'+f2UsdLinea(p)+'</li>'; }).join('')+'</ul>';
-    if (C.usdOk && !state.verComo) html+='<button class="btn3" data-usdnuevo="'+esc(r)+'">💵 Cargar dólares de alguien</button>';
+    if (!state.verComo && (C.personas||[]).length) // el motor v100 ya guarda dólares; lo que estaba en caché de antes no trae usdOk
+    html+='<button class="btn3" data-usdnuevo="'+esc(r)+'">💵 Cargar dólares de alguien</button>';
     if (C.usdError) html+='<div class="warn">'+esc(C.usdError)+'</div>';
     var cr=(C.creditos||[]).filter(function(k){ return k.saldo || k.con; });
     if (cr.length) html+='<h2 class="sec-t">Créditos y deudas</h2><ul class="f2-hb">'+cr.map(function(k){ return '<li><span>'+esc(k.con && k.con!==r ? f2DeudaTxt(r, k.con, k.saldo) : k.concepto)+'</span><b class="num'+(k.saldo<0?' neg':'')+'">'+plataE(k.saldo)+'</b><small>'+esc(k.concepto)+'</small></li>'; }).join('')+'</ul>';
