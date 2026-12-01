@@ -7308,7 +7308,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     };
     F.push({t:socios?'💵 Caja fuerte':'💵 Efectivo', pesos:m.efectivo, usd:0});
     grupo(m.A, socios?'Socios<small>en sus cuentas</small>':'En mano<small>de cada uno</small>', '', m.aPesos, m.aUsd);
-    grupo(m.B, 'Quienes facturan', 'Lo que tienen en sus cuentas es plata de '+esc(R)+': no entra en el reparto hasta que se le pasa a un socio.', m.bPesos, m.bUsd);
+    grupo(m.B, 'Otras cuentas', 'Lo que tienen en sus cuentas es plata de '+esc(R)+': no entra en el reparto hasta que se le pasa a un socio.', m.bPesos, m.bUsd);
     if (m.otros) F.push({t:(socios ? (m.otros>0?'Nos deben':'Debemos') : 'Créditos y deudas')+'<small>neto</small>', pesos:m.otros, usd:0});
     F.push({cls:'tot', t:socios?'Patrimonio':'Total en caja', pesos:m.pesos, usd:m.usd});
     return F;
