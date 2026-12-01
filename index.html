@@ -7170,6 +7170,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   // Después de guardar (bien o mal): cuando ya no queda nada guardándose, se trae la lista de la planilla. soloSiEspera: solo si quedó una actualización descartada
   function f2Tras(kk, soloSiEspera){
     var C2=state.f2||{}, mira=f2Key()===kk; Object.keys(C2).forEach(function(x){ if (x!==kk || !mira) delete C2[x]; });
+    // El panel (Caja hoy, cobrado, gastos) también cambia con lo que se acaba de cargar: se tira el que estaba en memoria y se pide de nuevo atrás
+    if (!soloSiEspera){ state.f2p={}; try{ var rp=String(kk||'').split('|')[0]; if (state.ftok && rp && f2PRamas().indexOf(rp)!==-1 && !(enFinanzas() && f2Per()==='panel')) f2PLoad(false, rp); }catch(e){} }
     if (!mira || (state.f2Pend||0)>0) return;
     if (soloSiEspera && !(C2[kk] && C2[kk].cargando)) return;
     f2Load(true, null, true);
