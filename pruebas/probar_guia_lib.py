@@ -28,11 +28,90 @@ for n in ('Karim', 'Julián'): DF.PERMISOS[n]['creativos'] = ['ART', 'LABORAL', 
 DF.PERMISOS['Yohana'] = {'agenda': [], 'agendar': False, 'leads': [], 'fin': [], 'facturacion': True, 'factRamas': None, 'factGuia': []}
 DF.PERMISOS['Sol'].update({'facturacion': False, 'factRamas': [], 'factGuia': ['ART']})
 DF.PERMISOS['Caro'] = {'agenda': ['TRANSITO'], 'agendaPropia': True, 'agendar': False, 'leads': [], 'fin': [], 'facturacion': False, 'factRamas': [], 'factGuia': ['TRANSITO']}
+# Anotar facturas (motor v104): Caro, las de Tránsito desde la guía; la contadora, las de cualquier rama desde el panel. Nadie más
+for n in DF.PERMISOS: DF.PERMISOS[n]['factAnota'] = []
+DF.PERMISOS['Caro']['factAnota'] = ['TRANSITO']
+DF.PERMISOS['Yohana']['factAnota'] = ['ART', 'LABORAL', 'TRANSITO']
 PROPIA = ('Juan', 'Estefanía', 'Caro')  # agendaPropia: ven solo sus consultas
 FIN = ('Karim', 'Julián', 'Mica', 'Cele', 'Juan', 'Sol')  # tienen Finanzas (o Reporte): el panel completo les pide la llave
 
 LLAMADAS = []
-ESC = {'falla_guia': 0, 'guia': None, 'caro_sin_pin': False, 'demora': 0}  # demora: segundos que tarda getData (para ver qué se muestra mientras llega)
+ESC = {'falla_guia': 0, 'guia': None, 'caro_sin_pin': False, 'demora': 0, 'falla_anotar': 0, 'falla_anotadas': 0}  # demora: segundos que tarda getData (para ver qué se muestra mientras llega)
+
+# ----- Facturas anotadas (motor de mentira, en memoria). Las cuatro de arranque son las que la planilla inventada trae «cargadas en la app»
+#       (las mismas de motor_node/datos_fact.js): cargadas en Finanzas, sin la marca de quién las anotó. -----
+DATOS0 = copy.deepcopy(DATOS)
+NOM_RAMA = {'ART': 'ART', 'LABORAL': 'Laboral', 'TRANSITO': 'Tránsito'}
+HOY_FALSO = '2026-11-30'
+SEMILLA = [
+    {'rama': 'ART', 'fila': 9, 'fecha': '2026-11-05', 'quien': 'Cora', 'monto': 2500000, 'caso': 'Luna Prueba', 'a': 'Aseguradora Uno', 'expte': '', 'por': ''},
+    {'rama': 'ART', 'fila': 10, 'fecha': '2026-11-12', 'quien': 'Cele', 'monto': 1200000, 'caso': 'Sosa Prueba', 'a': '', 'expte': '', 'por': ''},
+    {'rama': 'ART', 'fila': 11, 'fecha': '2026-09-10', 'quien': 'Mica', 'monto': 900000, 'caso': 'Vera Prueba', 'a': '', 'expte': '', 'por': ''},
+    {'rama': 'TRANSITO', 'fila': 9, 'fecha': '2026-11-18', 'quien': 'Alma', 'monto': 3100000, 'caso': 'Ríos Prueba', 'a': 'Aseguradora Dos', 'expte': '', 'por': ''}]
+ANOTADAS = []
+PEDIDOS_ANOTAR = []  # lo que la pantalla le mandó a saveFactAnotada (para revisar qué viaja)
+def reiniciar():
+    """Vuelve los datos inventados al arranque (cada parte de la prueba empieza igual)."""
+    for k in list(DATOS.keys()): DATOS[k] = copy.deepcopy(DATOS0[k])
+    ANOTADAS[:] = copy.deepcopy(SEMILLA); del PEDIDOS_ANOTAR[:]
+reiniciar()
+def anota(who): return DF.PERMISOS.get(who, {}).get('factAnota', [])
+def huella(x): return '%s|%d|%s|%s' % (x['fecha'], round(x['monto'] * 100), x['quien'].upper(), x['caso'].upper())
+def quienes(rama): return [p['nombre'] for p in DATOS['panel']['personas'] if rama in p.get('ramas', [])]
+def lista(who):
+    todas = rol(who) == 'contable'; out = []
+    for x in ANOTADAS:
+        mia = x['por'] == who
+        if x['rama'] not in anota(who) or (not todas and not mia): continue
+        v = {k: x[k] for k in ('rama', 'fila', 'fecha', 'quien', 'monto', 'caso', 'a', 'expte', 'por')}; v['mia'] = mia
+        if mia: v['huella'] = huella(x)
+        out.append(v)
+    out.sort(key=lambda v: (v['fecha'], v['fila']), reverse=True)
+    return {'filas': out, 'errores': [], 'ramas': list(anota(who))}
+def mover(nombre, delta, fecha):
+    """Como el motor: una factura posterior a lo último de la planilla de la contadora baja el margen de esa persona en todo lo que se pide después."""
+    if fecha <= DATOS['panel']['hasta']: return
+    for d in list(DATOS['guia'].values()) + list(DATOS['porQuien'].values()) + [DATOS['panel']]:
+        for p in d.get('personas', []):
+            if p['nombre'] == nombre:
+                p['resto'] = round(p['resto'] - delta, 2)
+                if 'total' in p: p['total'] = round(p['total'] + delta, 2)
+        if d.get('guia') and delta > 0: d['app'] = True
+def anotar(who, arg):
+    rs = anota(who)
+    if not rs: return False, 'Las facturas las anotan quien las hace y la contadora.'
+    rama = str(arg.get('rama') or '').upper()
+    if rama not in rs: return False, 'No anotás facturas de %s.' % NOM_RAMA.get(rama, rama or 'esa rama')
+    if ESC['falla_anotar'] > 0:
+        ESC['falla_anotar'] -= 1; return False, 'La planilla está ocupada, probá de nuevo en unos segundos.'
+    if arg.get('borrar'):
+        x = next((x for x in ANOTADAS if x['rama'] == rama and x['fila'] == arg.get('fila')), None)
+        if not x or huella(x) != arg.get('huella'): return False, 'No encontré esa factura tal como estaba. Tocá Actualizar y probá de nuevo.'
+        if x['por'] != who: return False, 'Solo podés borrar las facturas que anotaste vos.'
+        ANOTADAS.remove(x); mover(x['quien'], -x['monto'], x['fecha'])
+        r = lista(who); r.update(ok=True, borrada={'rama': rama, 'fecha': x['fecha'], 'quien': x['quien'], 'monto': x['monto']}); return True, r
+    d = arg.get('datos') or {}
+    fecha = str(d.get('fecha') or '')
+    import re as _re
+    if not _re.match(r'^\d{4}-\d{2}-\d{2}$', fecha): return False, 'Poné la fecha de la factura.'
+    if fecha > HOY_FALSO: return False, 'La fecha no puede ser posterior a hoy.'
+    try: monto = round(float(d.get('monto')), 2)
+    except Exception: monto = 0
+    if not monto > 0: return False, 'Poné el importe de la factura (solo números).'
+    quien = str(d.get('quien') or '')
+    if quien not in [p['nombre'] for p in DATOS['panel']['personas']]: return False, 'Elegí a nombre de quién salió la factura.'
+    if quien not in quienes(rama): return False, '%s no figura en la lista «Quién facturó» de la planilla de %s. Pedile a Karim o a Julián que la revisen.' % (quien, NOM_RAMA[rama])
+    caso = ' '.join(str(d.get('caso') or '').split())
+    if not caso: return False, 'Poné el cliente o el caso de la factura.'
+    if not arg.get('forzar'):
+        from datetime import date
+        dia = lambda f: date(int(f[:4]), int(f[5:7]), int(f[8:10])).toordinal()
+        ya = next((x for x in ANOTADAS if x['rama'] == rama and abs(x['monto'] - monto) < 0.5 and x['quien'] == quien and abs(dia(x['fecha']) - dia(fecha)) <= 2), None)
+        if ya: return True, {'duplicado': {'fecha': ya['fecha'], 'monto': ya['monto'], 'quien': quien, 'caso': ya['caso'], 'por': ya['por']}}
+    usadas = [x['fila'] for x in ANOTADAS if x['rama'] == rama]; fila = next(n for n in range(9, 999) if n not in usadas)
+    ANOTADAS.append({'rama': rama, 'fila': fila, 'fecha': fecha, 'quien': quien, 'monto': monto, 'caso': caso, 'a': str(d.get('a') or ''), 'expte': str(d.get('expte') or ''), 'por': who})
+    mover(quien, monto, fecha)
+    r = lista(who); r.update(ok=True, fila=fila, anotada={'rama': rama, 'fecha': fecha, 'quien': quien, 'monto': monto}); return True, r
 
 def rol(n): return next((e['rol'] for e in DF.EQUIPO if e['nombre'] == n), '')
 
@@ -64,7 +143,7 @@ class Api(B.FakeApi):
             return True, eq
         if vc:  # como el motor: solo administración, solo lecturas, y contesta como esa persona
             if rol(who) != 'admin': return False, 'Solo administración puede usar "Ver como".'
-            if fn not in ('getData', 'getFactGuia', 'getReporte', 'getRitmo', 'leadsDeFase', 'getLead', 'getCreativos', 'getEstudios', 'verEstudio', 'verRecibo', 'reporteTurno'):
+            if fn not in ('getData', 'getFactGuia', 'getFactAnotadas', 'getReporte', 'getRitmo', 'leadsDeFase', 'getLead', 'getCreativos', 'getEstudios', 'verEstudio', 'verRecibo', 'reporteTurno'):
                 return False, 'Estás en "Ver como": es solo para mirar y no se guarda nada.'
             arg = dict(arg, tok='fake-' + vc); who = vc
         if fn == 'getFactGuia':
@@ -74,6 +153,16 @@ class Api(B.FakeApi):
             if ESC['falla_guia'] > 0:
                 ESC['falla_guia'] -= 1; return False, 'No pude leer la planilla de facturación (prueba).'
             return True, copy.deepcopy(g)
+        if fn == 'getFactAnotadas':
+            if not who: return False, 'AUTH|Tu sesión venció. Poné tu PIN de nuevo.'
+            if not anota(who): return False, 'Las facturas las anotan quien las hace y la contadora.'
+            if ESC['falla_anotadas'] > 0:
+                ESC['falla_anotadas'] -= 1; return False, 'No pude leer la planilla (prueba).'
+            return True, lista(who)
+        if fn == 'saveFactAnotada':
+            if not who: return False, 'AUTH|Tu sesión venció. Poné tu PIN de nuevo.'
+            PEDIDOS_ANOTAR.append({k: copy.deepcopy(v) for k, v in arg.items() if k in ('rama', 'datos', 'forzar', 'borrar', 'fila', 'huella')})
+            return anotar(who, arg)
         if fn == 'getFacturacion':
             if not who: return False, 'AUTH|Tu sesión venció. Poné tu PIN de nuevo.'
             d = DATOS['porQuien'].get(who)

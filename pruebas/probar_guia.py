@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     ok('Particulares' not in t and 'También factura para ART y Laboral' in t, 'Caro: de Juan no se dice que factura por fuera del estudio')
     ok(page.query_selector('.fc-tabs') is None and not [x for x in PROHIBIDO if x in t], 'Caro: nada del panel de los socios: %s' % [x for x in PROHIBIDO if x in t])
     ok(page.query_selector('#btnPaste').is_hidden(), 'Caro: sin pegar resúmenes (eso es de intakers)')
-    ok('Una factura se descuenta de acá cuando se carga en la app o cuando la contadora la pasa a su planilla' in t, 'Caro: explica cuándo se descuenta una factura')
+    ok('Cada factura que anotás se descuenta de acá en el momento' in t and page.query_selector('#fgDin [data-faabrir]') is not None, 'Caro: explica que cada factura que anota se descuenta en el momento, y tiene el botón para anotarla (probar_anotar.py)')
     ok(len(pidio('getFactGuia', 'Caro')) == 1 and not pidio('getFacturacion') and not pidio('getFin2') and not pidio('getReporte'), 'Caro: lo único que se pidió fue la guía')
     ok('Caro (parte de abogadas)' in t, 'Caro: el pie la nombra como al resto de los abogados: %r' % t[-80:])
     foto(page, 'caro_390_sin_importe')
