@@ -2486,7 +2486,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     // Lo mismo con el importe de la guía de facturación: se actualiza lo de abajo y el casillero no se toca
     if (state.view==='facturacion' && document.activeElement && document.activeElement.id==='fgIn' && $('fgDin') && state.fg && state.fg.d && state.fg.quien===(state.me&&state.me.nombre)){ fgPintar(); renderNav(); return; }
     var v = ({hoy:viewHoy, manana:viewManana, semana:viewSemana, resumen:viewResumen, falta:viewFalta, tareas:viewTareas, agendar:viewAgendar, agenda:viewAgenda,
-      reporte:function(){ return viewReporte(false); }, reportes:function(){ return viewReporte(true); }, finanzas:viewFin2, guiones:viewGuiones, seguimiento:viewSeguimiento, facturacion:function(){ return fcPuede() ? viewFacturacion(true) : viewFactGuia(); }})[state.view]();
+      reporte:function(){ return viewReporte(false); }, reportes:function(){ return viewReporte(true); }, finanzas:viewFin2, guiones:viewGuiones, seguimiento:viewSeguimiento, facturacion:function(){ return (fcPuede() && !fgDatosAjenos()) ? viewFacturacion(true) : viewFactGuia(); }})[state.view]();
     $('ttl').innerHTML = '<h1>'+v.h1+'</h1><p>'+v.p+'</p>'; ajustarTitulo();
     $('headExtra').innerHTML = v.extra || '';
     $('offline').classList.toggle('on', state.offline);
@@ -4982,8 +4982,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
      El motor manda solo eso (getFactGuia): acá no llega lo facturado por el estudio ni por nadie. No guarda nada. */
   var FG_EST={ok:'Con margen', cerca:'Cerca del tope', limite:'Al límite', no:'No entra', ya:'Se pasó'};
   function fgRamas(){ return (P().factGuia||[]).slice(); }
-  function fgPuede(){ return !fcPuede() && fgRamas().length>0; }
-  function fgEnVista(){ return state.view==='facturacion' && !fcPuede(); }
+  // Al entrar o salir de «Ver como», por un instante los datos en memoria todavía son de la otra persona: hasta que llegan los propios no se decide nada con ellos
+  function fgDatosAjenos(){ var u=state.data&&state.data.user&&state.data.user.name, yo=state.me&&state.me.nombre; return !!(u && yo && u!==yo && !state.data.modoPrueba); }
+  function fgPuede(){ return !fgDatosAjenos() && !fcPuede() && fgRamas().length>0; }
+  function fgEnVista(){ return state.view==='facturacion' && (fgDatosAjenos() || !fcPuede()); }
   function fgLoad(fresco){
     var prev=state.fg||{}; if (prev.cargando) return;
     var yo=state.me&&state.me.nombre, mio=state.fg={cargando:true, d:prev.d, quien:yo};
@@ -5054,6 +5056,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   function viewFactGuia(){
     var tit={h1:'Facturación', p:'¿A nombre de quién facturo?', extra:'', body:''};
+    if (fgDatosAjenos()){ tit.p=''; tit.body='<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return tit; } // todavía no llegó lo de esta persona
     if (state.fg && state.fg.quien!==(state.me&&state.me.nombre)) state.fg=null;
     var C=state.fg; if (!C){ fgLoad(false); C=state.fg; }
     var d=C.d;
