@@ -17,13 +17,18 @@ DATOS = json.load(open(os.path.join(AQUI, 'fact_guia_falso.json'), encoding='utf
 # El equipo y los permisos como los manda el motor v102
 DF.EQUIPO[:] = [e for e in DF.EQUIPO if e['nombre'] not in ('Yohana', 'Caro')] + [
     {'nombre': 'Yohana', 'rol': 'contable', 'tiene': True, 'alta': True},
-    {'nombre': 'Caro', 'rol': 'facturas', 'tiene': True, 'alta': True}]
+    {'nombre': 'Caro', 'rol': 'abogada', 'tiene': True, 'alta': True}]
+# Caro atiende consultas de Tránsito (motor v103): va con los abogados, ve solo su propia agenda y conserva la guía
+DF.EQUIPO[:] = [e for e in DF.EQUIPO if e['nombre'] != 'Caro'][:5] + [e for e in DF.EQUIPO if e['nombre'] == 'Caro'] + [e for e in DF.EQUIPO if e['nombre'] != 'Caro'][5:]
+if 'Caro' not in DF.ABOGADAS: DF.ABOGADAS.append('Caro')
+DF.RAMAS_POR_PERSONA['Caro'] = ['TRANSITO']
 for n, fr in (('Karim', None), ('Julián', None), ('Mica', ['ART', 'LABORAL']), ('Cele', ['ART']), ('Juan', ['TRANSITO'])):
     DF.PERMISOS[n].update({'facturacion': True, 'factRamas': fr, 'factGuia': []})
 for n in ('Karim', 'Julián'): DF.PERMISOS[n]['creativos'] = ['ART', 'LABORAL', 'TRANSITO']  # como el motor: administración ve los guiones (seis pestañas abajo)
 DF.PERMISOS['Yohana'] = {'agenda': [], 'agendar': False, 'leads': [], 'fin': [], 'facturacion': True, 'factRamas': None, 'factGuia': []}
 DF.PERMISOS['Sol'].update({'facturacion': False, 'factRamas': [], 'factGuia': ['ART']})
-DF.PERMISOS['Caro'] = {'agenda': [], 'agendar': False, 'leads': [], 'fin': [], 'facturacion': False, 'factRamas': [], 'factGuia': ['TRANSITO']}
+DF.PERMISOS['Caro'] = {'agenda': ['TRANSITO'], 'agendaPropia': True, 'agendar': False, 'leads': [], 'fin': [], 'facturacion': False, 'factRamas': [], 'factGuia': ['TRANSITO']}
+PROPIA = ('Juan', 'Estefanía', 'Caro')  # agendaPropia: ven solo sus consultas
 FIN = ('Karim', 'Julián', 'Mica', 'Cele', 'Juan', 'Sol')  # tienen Finanzas (o Reporte): el panel completo les pide la llave
 
 LLAMADAS = []
@@ -32,6 +37,16 @@ ESC = {'falla_guia': 0, 'guia': None, 'caro_sin_pin': False, 'demora': 0}  # dem
 def rol(n): return next((e['rol'] for e in DF.EQUIPO if e['nombre'] == n), '')
 
 class Api(B.FakeApi):
+    def __init__(self):
+        super().__init__()
+        # Una consulta de Tránsito agendada con Caro para hoy (inventada)
+        self.leads.append(DF._lead(801, 'Tomás Prueba Tránsito', '2615550801', 'TRANSITO', DF.D(0), '17:00', 'Caro', fase='Agendado', resumen='[PRUEBA] Choque en moto con lesiones leves; la otra parte tiene seguro.'))
+    def _ve(self, who, l):
+        if who in PROPIA: return l.get('abogada') == who and l.get('rama') in DF.PERMISOS.get(who, {}).get('agenda', [])
+        return super()._ve(who, l)
+    def _abogadas(self, who):
+        if who in PROPIA: return [who]
+        return super()._abogadas(who)
     def get_data(self, who):
         d = super().get_data(who)
         d['modoPrueba'] = True  # como el motor real (CONFIG.MODO_PRUEBA: true: cada uno entra con su nombre y su PIN)
