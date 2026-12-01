@@ -2006,7 +2006,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (d.user && d.user.name && !d.__snap){ var yoSrv=(d.equipo||[]).filter(function(e){ return e.nombre===d.user.name; })[0]; if (yoSrv){ state.me=yoSrv; if (!state.verComo) store('yo', yoSrv.nombre); } }
       if (!state.me) state.me = resolveMe(d);
       if (!state.seen) initSeen();
-      if (!d.__snap){ setTimeout(precargarRep, 1500); setTimeout(precargarFin, 2500); setTimeout(calentarFin, 2000); }
+      if (!d.__snap){ setTimeout(precargarRep, 1500); setTimeout(precargarFin, 2500); setTimeout(calentarFin, 2000); setTimeout(precargarVarios, 3200); }
       // Guiones: se piden apenas abre la app (con lo guardado en el celular ya alcanza para saber quién es); a producción, enseguida
       if (!state.crePre && (((d.permisos||{}).creativos)||[]).length){ state.crePre=true; setTimeout(precargarCre, (state.me && state.me.rol==='produccion') ? 0 : 1200); }
       if (state.primeraVez && state.me && state.me.rol==='intaker') state.view='tareas';
@@ -2546,7 +2546,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     alignRs();
     renderNav();
     // En modo prueba, arriba a la derecha se ve quién está usando la app y se toca para cambiar de persona o rol
-    var by=$('btnYo'); if (by){ by.hidden=false; by.classList.toggle('vc', !!state.verComo); by.innerHTML='<span>'+(state.verComo?'👁 ':'')+esc(state.me?state.me.nombre:'¿Quién sos?')+'</span><span aria-hidden="true">▾</span>'; }
+    var by=$('btnYo'); if (by){ by.hidden=false; by.classList.toggle('vc', !!state.verComo); by.innerHTML='<span>'+(state.verComo?'👁 ':'')+esc(state.me?nombreCorto(state.me.nombre):'¿Quién sos?')+'</span><span aria-hidden="true">▾</span>'; }
     // Pegar resúmenes: solo quienes los cargan (intakers y administración); buscar: solo quien ve leads o consultas
     var rolYo=state.me&&state.me.rol; $('btnPaste').hidden = !(rolYo==='intaker' || rolYo==='admin'); $('btnSearch').hidden = rolYo==='produccion' || rolYo==='contable';
   }
@@ -3479,7 +3479,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function P(){ return (state.data && state.data.permisos) || {}; }
   function conPermisos(){ return !!(state.data && state.data.permisos); }
   function puede(acc){ var r=rol(); if (acc==='confirmar') return r==='intaker' || r==='admin'; if (acc==='agendar') return conPermisos() ? !!P().agendar : true; return true; }
-  function navList(){ var l=(NAV_ROL[rol()] || NAV_ROL.admin).slice(); if (conPermisos() && !P().agendar) l=l.filter(function(v){ return v!=='agendar'; }); if (rol()!=='admin' && state.data && state.data.finAcceso && l.indexOf('finanzas')===-1) l=l.concat(['finanzas']); if (fgPuede() && l.indexOf('facturacion')===-1) l=l.concat(['facturacion']); if ((P().creativos||[]).length && l.indexOf('guiones')===-1) l=l.concat(['guiones']); l=l.filter(function(v){ return v!=='seguimiento' || segPuede(); }); if (segPuede() && rol()!=='admin' && l.indexOf('seguimiento')===-1) l=l.concat(['seguimiento']); return l; }
+  // Para el botón de arriba: «Nombre A.» cuando el nombre completo no entra (más de 10 letras y con apellido)
+  function nombreCorto(n){ n=String(n||'').trim(); var p=n.split(/\s+/); return (n.length>10 && p.length>1) ? p[0]+' '+p[p.length-1].charAt(0).toUpperCase()+'.' : n; }
+  function navList(){ var l=(NAV_ROL[rol()] || NAV_ROL.admin).slice(); if (conPermisos() && !P().agendar) l=l.filter(function(v){ return v!=='agendar'; }); if (!fgDatosAjenos() && rol()!=='admin' && state.data && state.data.finAcceso && l.indexOf('finanzas')===-1) l=l.concat(['finanzas']); if (fgPuede() && l.indexOf('facturacion')===-1) l=l.concat(['facturacion']); if (!fgDatosAjenos() && (P().creativos||[]).length && l.indexOf('guiones')===-1) l=l.concat(['guiones']); l=l.filter(function(v){ return v!=='seguimiento' || segPuede(); }); if (segPuede() && rol()!=='admin' && l.indexOf('seguimiento')===-1) l=l.concat(['seguimiento']); return l; }
   function renderNav(){
     var list=navList(), nav=$('nav'), btns=nav.querySelectorAll('button[data-view]');
     nav.style.gridTemplateColumns='repeat('+list.length+',1fr)'; nav.classList.toggle('six', list.length>5); nav.classList.toggle('fg6', list.length>5 && fgPuede()); // seis pestañas por la guía de facturación (Sol): letra más angosta
@@ -4154,7 +4156,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var fresco=!!state.repFresco && sem===state.repSem; if (fresco) state.repFresco=false;
     call('getReporte', {semana: sem, control: !!ctrl, fresco: fresco}).then(function(d){ if (gen===(state.repGen||0)){ state.repCache[key]=d; guardar('rep:', key, d); } })
       .catch(function(e){ if (!bg && gen===(state.repGen||0)) state.repCache[key]={error: e.message||'No se pudo armar el reporte.'}; })
-      .then(function(){ delete state.repBusy[key]; if ((state.view==='reporte' || state.view==='reportes') && repKey(ctrl)===key) render(); });
+      .then(function(){ delete state.repBusy[key]; if ((state.view==='reporte' || state.view==='reportes') && repKey(ctrl)===key) render();
+        // Llegó una semana que la pantalla estaba esperando para completar lo que muestra (la anterior, para comparar en el Control semanal;
+        // la de la agenda, para los avisos del Resumen): se muestra en el momento
+        else if (ctrl && state.view==='reportes' && state.repCache[key] && !state.repCache[key].error &&
+          (((state.repModo||'control')==='control' && state.repSem && addDays(state.repSem,-7)+'|1'===key) || (state.repModo==='resumen' && weekRange(state.week).mon+'|1'===key))) render(); });
   }
   function precargarRep(){
     // Los reportes se piden en segundo plano apenas abre la app: al tocar la pestaña ya están listos.
@@ -4166,6 +4172,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     state.repPreT=Date.now();
     if (!state.repSem) state.repSem=repDefault();
     loadRep(ctrl, null, true);
+    if (ctrl){ var semP=addDays(state.repSem,-7); setTimeout(function(){ try{ loadRep(true, semP, true); }catch(e){} }, 1200); }
   }
   function repInvalidar(){ state.repCache={}; state.repGen=(state.repGen||0)+1; finInvalidar(); }
   var REP_CAMBIA={saveAction:1, saveResumenes:1, deshacerResultado:1, agendar:1, derivar:1, agendarNuevo:1, cambiarFase:1, editarDatos:1};
@@ -4205,6 +4212,19 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (!(state.data && state.data.finAcceso) || state.ftok || Date.now()-(state.finCalT||0) < 40*60000) return;
     state.finCalT=Date.now(); store(kc, String(state.finCalT));
     call('fin2Calentar', {}).catch(function(){ state.finCalT=0; store(kc, '0'); });
+  }
+  // Lo que se va a mirar enseguida se pide en segundo plano apenas abre la app, una vez por apertura (01/12): el ritmo del mes
+  // (quien ve Reportes), la guía «¿A nombre de quién facturo?» (quien hace las facturas) y el panel de facturación de la contadora
+  // (entra con su PIN de la app). Lo de Finanzas no se pide hasta que se pone el PIN de finanzas.
+  function precargarVarios(){
+    if (state.preVarios || state.verComo || !state.me || !state.data || !state.data.permisos || fgDatosAjenos()) return;
+    state.preVarios=true;
+    try{ if (navList().indexOf('reportes')!==-1 && !(state.rt && Object.keys(state.rt).length)) rtLoad(state.rtRama||''); }catch(e){}
+    try{ if (fgPuede() && !state.fg) fgLoad(false); }catch(e){}
+    try{ if (fcPuede() && !fcConLlave() && !state.fc) fcLoad(false); }catch(e){}
+    // Lo anotado en la app (quien anota facturas): se pide cuando ya llegó la guía o el panel, que dejan esa lectura hecha en el motor
+    try{ if (faVe() && !state.fa){ var n=0, iv=setInterval(function(){ n++; var listo=false; try{ listo=!!faDatos(); }catch(e){}
+      if (listo || n>25){ clearInterval(iv); try{ if (listo && !state.verComo && faVe() && !state.fa) faLoad(false); }catch(e){} } }, 700); } }catch(e){}
   }
   function precargarFin(){ if (!(state.data && state.data.finAcceso) || !state.ftok) return; f2Load(false); return; if (!state.finSem) state.finSem=mondayOf(nowBA().date); loadFin(null, true); }
   function equipoBtn(){ return (state.me && state.me.rol==='admin') ? '<button class="fin-eq" data-equipo><span>Equipo y PINs<small>Quién tiene PIN y resetear el de alguien</small></span>'+I.chev+'</button>' : ''; }
@@ -4464,8 +4484,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     state.rt[k]={cargando:true, d:prev.d};
     call('getRitmo',{rama:rama||'', fresco:!!fresco}).then(function(d){
       state.rt[d.rama]={d:d}; if (!state.rtRama) state.rtRama=d.rama; if (k!==d.rama) delete state.rt[k];
-      if (state.view==='reportes') render();
-    }).catch(function(e){ state.rt[k]={error:(e&&e.message)||'No se pudo leer la planilla de ingresos.', d:prev.d}; if (state.view==='reportes') render(); });
+      if (state.view==='reportes' && state.repModo==='ritmo') render();
+    }).catch(function(e){ state.rt[k]={error:(e&&e.message)||'No se pudo leer la planilla de ingresos.', d:prev.d}; if (state.view==='reportes' && state.repModo==='ritmo') render(); });
   }
   function rtNum(x){ return String(Math.round(x*10)/10).replace('.',','); }
   function rtCursor(ev, fijar){
@@ -7160,6 +7180,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var rs=(state.data && state.data.finRamas)||[], act=f2Rama();
     if (f2PRamas().length) f2PLoad(false, f2PRama());
     rs.forEach(function(r, i){ if (r!==act) setTimeout(function(){ if (state.ftok) f2Load(false, r); }, 600*(i+1)); });
+    // Si se entró por el panel o por facturación, el mes de la rama todavía no se pidió
+    if (f2Per()==='panel' || f2Per()==='factura' || !enFinanzas()) setTimeout(function(){ try{ if (state.ftok) f2Load(false, act); }catch(e){} }, 300);
+    // La facturación se abre con esta misma llave: al tocar la pestaña ya está leída (queda solo en memoria, como todo lo de finanzas)
+    setTimeout(function(){ try{ if (state.ftok && fcPuede() && fcConLlave() && !state.fc) fcLoad(false); }catch(e){} }, 600*(rs.length+1));
   }
   // Lo último que se cargó en este celular se muestra al instante mientras llega lo nuevo (solo si coincide con lo que hoy puede ver esa persona)
   function f2Guardado(k){ return null; var x=guardado('f2:', k), modo=((state.data&&state.data.finModo)||{})[k.split('|')[0]]; return (x && x.d && modo && x.d.modo===modo) ? x.d : null; }
@@ -7519,6 +7543,23 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     body+='</div>';
     return { h1:'Finanzas', p:'Protegidas con PIN de finanzas', extra:'', body:body };
   }
+  // Con el PIN de finanzas se pide, en el mismo viaje, lo primero que se va a mirar: el mes (o la semana) de la rama, el panel o la
+  // facturación. Antes eran dos esperas seguidas (entrar y después traer los números). Si el motor es anterior, no manda nada y se pide como siempre.
+  function finCon(){
+    try{
+      if (enFacturacion()) return fcPuede() ? {t:'fact'} : null;
+      if (!enFinanzas()) return null;
+      if (f2Per()==='panel'){ var pr=f2PRama(); return pr ? {t:'panel', rama:pr} : null; }
+      if (state.finFresco) return null; // se tocó «Actualizar»: se lee la planilla en el momento, como siempre
+      var c={t:'fin2', rama:f2Rama()}; if (f2Per()==='semana') c.semana=f2Sem(); else c.mes=f2Mes(); return c;
+    }catch(e){ return null; }
+  }
+  function finSembrar(con, d){
+    if (!con || !d || typeof d!=='object' || d.error) return;
+    if (con.t==='fact'){ if (d.personas){ state.fc={d:d, quien:state.me&&state.me.nombre}; setTimeout(fcArcaPedir, 60); } return; }
+    if (con.t==='panel'){ if (d.meses) (state.f2p||(state.f2p={}))[con.rama]=d; return; }
+    if (con.t==='fin2' && d.rama===con.rama && d.resumen) (state.f2||(state.f2={}))[con.rama+'|'+(con.semana ? 's'+con.semana : con.mes)]=d;
+  }
   function finEntrarUI(){
     // Sin volver a dibujar la pantalla (así no se borra lo escrito): solo el mensaje y el botón
     var F=(state.data && state.data.finPin)||{}, L=state.finL||(state.finL={}), v=function(id){ var e=$(id); return e ? e.value.replace(/\D/g,'') : ''; };
@@ -7532,9 +7573,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (p1!==p2) return err('Los dos PIN de finanzas no coinciden.');
       arg={pin:p1, pinApp:a};
     } else { var p=v('fpin'); if (p.length!==6) return err('El PIN de finanzas tiene 6 números.'); arg={pin:p}; }
+    var con=finCon(); if (con) arg.con=con;
     L.ocupado=true; err(''); if (btn){ btn.disabled=true; btn.textContent=F.tiene?'Entrando…':'Creando…'; }
     call('finPinEntrar', arg).then(function(r){
       L.ocupado=false; L.msg=''; state.ftok=r.ftok; state.ftokT=Date.now(); if (state.data){ state.data.finPin={tiene:true, bloqueado:false}; }
+      try{ finSembrar(con, r.dato); }catch(e){}
       render(); window.scrollTo(0,0); toast(r.creado ? '🔓 PIN de finanzas creado' : '🔓 Finanzas abierta por 15 minutos'); setTimeout(f2Precargar, 250);
     }).catch(function(e){
       L.ocupado=false; var m=(e&&e.message)||'No se pudo entrar.';
