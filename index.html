@@ -1559,6 +1559,58 @@ a.save.wa-go svg{width:20px;height:20px}
 .e-cerca .fg-st{color:var(--amber);background:var(--amber-bg)} .e-limite .fg-st{color:var(--orange);background:var(--orange-bg)} .e-no .fg-st,.e-ya .fg-st{color:var(--red);background:var(--red-bg)}
 @media (max-width:370px){.fg-rec .n{font-size:30px}.fg-fig b{font-size:23px}.fg-in input{font-size:24px}}
 @media (min-width:860px){.fg-in{max-width:520px}.fg-rec{padding:18px 20px}.fg-rec .n{font-size:40px}.fg-p{grid-template-columns:230px minmax(0,1fr) 190px;grid-template-areas:"who bar fig" "meta meta meta";align-items:center;padding:16px 20px}}
+/* Anotar una factura desde Facturación (quien hace las facturas y la contadora): botón, hoja de carga y lista de anotadas */
+.fa-cta{margin:12px 0 14px}
+.fa-cta .save{height:54px}
+.fa-cta small{display:block;margin:8px 4px 0;font-size:14px;line-height:1.4;color:var(--ink-2);text-align:center}
+.fa-imp{display:flex;align-items:center;gap:8px;height:56px;padding:0 14px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset}
+.fa-imp:focus-within{box-shadow:0 0 0 2px var(--mint) inset}
+.fa-imp i{font-style:normal;font-weight:800;font-size:22px;color:var(--ink-2)}
+.fa-imp input{flex:1;min-width:0;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:25px;font-weight:800;font-stretch:var(--cond);color:var(--ink);outline:none;padding:0}
+.fa-imp input::placeholder{font-weight:500;font-size:18px;font-stretch:100%;color:var(--ink-3)}
+.fa-ops{display:grid;gap:8px}
+.fa-op{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;text-align:left;color:var(--green)}
+.fa-op.e-cerca{color:var(--amber)} .fa-op.e-limite{color:var(--orange)} .fa-op.e-no,.fa-op.e-ya{color:var(--red)}
+.fa-op.on{box-shadow:0 0 0 2px var(--ink) inset}
+.fa-rd{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--ink-3) inset;flex:none}
+.fa-op.on .fa-rd{box-shadow:0 0 0 2px var(--ink) inset;background:radial-gradient(circle,var(--ink) 0 5.5px,transparent 6.5px)}
+.fa-opn{min-width:0;color:var(--ink)}
+.fa-opn b{display:block;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-opn .cv{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;background:var(--green);color:#fff;font-size:11.5px;font-weight:800}
+.fa-opq{text-align:right}
+.fa-opq small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.fa-opq b{display:block;font-size:20px;font-weight:800;font-stretch:var(--cond);line-height:1.1;white-space:nowrap}
+.mini.fa-mas{min-height:44px;height:auto;margin:6px 0 0 -4px;text-align:left;line-height:1.3}
+.fa-2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}
+.fa-2 .inp{width:100%;padding:0 12px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;border:0;font:inherit;font-size:16px;color:var(--ink)}
+.field > .inp#faNota{width:100%;padding:0 12px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;border:0;font:inherit;font-size:16px;color:var(--ink)}
+.cj-prev.fa-prev span{display:block}
+.cj-prev.fa-prev .tt{font-size:13px;font-weight:800;color:var(--green)}
+.cj-prev.fa-prev .tt.justo{color:var(--amber)} .cj-prev.fa-prev .tt.mal{color:var(--red)}
+.cj-prev.fa-prev .vac{display:block}
+.fa-dup{display:grid;gap:6px;margin-top:14px;padding:13px 14px;border-radius:14px;background:var(--amber-bg);font-size:14.5px;line-height:1.4;color:var(--ink)}
+.fa-dup b{font-size:15.5px;font-weight:800}
+.fa-dupb{display:grid;gap:8px;margin-top:4px}
+.fa-dupb .btn3{margin-top:0;height:48px}
+.fa-list{list-style:none;margin:8px 0 0;padding:0;background:var(--paper);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line) inset;overflow:hidden}
+.fa-it{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"f q m" "f q b";align-items:center;gap:2px 12px;padding:12px 14px}
+.fa-it + .fa-it{border-top:1px solid var(--line)}
+.fa-it.sin{grid-template-areas:"f q m"}
+.fa-r{white-space:nowrap;font-weight:700;color:var(--ink)}
+.fa-f{grid-area:f;font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.2}
+.fa-q{grid-area:q;min-width:0}
+.fa-q b{display:block;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-q small{display:block;margin-top:1px;font-size:13.5px;line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere}
+.fa-m{grid-area:m;text-align:right;font-size:17px;font-weight:800;font-stretch:var(--cond);white-space:nowrap}
+.fa-b{grid-area:b;justify-self:end;min-height:44px;min-width:44px;padding:0 12px;margin-right:-6px;border-radius:10px;font-size:14px;font-weight:700;color:var(--red)}
+.fa-b:disabled{color:var(--ink-3)}
+.fa-it.del{grid-template-areas:"f q m" "c c c";background:var(--red-bg)}
+.fa-conf{grid-area:c;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:6px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.fa-conf span{margin-right:auto}
+.fa-conf .fa-b{margin-right:0;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;color:var(--ink);min-height:44px;padding:0 14px}
+.fa-conf .fa-b.si{background:var(--red);color:#fff;box-shadow:none}
+@media (min-width:560px){.fa-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fa-dupb{grid-template-columns:1fr 1fr}}
+@media (min-width:860px){.fa-cta{max-width:520px}.fa-cta small{text-align:left}.fa-it{grid-template-columns:64px minmax(0,1fr) auto auto;grid-template-areas:"f q m b";gap:2px 16px;padding:12px 18px}.fa-it.sin{grid-template-areas:"f q m"}.fa-it.del{grid-template-areas:"f q m c"}.fa-conf{margin-top:0}.fa-conf span{margin-right:6px}.fa-b{margin-right:0}}
 /* Hoja de dólares: cómo queda la persona mientras se escribe */
 .cj-prev{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;font-size:14.5px;line-height:1.5}
 .cj-prev .tt{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2)}
@@ -1878,12 +1930,12 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   // Finanzas: cada pedido lleva la llave (PIN de finanzas). Vive solo en la memoria de la app: al cerrarla, se vuelve a pedir
   var SNAP_ESPERA={enviarWsp:1, levantarLead:1, saveVisto:1, segComentar:1, segGuardar:1, segHecho:1, subirEstudio:1, borrarEstudio:1, saveTraslado:1, trasladoAccion:1, trasladoRecibo:1, noRepetido:1};
   var VC_SALE={equipoLogin:1, tienePin:1, login:1, crearPin:1, logout:1, resetPin:1, desbloquearPin:1};
-  var VER_FN={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, verEstudio:1, verRecibo:1, getFactGuia:1}; // lo único que se pide en "Ver como"
+  var VER_FN={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, verEstudio:1, verRecibo:1, getFactGuia:1, getFactAnotadas:1}; // lo único que se pide en "Ver como"
   var FIN_FN={getFin2:1, getFin2Panel:1, saveFin2:1, saveDolares:1, resolverRepFin2:1, getFinanzas:1, saveFinanza:1, borrarFinanza:1, getFacturacion:1};
   function esCorte(e){ return /Sin conexi|no respondi|Failed to fetch|NetworkError|Load failed|network|timeout|JSON|Unexpected token/i.test(String((e&&e.message)||e)); }
   // Lecturas (no guardan nada): si se cuelgan (el celular se bloqueó a mitad del pedido, la señal se cortó sin aviso) se cortan y se vuelven a pedir.
   // Antes un pedido colgado dejaba la pantalla esperando sin fin y frenaba las actualizaciones (registro de uso: getFin2 esperó 18 minutos).
-  var LEE={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, getFin2:1, getFin2Panel:1, getFinanzas:1, getFacturacion:1, getFactGuia:1, tienePin:1};
+  var LEE={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, getFin2:1, getFin2Panel:1, getFinanzas:1, getFacturacion:1, getFactGuia:1, getFactAnotadas:1, tienePin:1};
   var LEE_MAX=35000;      // más de 35 s sin respuesta: se corta (lo normal es 2-5 s; lo más lento visto, 14 s)
   var LEE_VUELVE=12000;   // al volver a la app, una lectura que lleva más de 12 s en camino se corta y se repite
   var LEE_PEND=[];
@@ -2590,7 +2642,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function renderSheet(){
     if (!state.sheet) return;
     var y=$('sheet').scrollTop;
-    var ty=state.sheet.type, html = ({usd:sheetUsd, lead:sheetLead, bloq:sheetBloq, pegar:sheetPegar, nuevo:sheetNuevo, escribir:sheetEscribir, agendar:sheetAgendar, derivar:sheetDerivar, ficha:sheetFicha, yo:sheetYo, manual:sheetManual, dup:sheetDup, fin:sheetFin, interna:sheetInterna, marca:sheetMarca, guion:sheetGuion, creprint:sheetCrePrint, fin2:sheetFin2, vercomo:sheetVerComo, comsol:sheetComSol, seg:sheetSeg, segver:sheetSegVer, traslado:sheetTraslado, recibo:sheetRecibo, reintegros:sheetReintegros, sinenv:sheetSinEnv})[ty]();
+    var ty=state.sheet.type, html = ({fa:sheetFa, usd:sheetUsd, lead:sheetLead, bloq:sheetBloq, pegar:sheetPegar, nuevo:sheetNuevo, escribir:sheetEscribir, agendar:sheetAgendar, derivar:sheetDerivar, ficha:sheetFicha, yo:sheetYo, manual:sheetManual, dup:sheetDup, fin:sheetFin, interna:sheetInterna, marca:sheetMarca, guion:sheetGuion, creprint:sheetCrePrint, fin2:sheetFin2, vercomo:sheetVerComo, comsol:sheetComSol, seg:sheetSeg, segver:sheetSegVer, traslado:sheetTraslado, recibo:sheetRecibo, reintegros:sheetReintegros, sinenv:sheetSinEnv})[ty]();
     if (html===null){ closeSheet(); return; }
     $('sheet').innerHTML = html; $('sheet').scrollTop=y;
   }
@@ -4950,7 +5002,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         '<dt>Proyectada</dt><dd>La que le corresponde por lo facturado en '+d.anio+' hasta hoy: en la que quedaría en la próxima recategorización si no facturara nada más.</dd>'+
         '<dt>«Con $ … más pasa a la…»</dt><dd>Lo que le falta para subir a la categoría siguiente, cuando todavía está por debajo de la '+esc(T.cat)+'.</dd>'+
         '<dt>Con margen · Cerca del tope · Al límite · Se pasó</dt><dd>Con margen: usó menos del 75 % del tope. Cerca del tope: 75 % o más. Al límite: 90 % o más, o lo alcanzaría antes de fin de año al ritmo que viene facturando. Se pasó: ya superó el tope.</dd>'+
-        '<dt>Cargado en la app</dt><dd>Las facturas que se cargan en Finanzas de cada rama (con «Quién facturó»). Las que tienen fecha posterior a lo último que cargó la contadora se suman acá hasta que ella las pase a su planilla. También muestran cuánto factura cada uno para cada rama.</dd>'+
+        '<dt>Cargado en la app</dt><dd>Las facturas que se cargan en Finanzas de cada rama (con «Quién facturó») y las que anotan desde Facturación quien las hace o la contadora. Las que tienen fecha posterior a lo último que cargó la contadora se suman acá hasta que ella las pase a su planilla. También muestran cuánto factura cada uno para cada rama.</dd>'+
         '<dt>Parte rayada de la barra</dt><dd>Lo que sumaría hasta diciembre si sigue facturando al ritmo promedio del año. Es una estimación.</dd>'+
         '<dt>Probar una factura</dt><dd>Muestra cómo quedaría cada uno si factura ese importe. Es una cuenta en pantalla: no guarda ni cambia nada en la planilla.</dd>'+
       '</dl></div>':'')+
@@ -4958,9 +5010,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         '<div class="fc-simc"><span class="in"><i>$</i><input id="fcSimIn" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Importe" value="'+esc(fcSimTxt(monto))+'" data-fcsim aria-describedby="fcSimRes">'+
           '<button class="x" data-fcsimset="0" aria-label="Borrar el importe"'+(monto?'':' hidden')+'>'+FC_X+'</button></span>'+
         '<span class="qs">'+[1,5,10,20].map(function(m){ return '<button class="chip" data-fcsimset="'+(m*1e6)+'">'+fcM(m*1e6).replace(',0','')+'</button>'; }).join('')+'</span></div>'+
-        '<p class="fc-simt" id="fcSimRes" aria-live="polite">'+fcSimResumen(d, ps, monto)+'</p></div>'+
+        '<p class="fc-simt" id="fcSimRes" aria-live="polite">'+fcSimResumen(d, ps, monto)+'</p></div>'+faCtaHtml(sel, 0, true)+
       '<p class="fc-ley" aria-hidden="true"><span><i class="k"></i>Facturado</span>'+(d.corte<12?'<span data-fcley="proy"'+(monto?' hidden':'')+'><i class="k p"></i>Lo que sumaría hasta diciembre al ritmo del año</span>':'')+'<span data-fcley="sim"'+(monto?'':' hidden')+'><i class="k s"></i>La factura que se prueba</span></p>'+
-      '<ul class="fc-list" id="fcLista">'+fcListaHtml(d, ps, monto)+'</ul>';
+      '<ul class="fc-list" id="fcLista">'+fcListaHtml(d, ps, monto)+'</ul>'+faBloqueHtml(true, sel);
     if (tab==='cats') body+=fcEscalera(d, ps);
     var av=fcAvisos(d, sel?ps.map(function(p){ return p.nombre; }):null);
     // Cuotas que faltan en CAT. MON. para las categorías a las que alguien pasaría
@@ -4979,17 +5031,20 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   /* ---------- Guía de facturación: «¿A nombre de quién facturo?» ----------
      Para quien hace las facturas de una rama (permiso factGuia: Sol en ART, Caro en Tránsito). De Facturación ve solo esto:
      cuánto puede facturar todavía cada uno de los que facturan para su rama sin pasarse del tope, y a nombre de quién conviene hacer una factura.
-     El motor manda solo eso (getFactGuia): acá no llega lo facturado por el estudio ni por nadie. No guarda nada. */
+     El motor manda solo eso (getFactGuia): acá no llega lo facturado por el estudio ni por nadie. La guía no guarda nada;
+     quien además anota las facturas que hace (permiso factAnota) tiene el botón y la lista de «Anotar una factura», más abajo. */
   var FG_EST={ok:'Con margen', cerca:'Cerca del tope', limite:'Al límite', no:'No entra', ya:'Se pasó'};
   function fgRamas(){ return (P().factGuia||[]).slice(); }
   // Al entrar o salir de «Ver como», por un instante los datos en memoria todavía son de la otra persona: hasta que llegan los propios no se decide nada con ellos
   function fgDatosAjenos(){ var u=state.data&&state.data.user&&state.data.user.name, yo=state.me&&state.me.nombre; return !!(u && yo && u!==yo); }
   function fgPuede(){ return !fgDatosAjenos() && !fcPuede() && fgRamas().length>0; }
   function fgEnVista(){ return state.view==='facturacion' && (fgDatosAjenos() || !fcPuede()); }
-  function fgLoad(fresco){
-    var prev=state.fg||{}; if (prev.cargando) return;
-    var yo=state.me&&state.me.nombre, mio=state.fg={cargando:true, d:prev.d, quien:yo};
-    call('getFactGuia', {fresco:!!fresco}).then(function(d){ if (state.fg!==mio) return; state.fg={d:d, quien:yo}; if (fgEnVista()) render(); })
+  // callado: después de anotar o borrar una factura. Los números ya se ajustaron en pantalla; atrás se vuelve a leer la planilla sin atenuar nada.
+  // Si había una lectura en camino (puede traer lo de antes), se pide otra al terminar.
+  function fgLoad(fresco, callado){
+    var prev=state.fg||{}; if (prev.cargando){ if (callado) prev.otra=true; return; }
+    var yo=state.me&&state.me.nombre, mio=state.fg={cargando:true, callado:!!callado, d:prev.d, quien:yo};
+    call('getFactGuia', {fresco:!!fresco}).then(function(d){ if (state.fg!==mio) return; state.fg={d:d, quien:yo}; if (fgEnVista()) render(); if (mio.otra) fgLoad(false, true); })
       .catch(function(e){ if (state.fg!==mio) return; state.fg={error:(e&&e.message)||'No se pudo leer la planilla de facturación.', d:prev.d, quien:yo}; if (fgEnVista()) render(); });
   }
   function fgMonto(){ var n=Math.round(Number(state.fgSim)||0); return n>0 && n<1e10 ? n : 0; }
@@ -5037,16 +5092,18 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     X.sort(function(a,b){ return (b.s.entra-a.s.entra) || (b.s.queda-a.s.queda); });
     if (X.length>1 && X[0].s.entra) conv=X[0].p.nombre;
     var carga=((state.data&&state.data.finRamas)||[]).indexOf(V.sel)!==-1; // carga las facturas de esta rama en su Reporte (o en Finanzas)
+    var anota=faVe() && faRamas().indexOf(V.sel)!==-1; // las anota acá mismo (no tiene Finanzas de esta rama)
     var hace=fcDias(d.hasta, d.hoy); // días desde lo último que cargó la contadora
     return (C.error?'<div class="warn">No se pudo actualizar: '+esc(C.error)+' Se muestra lo leído el '+esc(d.act||'')+'.</div>':'')+
-      '<div aria-live="polite">'+fgRecHtml(d, V, monto)+'</div>'+
-      (hace>7 ? '<div class="fc-aviso" role="note">'+FC_AVISO+'<span>Los números llegan hasta el <b>'+fcDia(d.hasta, true)+'</b> (hace '+hace+' días), que es lo último que cargó la contadora'+(d.app?', más las facturas cargadas en la app después':'')+'. Una factura hecha después que no esté cargada en la app todavía no está descontada.</span></div>' : '')+
+      '<div aria-live="polite">'+fgRecHtml(d, V, monto)+'</div>'+faCtaHtml(V.sel, monto)+
+      (hace>7 ? '<div class="fc-aviso" role="note">'+FC_AVISO+'<span>Los números llegan hasta el <b>'+fcDia(d.hasta, true)+'</b> (hace '+hace+' días), que es lo último que cargó la contadora'+(d.app?', más las facturas cargadas en la app después':'')+'. Una factura hecha después que no esté '+(anota?'anotada':'cargada en la app')+' todavía no está descontada.</span></div>' : '')+
       '<h2 class="sec-t">'+(monto?'Cómo queda cada uno con esta factura':'Cuánto puede facturar cada uno')+'</h2>'+
       '<p class="sec-sub">'+(monto?'Lo que le quedaría a cada uno para facturar en '+d.anio+' sin pasarse de la categoría '+T+' del monotributo.':'Lo que puede facturar cada uno en '+d.anio+' sin pasarse de la categoría '+T+' del monotributo.')+'</p>'+
       '<p class="fg-ley" aria-hidden="true"><span><i class="k q"></i>Lo que le queda</span>'+(monto?'<span><i class="k f"></i>Esta factura</span>':'')+'<span><i class="k u"></i>Ya facturado</span></p>'+
       '<ul class="fg-list">'+X.map(function(x){ return fgFila(x.p, d, monto, x.p.nombre===conv); }).join('')+'</ul>'+
+      (anota ? faBloqueHtml(false, V.sel) : '')+
       '<p class="hint" style="margin-top:14px">'+(hace>7 ? '' : 'Cuenta lo que la contadora cargó en su planilla hasta el '+fcDia(d.hasta)+(d.app?' y las facturas cargadas en la app después':'')+'. ')+
-        (carga ? 'Cuando cargues la factura en '+(rol()==='admin'?'Finanzas':'tu Reporte')+', se descuenta sola de acá.' : 'Una factura se descuenta de acá cuando se carga en la app o cuando la contadora la pasa a su planilla.')+'</p>'+
+        (anota ? 'Cada factura que anotás se descuenta de acá en el momento.' : (carga ? 'Cuando cargues la factura en '+(rol()==='admin'?'Finanzas':'tu Reporte')+', se descuenta sola de acá.' : 'Una factura se descuenta de acá cuando se carga en la app o cuando la contadora la pasa a su planilla.'))+'</p>'+
       '<p class="hint" style="margin-top:8px">Leído el '+esc(d.act||'')+(C.cargando?' · actualizando…':'')+' · <button class="rt-lnk" data-fgfresco>Actualizar</button></p>';
   }
   function fgPintar(){
@@ -5065,12 +5122,13 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (V.g) tit.p=esc(V.g.nombre);
     if (V.rs.length>1) tit.extra='<div class="chips" role="group" aria-label="De qué rama es la factura">'+V.rs.map(function(g){ return '<button class="chip'+(g.k===V.sel?' on':'')+'" data-fgrama="'+esc(g.k)+'" aria-pressed="'+(g.k===V.sel)+'">'+esc(g.corto)+'</button>'; }).join('')+'</div>';
     if (!V.ps.length){ tit.body=emptyBox('Todavía no hay a quién facturarle', '<span>Cuando la planilla de facturación tenga cargado quién factura para '+esc(V.g?V.g.corto:'esta rama')+', aparece acá.</span>'); return tit; }
-    tit.body='<div'+(C.cargando?' style="opacity:.6"':'')+'>'+
+    var anota=faPuede() && faRamas().indexOf(V.sel)!==-1;
+    tit.body='<div'+(C.cargando && !C.callado?' style="opacity:.6"':'')+'>'+
       '<h2 class="sec-t" style="margin-top:14px">¿A nombre de quién facturo?</h2>'+
       '<div class="fg-in"><label for="fgIn">¿De cuánto es la factura?</label>'+
         '<span class="in"><i>$</i><input id="fgIn" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Importe" value="'+esc(fcSimTxt(monto))+'" data-fgsim aria-describedby="fgAyuda">'+
         '<button class="x" data-fgset="0" aria-label="Borrar el importe"'+(monto?'':' hidden')+'>'+FC_X+'</button></span>'+
-        '<small id="fgAyuda">Poné el importe y te muestro cómo queda cada uno. Es solo una cuenta: no guarda ni registra la factura.</small></div>'+
+        '<small id="fgAyuda">Poné el importe y te muestro cómo queda cada uno. '+(anota ? 'Probar no guarda nada: cuando hagas la factura, anotala con el botón de abajo.' : 'Es solo una cuenta: no guarda ni registra la factura.')+'</small></div>'+
       '<div id="fgDin">'+fgDinHtml(d, C)+'</div></div>';
     return tit;
   }
@@ -5089,6 +5147,208 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (t.hasAttribute('data-fgrama')){ state.fgRama=t.getAttribute('data-fgrama'); render(); return; }
     if (t.hasAttribute('data-fgfresco')){ fgLoad(true); render(); }
   });
+  /* ---------- Anotar una factura desde Facturación ----------
+     Quien hace las facturas de una rama y no tiene Finanzas donde cargarlas (Caro, Tránsito) las anota desde la guía; la contadora, desde el panel
+     (pestaña Facturar), las de cualquier rama. El permiso lo manda el motor (permisos.factAnota = las ramas). Cada factura queda como una fila de la
+     pestaña Facturación de la planilla contable de la rama y se descuenta en el momento del margen de quien la facturó (saveFactAnotada).
+     Cada una ve y puede borrar las que anotó; la contadora ve además las que se cargaron en la app después de lo último de su planilla. */
+  function faRamas(){ return (P().factAnota||[]).slice(); }
+  function faVe(){ return !fgDatosAjenos() && faRamas().length>0; }  // ve la lista de anotadas
+  function faPuede(){ return faVe() && !state.verComo; }              // anota y borra («Ver como» es solo para mirar)
+  function faLoad(fresco){
+    var prev=state.fa||{}; if (prev.cargando) return;
+    var yo=state.me&&state.me.nombre, mio=state.fa={cargando:true, d:prev.d, quien:yo};
+    call('getFactAnotadas', {fresco:!!fresco}).then(function(d){ if (state.fa!==mio) return; state.fa={d:d, quien:yo}; faPintarBloque(); })
+      .catch(function(e){ if (state.fa!==mio) return; state.fa={error:(e&&e.message)||'No se pudo leer lo anotado.', d:prev.d, quien:yo}; faPintarBloque(); });
+  }
+  // De dónde salen quiénes facturan y cuánto le queda a cada uno: del panel (la contadora) o de la guía (quien hace las facturas)
+  function faDatos(){
+    var enPanel=fcPuede() && !fgDatosAjenos(), C=enPanel?state.fc:state.fg, d=C&&C.d;
+    return d && d.tope && d.personas ? {d:d, panel:enPanel} : null;
+  }
+  function faPersonas(D, rama){ return D.d.personas.filter(function(p){ return (p.ramas||[]).indexOf(rama)!==-1; }); }
+  // Del que conviene al que menos: primero quienes no se pasan con esa factura, y entre ellos quien queda con más margen (el criterio de la guía)
+  function faOrden(D, rama, monto){
+    return faPersonas(D, rama).map(function(p){ return {p:p, s:fgDe(p, D.d, monto)}; }).sort(function(a,b){ return (b.s.entra-a.s.entra) || (b.s.queda-a.s.queda); });
+  }
+  function faMonto(){ var d=state.draft||{}, n=finNum(d.monto); return isFinite(n) && n>0 && n<1e10 ? Math.round(n*100)/100 : 0; }
+  // El importe mientras se escribe: miles con punto y, si hace falta, centavos después de la coma
+  function faMontoTxt(v){
+    var s=String(v==null?'':v), k=s.indexOf(','), ent=(k===-1?s:s.slice(0,k)).replace(/\D/g,'').slice(0,10), dec=k===-1?null:s.slice(k+1).replace(/\D/g,'').slice(0,2);
+    return (ent ? Number(ent).toLocaleString('es-AR') : (dec!==null?'0':''))+(dec!==null?','+dec:'');
+  }
+  function faNomRama(k){ return FC_NOM[k]||k; }
+  function faDiaTxt(s){ var p=String(s||'').split('-'); return p.length<3 ? '' : (+p[2])+' '+(FC_M3[+p[1]-1]||''); }
+
+  function faAbrir(rama){
+    var rs=faRamas(), D=faDatos(); if (!faPuede() || !D){ if (state.verComo) toast('👁 En «Ver como» no se anota nada: es solo para mirar.', true); return; }
+    if (rs.indexOf(rama)===-1) rama = rs.length===1 ? rs[0] : '';
+    var m0 = D.panel ? fcSimMonto() : fgMonto();
+    state.draft={rama:rama, monto:m0?fcSimTxt(m0):'', quien:'', tocado:false, fecha:nowBA().date, caso:'', a:'', expte:'', notas:'', mas:false, dup:null};
+    faSugerir();
+    openSheet({type:'fa'});
+  }
+  // Mientras no se haya elegido a mano, queda marcada la persona que conviene para ese importe
+  function faSugerir(){
+    var d=state.draft, D=faDatos(); if (!d || !D || !d.rama) return;
+    var X=faOrden(D, d.rama, faMonto()), esta=X.some(function(x){ return x.p.nombre===d.quien; });
+    if (!esta){ d.quien=''; d.tocado=false; }
+    if (!d.tocado) d.quien = X.length ? X[0].p.nombre : '';
+  }
+  function faOpsHtml(D){
+    var d=state.draft, monto=faMonto(), X=faOrden(D, d.rama, monto);
+    if (!d.rama) return '<p class="hint" style="margin:0 2px">Elegí primero de qué rama es la factura.</p>';
+    if (!X.length) return '<p class="hint" style="margin:0 2px">La planilla de facturación todavía no tiene cargado quién factura para '+esc(faNomRama(d.rama))+'.</p>';
+    var conv = X.length>1 && X[0].s.entra ? X[0].p.nombre : '';
+    return X.map(function(x){
+      var on=d.quien===x.p.nombre, s=x.s;
+      var fig = s.e==='ya' ? '<small>ya se pasó por</small><b>'+fcM(-x.p.resto)+'</b>' : (s.e==='no' ? '<small>se pasaría por</small><b>'+fcM(-s.queda)+'</b>' : '<small>'+(monto?'le quedarían':'puede facturar')+'</small><b>'+fcM(s.queda)+'</b>');
+      return '<button type="button" class="fa-op e-'+s.e+(on?' on':'')+'" data-faq="'+esc(x.p.nombre)+'" role="radio" aria-checked="'+on+'">'+
+        '<i class="fa-rd" aria-hidden="true"></i><span class="fa-opn"><b>'+esc(x.p.nombre)+'</b>'+(x.p.nombre===conv?'<small class="cv">Conviene</small>':'')+'</span><span class="fa-opq">'+fig+'</span></button>';
+    }).join('');
+  }
+  // Qué pasa con el margen de la persona elegida cuando se anota (se actualiza mientras se escribe)
+  function faPrevHtml(D){
+    var d=state.draft, monto=faMonto(), T=esc(D.d.tope.cat);
+    var p=faPersonas(D, d.rama).filter(function(x){ return x.nombre===d.quien; })[0];
+    if (!p || !monto) return '<span class="vac">Poné el importe y elegí a nombre de quién salió: acá ves cómo queda.</span>';
+    if (d.fecha && D.d.hasta && String(d.fecha)<=String(D.d.hasta)) return '<span class="tt">Queda anotada, sin cambiar el margen</span><span>Es del '+fcDia(d.fecha)+' y la planilla de la contadora ya llega hasta el '+fcDia(D.d.hasta)+': esa factura ya está contada ahí.</span>';
+    var s=fgDe(p, D.d, monto), n='<b>'+esc(p.nombre)+'</b>';
+    if (s.e==='ya' || s.e==='no') return '<span class="tt mal">'+(s.e==='ya'?'Ya estaba pasado del tope':'Con esta factura se pasa del tope')+'</span><span>'+n+' queda <b>'+fcM(-s.queda)+'</b> por encima de la categoría '+T+'. Si la factura ya está hecha, anotala igual: así el número queda bien.</span>';
+    return '<span class="tt'+(s.e==='ok'?'':' justo')+'">'+(s.e==='limite'?'Queda al límite':(s.e==='cerca'?'Queda cerca del tope':'Se descuenta en el momento'))+'</span><span>A '+n+' le quedan <b>'+fcM(s.queda)+'</b> para facturar sin pasarse de la categoría '+T+'.</span>';
+  }
+  function sheetFa(){
+    var d=state.draft, D=faDatos(), rs=faRamas(); if (!d || !D || !faPuede()) return null;
+    var hoy=nowBA().date, R=d.rama?faNomRama(d.rama):'';
+    var html='<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Anotar una factura</h2><p class="hint" style="margin:4px 0 0">'+
+      (R ? 'Queda en la planilla de '+esc(R)+' y se descuenta del margen de quien la facturó.' : 'Queda en la planilla de su rama y se descuenta del margen de quien la facturó.')+'</p></div><button class="close" data-close aria-label="Cerrar">'+I.x+'</button></div>';
+    if (rs.length>1) html+='<div class="field"><span class="lbl" id="faRamaL">¿De qué rama es?</span><div class="chips" role="group" aria-labelledby="faRamaL" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">'+
+      rs.map(function(k){ var on=d.rama===k; return '<button type="button" class="chip'+(on?' on':'')+'" data-farama="'+esc(k)+'" aria-pressed="'+on+'">'+esc(faNomRama(k))+'</button>'; }).join('')+'</div></div>';
+    html+='<div class="field"><label for="faMonto">Importe de la factura</label><span class="fa-imp"><i>$</i><input id="faMonto" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="Importe" value="'+esc(d.monto||'')+'"></span></div>';
+    html+='<div class="field"><span class="lbl" id="faQuienL">¿A nombre de quién salió?</span><div class="fa-ops" id="faOps" role="radiogroup" aria-labelledby="faQuienL">'+faOpsHtml(D)+'</div></div>';
+    html+='<div class="fa-2"><div class="field"><label for="faFecha">Fecha de la factura</label><input class="inp" id="faFecha" type="date" max="'+esc(hoy)+'" value="'+esc(d.fecha||'')+'"></div>'+
+      '<div class="field"><label for="faCaso">Cliente o caso</label><input class="inp" id="faCaso" type="text" autocomplete="off" maxlength="150" placeholder="Apellido y nombre" value="'+esc(d.caso||'')+'"></div></div>';
+    if (d.mas) html+='<div class="fa-2"><div class="field"><label for="faA">Se factura a (opcional)</label><input class="inp" id="faA" type="text" autocomplete="off" maxlength="120" placeholder="La aseguradora o el cliente" value="'+esc(d.a||'')+'"></div>'+
+      '<div class="field"><label for="faExpte">Expediente (opcional)</label><input class="inp" id="faExpte" type="text" autocomplete="off" maxlength="100" value="'+esc(d.expte||'')+'"></div></div>'+
+      '<div class="field"><label for="faNota">Nota (opcional)</label><input class="inp" id="faNota" type="text" autocomplete="off" maxlength="300" value="'+esc(d.notas||'')+'"></div>';
+    else html+='<button type="button" class="mini fa-mas" data-famas>+ Agregar a quién se factura, expediente o una nota</button>';
+    html+='<div class="cj-prev fa-prev" id="faPrev" aria-live="polite">'+faPrevHtml(D)+'</div>';
+    if (d.dup){ var u=d.dup;
+      html+='<div class="fa-dup" role="alert"><b>Ya hay una factura parecida anotada</b><span>'+fcDia(u.fecha)+' · a nombre de '+esc(u.quien)+' · '+fcPE(u.monto)+(u.caso?' · «'+esc(u.caso)+'»':'')+'.'+(u.por ? (u.por===(state.me&&state.me.nombre) ? ' La anotaste vos.' : ' La anotó '+esc(u.por)+'.') : '')+'</span>'+
+        '<span>¿Esta es otra factura distinta?</span><div class="fa-dupb"><button type="button" class="btn3" data-fasave="forzar">Sí, es otra: anotarla</button><button type="button" class="btn3" data-close>Es la misma: no anotar</button></div></div>';
+    } else html+='<div class="save-wrap"><button class="save" data-fasave>Anotar la factura</button></div>';
+    return html;
+  }
+  function faSync(){
+    var d=state.draft; if (!d || !state.sheet || state.sheet.type!=='fa') return;
+    var g=function(id, k){ var e=$(id); if (e) d[k]=e.value; };
+    g('faMonto','monto'); g('faFecha','fecha'); g('faCaso','caso'); g('faA','a'); g('faExpte','expte'); g('faNota','notas');
+  }
+  // Mientras se escribe se redibuja solo la lista de personas y el resultado (los casilleros no se tocan: no se pierde el cursor ni se cierra el teclado)
+  function faPintar(){
+    var D=faDatos(), o=$('faOps'), p=$('faPrev'); if (!D || !state.draft) return;
+    faSugerir(); if (o) o.innerHTML=faOpsHtml(D); if (p) p.innerHTML=faPrevHtml(D);
+  }
+  function faGuardar(forzar){
+    faSync(); var d=state.draft, D=faDatos(); if (!d || !D) return;
+    var monto=faMonto(), hoy=nowBA().date, caso=String(d.caso||'').replace(/\s+/g,' ').trim();
+    if (!d.rama){ toast('Elegí de qué rama es la factura.', true); return; }
+    if (!monto){ toast('Poné el importe de la factura.', true); var em=$('faMonto'); if (em) em.focus(); return; }
+    if (!d.quien){ toast('Elegí a nombre de quién salió la factura.', true); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha||'')){ toast('Poné la fecha de la factura.', true); return; }
+    if (d.fecha>hoy){ toast('La fecha no puede ser posterior a hoy.', true); return; }
+    if (!caso){ toast('Poné el cliente o el caso de la factura.', true); var ec=$('faCaso'); if (ec) ec.focus(); return; }
+    var yo=state.me&&state.me.nombre, rama=d.rama, quien=d.quien, fecha=d.fecha;
+    busySheet(true); var bs=$('sheet').querySelector('[data-fasave]'); if (bs) bs.textContent='Anotando…';
+    call('saveFactAnotada', {rama:rama, forzar:!!forzar, datos:{fecha:fecha, quien:quien, monto:monto, caso:caso, a:d.a||'', expte:d.expte||'', notas:d.notas||''}}).then(function(r){
+      if (r && r.duplicado){ d.dup=r.duplicado; renderSheet(); var w=$('sheet').querySelector('.fa-dup'); if (w && w.scrollIntoView) w.scrollIntoView({block:'center'}); return; }
+      state.fa={d:{filas:(r&&r.filas)||[], errores:(r&&r.errores)||[], ramas:(r&&r.ramas)||faRamas()}, quien:yo};
+      var cuenta=!D.d.hasta || String(fecha)>String(D.d.hasta), queda=null;
+      if (D.panel){ state.fcSim=0; fcLoad(false); }
+      else { queda=faAjustarGuia(quien, monto, fecha); state.fgSim=0; fgLoad(false, true); }
+      closeSheet();
+      toast('🧾 Anotada a nombre de '+quien+(cuenta ? (queda===null ? '. Actualizando los márgenes…' : ': le quedan '+fcM(queda)) : ' (no cambia el margen: ya estaba en la planilla)'));
+    }).catch(function(e){ busySheet(false); renderSheet(); toast((e&&e.message)||'No se pudo anotar. Probá de nuevo.', true); });
+  }
+  // En la guía, el margen de esa persona cambia en el momento; atrás se vuelve a leer la planilla y queda el número exacto
+  function faAjustarGuia(nombre, delta, fecha){
+    var C=state.fg, d=C&&C.d, out=null; if (!d || (d.hasta && !(String(fecha)>String(d.hasta)))) return out;
+    (d.personas||[]).forEach(function(p){ if (p.nombre===nombre){ p.resto=Math.round((p.resto-delta)*100)/100; out=p.resto; } });
+    if (delta>0) d.app=true;
+    return out;
+  }
+  function faBorrar(clave){
+    var C=state.fa, x=((C&&C.d&&C.d.filas)||[]).filter(function(o){ return o.rama+'|'+o.fila===clave; })[0]; if (!x || !x.mia || !faPuede() || state.faBorrando) return;
+    var yo=state.me&&state.me.nombre, D=faDatos();
+    state.faBorrando=clave; faPintarBloque();
+    call('saveFactAnotada', {rama:x.rama, borrar:true, fila:x.fila, huella:x.huella}).then(function(r){
+      state.faBorrando=''; state.faDel='';
+      state.fa={d:{filas:(r&&r.filas)||[], errores:(r&&r.errores)||[], ramas:(r&&r.ramas)||faRamas()}, quien:yo};
+      if (D && D.panel) fcLoad(false); else { faAjustarGuia(x.quien, -x.monto, x.fecha); fgLoad(false, true); }
+      toast('Factura borrada: '+fcPE(x.monto)+' a nombre de '+x.quien); render();
+    }).catch(function(e){ state.faBorrando=''; state.faDel=''; toast((e&&e.message)||'No se pudo borrar. Probá de nuevo.', true); faLoad(true); faPintarBloque(); });
+  }
+  // El botón para anotar (en la guía va debajo del cartel; en el panel de la contadora, debajo de la prueba)
+  function faCtaHtml(rama, monto, panel){
+    if (!faPuede() || !faDatos()) return '';
+    if (rama && faRamas().indexOf(rama)===-1) return '';
+    return '<div class="fa-cta"><button class="save" data-faabrir="'+esc(rama||'')+'">'+(panel?'Anotar una factura':(monto?'Ya la hice: anotar esta factura':'Anotar una factura que hice'))+'</button>'+
+      '<small>'+(panel?'Si se hizo una factura y todavía no figura acá, anotala: se descuenta en el momento del margen de quien la facturó.':'Anotala apenas la hagas: se descuenta en el momento del margen de quien la facturó.')+'</small></div>';
+  }
+  // Lista de facturas anotadas. En la guía: las que anotó esa persona. En el panel de la contadora: las cargadas en la app después de lo último de su planilla.
+  function faFilaHtml(x, o){
+    var clave=x.rama+'|'+x.fila, del=state.faDel===clave, ocup=state.faBorrando===clave;
+    var det=[x.caso, x.a].filter(Boolean).map(esc), boton=x.mia && faPuede();
+    if (o.ramas) det.unshift('<span class="fa-r">'+fcPunto(x.rama)+esc(faNomRama(x.rama))+'</span>');
+    if (o.panel) det.push(x.por ? (x.mia?'la anotaste vos':'la anotó '+esc(x.por)) : 'cargada en Finanzas');
+    if (o.viejas && x.vieja) det.push('no descuenta: la planilla de la contadora ya llega a esa fecha');
+    return '<li class="fa-it'+(del?' del':'')+(boton?'':' sin')+'">'+
+      '<span class="fa-f">'+esc(faDiaTxt(x.fecha))+'</span>'+
+      '<span class="fa-q"><b>'+esc(x.quien)+'</b><small>'+det.join(' · ')+'</small></span>'+
+      '<b class="fa-m">'+fcPE(x.monto)+'</b>'+
+      (boton ? (del ? '<span class="fa-conf" role="group" aria-label="¿Borrar esta factura?"><span>¿La borro?</span><button class="fa-b si" data-fadelsi="'+esc(clave)+'"'+(ocup?' disabled':'')+'>'+(ocup?'Borrando…':'Sí, borrar')+'</button><button class="fa-b" data-fadelno'+(ocup?' disabled':'')+'>No</button></span>'
+        : '<button class="fa-b" data-faborrar="'+esc(clave)+'" aria-label="Borrar la factura de '+esc(fcPE(x.monto))+' a nombre de '+esc(x.quien)+'">Borrar</button>') : '')+'</li>';
+  }
+  function faBloqueInner(panel, rama){
+    if (!faVe()) return '';
+    if (state.fa && state.fa.quien!==(state.me&&state.me.nombre)) state.fa=null;
+    var C=state.fa; if (!C){ faLoad(false); C=state.fa; }
+    var D=faDatos(), hasta=D?D.d.hasta:'', tit=panel?'Facturas cargadas en la app':'Facturas que anotaste';
+    var h='<h2 class="sec-t">'+tit+'</h2>';
+    if (!C.d) return h+(C.error ? '<p class="sec-sub">No se pudo leer: '+esc(C.error)+' <button class="rt-lnk" data-fareint>Reintentar</button></p>' : '<div class="skel" style="height:54px"></div>');
+    var xs=(C.d.filas||[]).filter(function(x){ return !rama || x.rama===rama; }).map(function(x){ var y={}; for (var k in x) y[k]=x[k]; y.vieja=!!hasta && String(x.fecha)<=String(hasta); return y; });
+    if (panel) xs=xs.filter(function(x){ return !x.vieja; }); // la contadora ve las que todavía no están en su planilla
+    var err=(C.d.errores||[]).length ? '<p class="sec-sub">No se pudo leer la planilla de '+esc(fcJunta(C.d.errores.map(faNomRama)))+'.</p>' : '';
+    if (!xs.length) return h+'<p class="sec-sub">'+(panel ? 'No hay facturas cargadas en la app con fecha posterior al '+fcDia(hasta)+', lo último de la planilla de facturación.' : 'Todavía no anotaste ninguna. Cuando anotes una, aparece acá y la podés borrar si te equivocaste.')+'</p>'+err;
+    var tot=xs.reduce(function(a,x){ return a+x.monto; }, 0), max=5, ver=state.faTodas?xs:xs.slice(0, max), ramas=panel && !rama && faRamas().length>1;
+    return h+'<p class="sec-sub">'+(panel ? plural(xs.length,'factura','facturas')+' por '+fcPE(tot)+', con fecha posterior al '+fcDia(hasta)+' (lo último de la planilla de facturación): ya están sumadas en este panel. Las que anotaste vos las podés borrar.'
+        : 'Si te equivocaste en una, borrala y anotala de nuevo.')+'</p>'+err+
+      '<ul class="fa-list">'+ver.map(function(x){ return faFilaHtml(x, {panel:panel, ramas:ramas, viejas:!panel}); }).join('')+'</ul>'+
+      (xs.length>max ? '<p class="hint" style="margin-top:8px"><button class="rt-lnk" data-fatodas>'+(state.faTodas?'Ver menos':'Ver las '+xs.length)+'</button></p>' : '');
+  }
+  function faBloqueHtml(panel, rama){ return faVe() ? '<div id="faBloque" data-fapanel="'+(panel?1:0)+'" data-farama0="'+esc(rama||'')+'">'+faBloqueInner(panel, rama)+'</div>' : ''; }
+  function faPintarBloque(){ var el=document.getElementById('faBloque'); if (el) el.innerHTML=faBloqueInner(el.getAttribute('data-fapanel')==='1', el.getAttribute('data-farama0')||''); }
+  document.addEventListener('input', function(ev){
+    var t=ev.target; if (!t || !state.sheet || state.sheet.type!=='fa' || !state.draft) return;
+    if (t.id==='faMonto'){ var txt=faMontoTxt(t.value); if (t.value!==txt) t.value=txt; }
+    if (/^fa(Monto|Fecha|Caso|A|Expte|Nota)$/.test(t.id||'')){ faSync(); if (state.draft.dup){ state.draft.dup=null; renderSheet(); return; } if (t.id==='faMonto' || t.id==='faFecha') faPintar(); }
+  });
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest && ev.target.closest('[data-faabrir],[data-farama],[data-faq],[data-famas],[data-fasave],[data-faborrar],[data-fadelsi],[data-fadelno],[data-fatodas],[data-fareint],[data-fgfresco],[data-fcfresco]'); if (!t) return;
+    if (t.hasAttribute('data-fgfresco') || t.hasAttribute('data-fcfresco')){ if (faVe() && state.fa && state.fa.d) faLoad(true); return; } // «Actualizar» también vuelve a leer lo anotado
+    if (t.hasAttribute('data-faabrir')){ faAbrir(t.getAttribute('data-faabrir')); return; }
+    if (t.hasAttribute('data-faborrar')){ state.faDel=t.getAttribute('data-faborrar'); faPintarBloque(); return; }
+    if (t.hasAttribute('data-fadelno')){ state.faDel=''; faPintarBloque(); return; }
+    if (t.hasAttribute('data-fadelsi')){ faBorrar(t.getAttribute('data-fadelsi')); return; }
+    if (t.hasAttribute('data-fatodas')){ state.faTodas=!state.faTodas; faPintarBloque(); return; }
+    if (t.hasAttribute('data-fareint')){ faLoad(true); faPintarBloque(); return; }
+    if (!state.sheet || state.sheet.type!=='fa' || !state.draft) return;
+    if (t.hasAttribute('data-farama')){ faSync(); state.draft.rama=t.getAttribute('data-farama'); state.draft.dup=null; faSugerir(); renderSheet(); return; }
+    if (t.hasAttribute('data-faq')){ faSync(); state.draft.quien=t.getAttribute('data-faq'); state.draft.tocado=true; if (state.draft.dup){ state.draft.dup=null; renderSheet(); } else faPintar(); return; }
+    if (t.hasAttribute('data-famas')){ faSync(); state.draft.mas=true; renderSheet(); var ea=$('faA'); if (ea) ea.focus(); return; }
+    if (t.hasAttribute('data-fasave')){ faGuardar(t.getAttribute('data-fasave')==='forzar'); return; }
+  });
+  $('btnRefresh').addEventListener('click', function(){ if ((fgEnVista() || enFacturacion()) && faVe() && state.fa && state.fa.d) faLoad(true); });
   document.addEventListener('click', function(ev){
     var t=ev.target.closest && ev.target.closest('[data-fctab],[data-fcir]'); if (!t) return;
     if (t.hasAttribute('data-fctab')){ state.fcTab=t.getAttribute('data-fctab'); render(); return; }
