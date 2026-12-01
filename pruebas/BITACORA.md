@@ -550,6 +550,19 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Banco: sigue pendiente sumar respuestas falsas para lo nuevo de Finanzas (getFacturacion, getFin2Panel, guardarSemana…).
 - Ideas grandes (siguen): getData en CacheService del motor (Agus 4-21 s casi en cada lote, apertura de 23 s); logUso con número de lote para no anotar dos veces.
 
+## 2026-11-30 (lunes noche, corrida nocturna)
+- main al día: 1409086 (publicados hoy en chats con Karim: dólares en la caja, Caja hoy en dos monedas, guía de facturación, Caro con los abogados y «Contabilidad»; motor v100-v103). Copiados al banco index.html y sw.js (manifest igual).
+- Ramas pendientes: -25, -26, -27 y -29-flujo-resultado (4) → esta noche NO se armó rama nueva. Merge local contra 1409086 (sin pushear): -25 y -29-flujo-resultado limpias (también juntas); -26 y -27 siguen CHOCANDO en index.html (Finanzas). Sobre main + -25 + -29: probar_resultado.py 14/14 OK (Juan, Cele y Estefanía ven la tarjeta; Fran, Karim y Sol no).
+- Cambios del motor pendientes: ninguno sin aplicar (todo APLICADO, último v103 del 30/11).
+- Registro de uso real (USO, filas 13092-14192, 30/11; Pri 447, Fran 224, Karim 215, Julián 80, Sol 74, Juan 49, Cele 8, Agus 4):
+  - Sin filas de error. 5 avisos: Fran cambiarFase "Esa fase no se cambia desde acá" (2ª vez en dos días, después de Agus el 29/11: es el Deshacer de la ficha cuando la fase anterior no se puede volver); Pri cambiarFase "Sin conexión" desde agendar > ficha a los 86,4 s (la escritura no tiene corte de tiempo); Juan getData "Sin conexión"; Karim 2 veces PIN de finanzas incorrecto (le quedan 4, normal).
+  - Lentos: getData 229 (mediana 5,5 s, máx 19,6 s; Pri en tareas 36 y agendar 21, Karim en reportes 30), getReporte 66 (máx 19,7 s), cambiarFase 63 (mediana 5,2 s), enviarWsp 41 (mediana 5,8 s, 0 errores), wspDatos 22, fin2Calentar 18 (mediana 17,3 s, máx 51,9 s, de fondo), reporteTurno 16 (6,6 s: lo de -25), getFin2 15, getFin2Panel 10, getFacturacion 2 (9,3 s).
+  - Aperturas con datos nuevos: Sol (Android, navegador, versión lm202611281743) 32,0 s, 23,8 s y 12,7 s; Pri 15,9 y 13,0 s; Karim 9,5 s; Julián 9,3 s.
+- Roles probados con correr.py (390 y 360): Mica, Fran, Karim, Cele. 0 errores de JavaScript, 0 pedidos fallidos, sin scroll horizontal. Pestañas: Mica y Cele → Finanzas, Agenda, Guiones, Falta cargar; Fran → Reporte, Agenda, Tareas, Seguimiento, Agendar; Karim → Reportes, Agenda, Tareas, Agendar, Falta cargar. Permisos OK con datos falsos. probar_guia.py sobre main: 0 fallas (Caro en Tránsito, Juan no ve sus consultas, «Contabilidad»). Caro no está en datos_falsos.py (correr.py no la puede elegir; probar_guia.py trae la suya).
+- Siguen (main): "📤 Mandar el mensaje del día a los 3 que faltan" se sale del botón en 360 px (328 < 334; lo arregla -26, que choca); flechas de semana 34x34, "Cambiar" del pie, "Editar" 52 de ancho.
+- Para la próxima rama (cuando bajen las pendientes): no ofrecer Deshacer de fase cuando la fase anterior no se puede volver (2 avisos reales en 2 días); corte o aviso a los ~35 s en escrituras que no vuelven (cambiarFase de Pri 86 s).
+- Ideas grandes (siguen): getData en CacheService del motor; logUso con número de lote.
+
 ## Flujos rediseñados (tarea semanal de los domingos)
 | Fecha | Flujo | Para quién | Toques antes → después | Rama | Motor |
 |---|---|---|---|---|---|
