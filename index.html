@@ -4983,7 +4983,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var FG_EST={ok:'Con margen', cerca:'Cerca del tope', limite:'Al límite', no:'No entra', ya:'Se pasó'};
   function fgRamas(){ return (P().factGuia||[]).slice(); }
   // Al entrar o salir de «Ver como», por un instante los datos en memoria todavía son de la otra persona: hasta que llegan los propios no se decide nada con ellos
-  function fgDatosAjenos(){ var u=state.data&&state.data.user&&state.data.user.name, yo=state.me&&state.me.nombre; return !!(u && yo && u!==yo && !state.data.modoPrueba); }
+  function fgDatosAjenos(){ var u=state.data&&state.data.user&&state.data.user.name, yo=state.me&&state.me.nombre; return !!(u && yo && u!==yo); }
   function fgPuede(){ return !fgDatosAjenos() && !fcPuede() && fgRamas().length>0; }
   function fgEnVista(){ return state.view==='facturacion' && (fgDatosAjenos() || !fcPuede()); }
   function fgLoad(fresco){
