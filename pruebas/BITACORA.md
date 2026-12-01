@@ -682,3 +682,10 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Pantalla (main 222f34c, caché consultas-20261201122500): solo cambia ese título en cjFilas. La nota de abajo («…es plata de Tránsito: no entra en el reparto hasta que se le pasa a un socio») y los números quedan igual. El motor no cambia: sigue marcando esas cuentas con noReparte.
 - Banco: probar_caja.py suma un control (el título nuevo está y el viejo no): 31 controles OK en 390, 360 y 1280, claro y oscuro, sin errores de JavaScript.
 - En vivo (desde el Chrome de Karim, solo lectura): la página publicada trae la caché nueva y el título nuevo, y es letra por letra la del repositorio (mismo sha256). La vista de Finanzas de la app real no se abrió: necesita su PIN.
+
+## 2026-12-01 (chat con Karim: lo cargado en Finanzas no se veía enseguida en el Panel)
+- Aviso de Karim: cargó retiros de honorarios y «Caja hoy» del Panel no cambió en el momento.
+- Causa: al guardar, f2Tras renovaba la vista del mes y dejaba en memoria el Panel anterior (state.f2p) hasta tocar «Actualizar». El motor ya renovaba su parte (fin2Cambio_).
+- Pantalla (caché consultas-20261201150000): f2Tras descarta el Panel en memoria y lo vuelve a pedir en segundo plano. El motor no cambia.
+- Banco: probar_panel_tras.py (nuevo; con la pantalla anterior muestra el saldo viejo y con la nueva el actualizado), probar_caja.py 31 OK, probar_rapido.py sin fallas.
+- Queda igual: lo que se escribe a mano en la planilla (sin pasar por la app) se ve al tocar «Actualizar» o, como mucho, a la hora.
