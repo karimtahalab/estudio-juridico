@@ -1722,6 +1722,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
 .cf-bar .cf-ir span{line-height:1.3}.cf-bar .cf-ir b{white-space:nowrap}
 .cf-bar .wsp-b,.cf-sec{min-height:44px;font-size:15px;font-weight:800;padding:0 12px;border-radius:12px}
 .cf-sec{display:flex;width:100%;align-items:center;justify-content:center;margin:2px 0 10px}
+.cf-sec{white-space:normal;text-align:center;line-height:1.25;padding:6px 12px} /* 26/11: en 360 px el texto se salía del botón */
 .cf-est{margin:-4px 2px 10px;font-size:14px;color:var(--ink-2)}
 .wsp-b.cf-ya{background:#f1f3f2;color:#5b6660}
 .cf-it{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:start;padding:10px 0;border-top:1px solid #eee;cursor:pointer}
@@ -2201,7 +2202,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   function agendada(id){ var L=state.data.leads; for (var i=0;i<L.length;i++) if (L[i].id===id) return true; return false; }
   function findBloq(id){ var B=state.data.bloqueos||[]; for (var i=0;i<B.length;i++) if (B[i].id===id) return B[i]; return null; }
-  function replaceLead(nl){ if (!nl) return; var P=state.data.porAgendar||[]; for (var j=0;j<P.length;j++) if (P[j].id===nl.id){ P.splice(j,1); break; } var L=state.data.leads; for (var i=0;i<L.length;i++) if (L[i].id===nl.id){ L[i]=nl; return; } L.push(nl); }
+  function replaceLead(nl){ if (!nl) return;
+    // Al cargar «Firmó» el motor manda en `ingreso` lo que anotó en Ingresos (un objeto): la fecha de entrada del lead se conserva
+    if (nl.ingreso && typeof nl.ingreso==='object'){ var vj=findLead(nl.id); nl.ingresoApp=nl.ingreso; nl.ingreso=(vj && typeof vj.ingreso==='string') ? vj.ingreso : ''; }
+    var P=state.data.porAgendar||[]; for (var j=0;j<P.length;j++) if (P[j].id===nl.id){ P.splice(j,1); break; } var L=state.data.leads; for (var i=0;i<L.length;i++) if (L[i].id===nl.id){ L[i]=nl; return; } L.push(nl); }
 
   /* ---------- filas ---------- */
   function confPills(l){
@@ -6061,8 +6065,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var id=state.scPreg; state.scPreg=null; clearTimeout(state.scPregT); scPregPintar();
     if (id && t.getAttribute('data-scpreg')==='si') scLevantar(id, true);
   });
+  // Lo recién clasificado queda a la vista («✓ Quedó en…», con Agendar) un rato y después sale de «Falta la fase»
+  function ffVencer(ms){ var cl=state.scClasif||{}, t=state.scClasifT||{}, ah=Date.now(); Object.keys(cl).forEach(function(id){ if (ah-(t[id]||0)>=ms){ delete cl[id]; delete t[id]; } }); }
   function ffLista(){
     if (!scPuedeFase() || !state.data) return [];
+    ffVencer(120000);
     var sc={}; scLista().forEach(function(l){ sc[l.id]=1; });
     var desde=addDays(nowBA().date,-7), cl=state.scClasif||{}, vis={}, out=[];
     (state.data.porAgendar||[]).forEach(function(l){
@@ -6098,7 +6105,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (!f){ openSheet({type:'ficha', id:id}); state.fichaUI={modo:'fase'}; renderSheet(); return; }
     // Si "Contacté" estaba esperando el Deshacer, no hace falta mandarlo: cambiarFase ya deja el nombre del intaker (un pedido menos)
     var pend=state.scPend||{}; if (pend[id]){ clearTimeout(pend[id]); delete pend[id]; delete pend[id+'#undo']; }
-    (state.scClasif||(state.scClasif={}))[id]=f;
+    (state.scClasif||(state.scClasif={}))[id]=f; (state.scClasifT||(state.scClasifT={}))[id]=Date.now();
+    setTimeout(function(){ if (!state.sheet) render(); }, 121000);
     cambiarFaseUI(id, f);
   });
   /* ---------- Seguimiento entre intakers (pase de turno): lo que no hay que olvidar de un turno al otro ----------
@@ -8050,6 +8058,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   document.addEventListener('input', f2Input); document.addEventListener('change', f2Input);
   $('btnRefresh').addEventListener('click', function(){ if (enFinanzas()){ state.f2={}; state.finFresco=true; render(); } });
+  $('btnRefresh').addEventListener('click', function(){ try{ ffVencer(15000); }catch(e){} }); // «Actualizar»: lo ya clasificado sale de «Falta la fase»
 
   load(false);
   (function(){ // Disponibilidad: tocar marca o desmarca media hora; mantener apretado y deslizar pinta varias (en la compu, arrastrar)
