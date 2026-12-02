@@ -715,3 +715,10 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
   - Nuevo, por aviso de una intaker: en «Falta la fase» lo recién clasificado quedaba con «✓ Quedó en…» hasta cerrar la app y parecía que seguía sin fase. Ahora sale al tocar «Actualizar» (si pasaron 15 s) o solo a los 2 minutos.
 - Banco sobre la rama: correr.py 0 errores, probar_falta_fase.py (nuevo; con main falla), probar_ingreso 4/4, probar_resultado, probar_turno*, probar_rapido, probar_caja, probar_panel_tras, probar_sol: sin fallas.
 - Pendiente aparte (aprobado, todavía sin hacer): «Abrir caso en otra rama» para quien ya es cliente de una rama (toca motor y planillas de leads).
+
+## 2026-12-02 (chat con Karim: «Abrir caso en otra rama», motor v106)
+- Aviso de una intaker: un cliente de ART tuvo consulta de Laboral y firmó, y no había forma de ingresarlo en Laboral sin perderlo en ART («Pasar a otra rama» pisa la fase de la fila original, y en la hoja de la consulta ni estaba el botón).
+- Motor v106 (Versión 106, 02/12 12:26; Código.gs 7897964c9909e656): derivarMarca acepta `conservar`. Con conservar la fila original no cambia de fase (solo una nota), vale aunque tenga consulta agendada o ya sea cliente, y a la fila nueva no se le copian el resumen ni el formulario del otro caso. Sin conservar, a un cliente («Caso en proceso») ya no se lo deja pasar del todo.
+- Pantalla (main 915387b, caché consultas-20261202130000): «Abrir caso en otra rama» en la ficha y en la hoja de la consulta cuando la persona tiene consulta agendada, reagenda o ya firmó; en los demás leads sigue «Pasar a otra rama», que ahora pregunta «¿Sigue también en …?».
+- Prueba: en el entorno de prueba PRUEBA_casoOtraRama (5 controles OK, sobre las copias). Banco: probar_caso_otra_rama.py (nuevo, 18 OK en 390 y 360) y correr.py 0 errores.
+- Falta: que quede como cliente en la rama nueva requiere cargar ahí la consulta y el resultado (lo hace el equipo desde la app).
