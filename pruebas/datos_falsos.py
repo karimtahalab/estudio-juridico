@@ -256,6 +256,11 @@ class FakeApi:
                 if arg.get("action") == "resultado":
                     l["fase"] = {"firmo": "Caso en proceso", "nofirmo": "Seguimiento", "novino": "No show", "nocaso": "C"}.get(arg.get("value"), l["fase"])
                     l["motivo"] = arg.get("motivo") or ""; l["detalle"] = arg.get("detalle") or ""
+                    # Igual que saveAction del motor real: con Firmó (o al sacar un Firmó) la respuesta trae
+                    # out.ingreso = lo que anotó en Ingresos (un objeto), que se llama igual que la fecha de ingreso del lead
+                    if arg.get("value") == "firmo" and os.environ.get("SIN_INGRESO_OBJ") != "1":
+                        out = copy.deepcopy(l); out["ingreso"] = {"hoja": "Ingresos (prueba)", "fila": 99, "estado": "agregado", "n": "99"}
+                        return True, out
                 else: l[arg.get("action")] = arg.get("value")
             elif fn == "deshacerResultado": l.update({k: arg.get(k, "") for k in ("fase", "motivo", "detalle")})
             elif fn == "cambiarFase":
