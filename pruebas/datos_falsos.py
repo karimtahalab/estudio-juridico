@@ -267,7 +267,11 @@ class FakeApi:
                 # Igual que cambiarFase del motor real (v77+): solo las fases manuales. Con MOTOR_DESHACER=1 se simula el
                 # cambio del motor de mejora-2026-11-19.json (volver a No show/Reagenda/Consulta agendada si es un deshacer)
                 nueva = arg.get("fase") or ""
-                volver = bool(arg.get("deshacer")) and nueva not in FASES_MANUALES and nueva in FASES_VOLVER and os.environ.get("MOTOR_DESHACER") == "1"
+                # El motor real ya acepta volver (FASES_VOLVER_, desde el 23/11). MOTOR_DESHACER=0 simula el motor viejo.
+                volver = bool(arg.get("deshacer")) and nueva not in FASES_MANUALES and nueva in FASES_VOLVER and os.environ.get("MOTOR_DESHACER") != "0"
+                # OCUPADA=n: los primeros n cambios de fase vuelven con «La planilla está ocupada» sin guardar nada (el candado de 20 s del motor)
+                if int(os.environ.get("OCUPADA", "0")) > getattr(self, "_ocup", 0):
+                    self._ocup = getattr(self, "_ocup", 0) + 1; return False, "La planilla está ocupada, probá de nuevo en unos segundos."
                 if nueva not in FASES_MANUALES and not volver: return False, "Esa fase no se cambia desde acá (se agenda o se carga el resultado)."
                 if volver and (l["fase"] not in FASES_MANUALES or l["fase"] != arg.get("desde")): return False, "No se pudo deshacer: la fase ya cambió. Abrí la ficha para ver en qué quedó."
                 l["fase"] = nueva
