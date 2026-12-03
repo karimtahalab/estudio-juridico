@@ -1991,6 +1991,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var w=!!ESCRIBE[fn], esperas=REINTENTA[fn] ? [1500, 4000] : (LEE[fn] ? [1500] : []);
     if (w){ state.wPend=(state.wPend||0)+1; state.wSeq=(state.wSeq||0)+1; }
     var p=new Promise(function(res, rej){
+      var reOcup=false;
       var intento=function(k){
         var t0u=Date.now();
         call1(fn, arg).then(function(x){ usoPedido(fn, Date.now()-t0u, ''); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
@@ -1999,6 +2000,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
           if (/FIN\|/.test(msg)){ finCerrar(true); rej(new Error(msg.replace(/^.*FIN\|/, ''))); return; }
           if (/AUTH\|/.test(msg)){ sinSesion(); rej(new Error(msg.replace(/^.*AUTH\|/, ''))); return; }
           if (k<esperas.length && esCorte(e)){ setTimeout(function(){ intento(k+1); }, esperas[k]); return; }
+          // «La planilla está ocupada»: el motor no llegó a guardar nada (espera el candado antes de escribir), así que se prueba una vez más sola.
+          // Registro de uso 01/12: Pri tuvo 3 cambios de fase que volvieron atrás por esto y los tuvo que repetir a mano.
+          if (w && REINTENTA[fn] && !reOcup && /planilla est[aá] ocupada/i.test(msg)){ reOcup=true; setTimeout(function(){ intento(k); }, 2500); return; }
           rej(e && e.message ? e : new Error(msg));
         });
       };
@@ -3942,6 +3946,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return xs.slice(0,3).map(function(x){ return x.t; }).join(' · ');
   }
   var FASES_MAN=['A','B','Llamada pendiente','C','BC','Seguimiento','Repetido','Numero incorrecto'];
+  var FASES_VOLVER=['Consulta agendada','Reagenda','No show']; // a estas se vuelve con Deshacer aunque no se elijan a mano (igual que FASES_VOLVER_ del motor)
   function faseKey(f){ var n=String(f||'').toLowerCase().trim(); if (!n) return 'sin'; return ({'a':'a','b':'b','llamada pendiente':'ll','c':'c','bc':'bc','seguimiento':'seg','repetido':'rep','numero incorrecto':'ni','número incorrecto':'ni','consulta agendada':'ag','reagenda':'rg','no show':'ns','caso en proceso':'ok'})[n]||'x'; }
   function faseLbl(f){ return ({'Numero incorrecto':'Número incorrecto', 'Repetido':'REPETIDO', 'No show':'NO SHOW', 'Consulta agendada':'Consulta Agendada'})[f] || f || 'Sin clasificar'; } // como en la planilla
   function faseTag(f){ return '<span class="fz fz-'+faseKey(f)+'">'+esc(faseLbl(f))+'</span>'; }
@@ -4027,8 +4032,15 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function cambiarFaseUI(id, f){
     var l=findLead(id); if (!l || l.fase===f) return; var antes=l.fase, copia=JSON.parse(JSON.stringify(l)), tmp=JSON.parse(JSON.stringify(l));
     tmp.fase=f; replaceAny(tmp); state.fichaUI={}; if (state.sheet) renderSheet(); render();
-    var p=call('cambiarFase', {id:id, fase:f});
-    toastUndo('Fase: '+faseLbl(antes)+' → '+faseLbl(f), function(){
+    // Dos cambios seguidos del mismo lead salen en orden (el segundo espera al primero): si no, el motor podía quedarse con el de antes
+    var FP=state.faseP||(state.faseP={}), prev=FP[id];
+    var p=prev ? prev.then(function(){}, function(){}).then(function(){ return call('cambiarFase', {id:id, fase:f}); }) : call('cambiarFase', {id:id, fase:f});
+    FP[id]=p; var suelta=function(){ if (FP[id]===p) delete FP[id]; }; p.then(suelta, suelta);
+    // Deshacer solo cuando el motor deja volver (fases a mano, o Consulta agendada / Reagenda / No show). Desde «Sin clasificar» (Falta la fase)
+    // el botón prometía algo que no podía hacer (registro de uso 29/11 y 30/11: «Esa fase no se cambia desde acá»). Ahí va «Cambiar»: abre la ficha
+    // con las fases para elegir la correcta.
+    if (FASES_MAN.indexOf(antes)===-1 && FASES_VOLVER.indexOf(antes)===-1) toastAccion('Fase: '+faseLbl(antes)+' → '+faseLbl(f), 'Cambiar', function(){ openSheet({type:'ficha', id:id}); state.fichaUI={modo:'fase'}; renderSheet(); });
+    else toastUndo('Fase: '+faseLbl(antes)+' → '+faseLbl(f), function(){
       p.then(function(){
         call('cambiarFase', {id:id, fase:antes, deshacer:1, desde:f}).then(function(n2){ replaceAny(n2); if (state.sheet) renderSheet(); render(); toast('Volvió a '+faseLbl(n2.fase)+'.'); })
           .catch(function(e){ toast(msgDeshacerFase(e, f, antes), true); });
@@ -6095,7 +6107,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (!ff.length) return '';
     var n=ff.filter(function(l){ return !l.fase; }).length, max=state.ffMas?400:8;
     return '<div id="ffSec"></div><h2 class="sec-t">Falta la fase'+(n?' <span class="cnt num">'+n+'</span>':'')+'</h2>'+
-      '<p class="sec-sub">Ya les escribieron (tienen el nombre de un intaker) y todavía no tienen fase. Cuando contesten, tocá la fase acá mismo: se guarda al instante y podés deshacer.</p>'+
+      '<p class="sec-sub">Ya les escribieron (tienen el nombre de un intaker) y todavía no tienen fase. Cuando contesten, tocá la fase acá mismo: se guarda al instante y, si te equivocás, tocá «Cambiar» en el aviso.</p>'+
       '<ul class="cl ff">'+ff.slice(0,max).map(ffRow).join('')+'</ul>'+
       (ff.length>max?'<button class="btn3" data-ffmas>Ver los '+ff.length+'</button>':'');
   }
