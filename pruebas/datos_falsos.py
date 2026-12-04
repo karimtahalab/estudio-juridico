@@ -355,6 +355,8 @@ class FakeApi:
         if fn in ("resetPin", "resetFinPin", "desbloquearPin"):
             if fn == "desbloquearPin": self.pin_bloq.pop(arg.get("nombre"), None)
             return True, {"pines": self.get_data(who).get("pines", [])}
+        if fn == "logUso":  # registro de uso: el banco no lo guarda (como el motor, devuelve cuántas filas serían)
+            return True, {"ok": True, "n": len((arg or {}).get("items") or [])}
         if fn == "wspDatos":
             d = wsp_datos(who); d["envios"] = copy.deepcopy(self.wsp_log); return True, d
         if fn in ("wspVista", "wspOpciones"):

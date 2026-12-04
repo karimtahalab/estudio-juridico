@@ -48,6 +48,7 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 | mejora/2026-11-29-flujo-resultado | Flujo semanal: en la Agenda de hoy, la abogada carga el resultado desde una tarjeta arriba (No vino/No es caso 1 toque con Deshacer; No firmó 2 con el motivo; Firmó 2 con "Sí, firmó"). Solo rol abogada. Sin motor. | Aplicada (en main desde el 02/12, dentro del paquete e17767e) |
 | (directo a main, chat con Karim del 30/11) dólares en la caja | Finanzas › Panel › Caja hoy: dólares de la caja (pestaña «💵 Dólares» de cada planilla contable, saveDolares) y Caja hoy con pesos y dólares por separado: patrimonio en dos partes, tabla «¿Dónde está?» con una columna por moneda, «Cuentas entre socios» con barras y «Para quedar a mano», y todas las ramas con los dólares por rama. Motor: APLICADO v100 y APLICADO v101 (30-11) en "Cambios del motor pendientes" | Aplicada (en main desde el 30/11: d408b30, 1b111d5 y 0af75bb; motor v100 y v101) |
 | mejora/2026-12-02 | Fase: después de ponerle fase a un lead «Sin clasificar» (Falta la fase o ficha) el aviso trae «Cambiar» (abre la ficha con las fases) en vez del Deshacer que el motor no deja hacer; dos cambios de fase seguidos del mismo lead salen en orden; «La planilla está ocupada» se reintenta solo una vez (cambiarFase, saveAction, saveResumenes, editarDatos, deshacerResultado: el motor no guarda nada antes del candado). Texto de Falta la fase: «podés deshacer» → «si te equivocás, tocá «Cambiar» en el aviso». Sin motor. | Pendiente |
+| mejora/2026-12-03 | wspDatos (textos y envíos del WhatsApp oficial) pasa a lectura: se corta a los 35 s y al volver a la app si lleva más de 12 s, y se repite sola (colgado, Tareas quedaba sin «📤 Mandar N» y sin los 📤 de cada fila hasta cerrar la app). Registro de uso: lo que estuvo en camino con la app en segundo plano no suma a tiempos, lentos ni avisos (5º número del resumen = cuántos). Sin motor. | Pendiente |
 
 ## 2026-11-05 (primera noche)
 - Armé el banco (rama pruebas-nocturnas, carpeta pruebas/).
@@ -563,6 +564,22 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Siguen (main): "📤 Mandar el mensaje del día a los 3 que faltan" se sale del botón en 360 px (328 < 334; lo arregla -26, que choca); flechas de semana 34x34, "Cambiar" del pie, "Editar" 52 de ancho.
 - Para la próxima rama (cuando bajen las pendientes): no ofrecer Deshacer de fase cuando la fase anterior no se puede volver (2 avisos reales en 2 días); corte o aviso a los ~35 s en escrituras que no vuelven (cambiarFase de Pri 86 s).
 - Ideas grandes (siguen): getData en CacheService del motor; logUso con número de lote.
+
+## 2026-12-03 (jueves noche, corrida nocturna)
+- main sin cambios desde anoche: 915387b. index.html, sw.js y manifest del banco iguales a main. Código.gs del motor real bajado en solo lectura: hash 7897964c9909e656 (= v106, igual que anoche).
+- Ramas pendientes: solo mejora/2026-12-02 (1). Merge local contra main: limpio; junto con mejora/2026-12-03, también limpio. Se armó rama nueva.
+- Cambios del motor pendientes: ninguno nuevo esta noche.
+- Registro de uso real (USO, filas 15967-16692; 03/12: Pri 304, Fran 218, Sol 74, Karim 47, Juan 33, Mica 24, Caro 9, Cele 5):
+  - 0 filas de error de JavaScript. 9 avisos, todos de conexión: «Sin conexión» (Caro ×3, Karim, Mica, Fran) y «El servidor no respondió a tiempo» (Karim, Mica ×4).
+  - Pedidos que «duraron» horas: getData 99 min y getCreativos 99 min (Mica, Android instalada), fin2Calentar 95 min (Mica) y 2,7 min (Karim), getData 5,4 min (Karim), wspDatos 6 min (Fran, Windows instalada). Son pedidos que quedaron en camino con el celular bloqueado o la app atrás: el registro los anotaba como lentos y con aviso, y el promedio de getData daba 17,6 s (sin ellos, mediana 5,6 s). Lo de wspDatos sí se nota: no es lectura cortable y, colgado, Tareas queda sin «📤 Mandar N» y sin los 📤 de cada fila.
+  - Lentos 03/12: getData 154 (mediana 5,6 s), cambiarFase 29 (4,7 s), wspDatos 25 (4,5 s), enviarWsp 20 (5,4 s, 0 errores), verEstudio 13 (Sol, 5,1 s), getReporte 12, getFactGuia 8 (Sol y Caro, 5,5 s), saveResumenes 8, reporteTurno 8, saveAction 7, agendar 6 (máx 14 s), editarDatos 4 (máx 12,7 s), reagendaSinDia 2 (Pri, 15,5 y 25,4 s: en pantalla no se espera, el aviso sale al instante; del lado del motor lee el lead dos veces con el candado tomado).
+  - Aperturas con datos nuevos: Juan 3,2 s, Pri 1,9 y 16,2 s, Fran 4,3 s, Karim 3,1-9,8 s, Mica 5,4-9,0 s, Cele 11,8 s, Sol 4,8-15,5 s (navegador, Windows y Android), Caro 19,8 s (iPhone, navegador, versión del 02/12 15:32).
+- Roles probados con correr.py (390 y 360): Juan, Estefanía, Sol, Pri. 98 vistas en main y en la rama: 0 errores de JavaScript, 0 pedidos fallidos, sin scroll horizontal, mismas pestañas y misma auditoría (Juan → Finanzas, Agenda, Guiones, Falta cargar; Estefanía → Agenda, Falta cargar; Sol → Finanzas, Agenda, Seguimiento, Agendar, Falta cargar; Pri → Reporte, Agenda, Tareas, Seguimiento, Agendar). Permisos OK con datos falsos.
+- Mejora propuesta: mejora/2026-12-03 (ver tabla). Sin motor.
+- Banco: probar_wsp_colgado.py (nuevo): main 3 FALLAS (a los 40 s y al volver a la app sigue sin «📤 Mandar»; aviso «no respondió» por un pedido en segundo plano), rama OK. datos_falsos.py responde logUso. Sobre la rama sin cambios: probar_ingreso, probar_falta_fase, probar_colgados, probar_confirmaciones (igual letra por letra que main).
+- Ojo al leer el registro desde la versión nueva: en el resumen, un 5º número por función = pedidos que estuvieron en camino con la app atrás (no suman a los otros cuatro).
+- Siguen (main): flechas de semana 34x34, «Cambiar» del pie 59x25 (con zona extendida), «Editar» de la ficha y «✔ Hecho» 32 de alto, Día/Semana 30 de alto.
+- Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService (mediana 5,6 s); aperturas lentas de Sol en el navegador (instalar la app en su compu le daría lo guardado al instante, como al resto).
 
 ## Flujos rediseñados (tarea semanal de los domingos)
 | Fecha | Flujo | Para quién | Toques antes → después | Rama | Motor |
