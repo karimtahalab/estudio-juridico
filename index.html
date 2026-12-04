@@ -1954,7 +1954,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function esCorte(e){ return /Sin conexi|no respondi|Failed to fetch|NetworkError|Load failed|network|timeout|JSON|Unexpected token/i.test(String((e&&e.message)||e)); }
   // Lecturas (no guardan nada): si se cuelgan (el celular se bloqueó a mitad del pedido, la señal se cortó sin aviso) se cortan y se vuelven a pedir.
   // Antes un pedido colgado dejaba la pantalla esperando sin fin y frenaba las actualizaciones (registro de uso: getFin2 esperó 18 minutos).
-  var LEE={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, getFin2:1, getFin2Panel:1, getFinanzas:1, getFacturacion:1, getFactGuia:1, getFactAnotadas:1, tienePin:1};
+  var LEE={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, getFin2:1, getFin2Panel:1, getFinanzas:1, getFacturacion:1, getFactGuia:1, getFactAnotadas:1, tienePin:1, wspDatos:1}; // wspDatos: solo lee (textos y envíos); colgado dejaba «Armando los mensajes…» sin fin (registro 03/12: 6 min)
   var LEE_MAX=35000;      // más de 35 s sin respuesta: se corta (lo normal es 2-5 s; lo más lento visto, 14 s)
   var LEE_VUELVE=12000;   // al volver a la app, una lectura que lleva más de 12 s en camino se corta y se repite
   var LEE_PEND=[];
@@ -1993,9 +1993,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var p=new Promise(function(res, rej){
       var intento=function(k){
         var t0u=Date.now();
-        call1(fn, arg).then(function(x){ usoPedido(fn, Date.now()-t0u, ''); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
+        call1(fn, arg).then(function(x){ usoPedido(fn, Date.now()-t0u, '', USO_OCULTA>=t0u); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
           var msg = (e && e.message) ? e.message : String(e);
-          usoPedido(fn, Date.now()-t0u, msg);
+          usoPedido(fn, Date.now()-t0u, msg, USO_OCULTA>=t0u);
           if (/FIN\|/.test(msg)){ finCerrar(true); rej(new Error(msg.replace(/^.*FIN\|/, ''))); return; }
           if (/AUTH\|/.test(msg)){ sinSesion(); rej(new Error(msg.replace(/^.*AUTH\|/, ''))); return; }
           if (k<esperas.length && esCorte(e)){ setTimeout(function(){ intento(k+1); }, esperas[k]); return; }
@@ -2056,14 +2056,21 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var USO={fns:{}, lentos:[], errs:{}, carga:[], enviando:false};
   var USO_NO={logUso:1};
   var USO_LENTO=4000; // un pedido de más de 4 segundos queda anotado aparte
+  // Cuándo pasó la app a segundo plano por última vez. Un pedido que estuvo en camino mientras tanto (celular bloqueado, otra app)
+  // no mide lo que esperó la persona: va aparte (5º número del resumen) y no suma a tiempos, lentos ni avisos.
+  // Antes, Mica bloqueó el celular con la app abierta y el registro anotó getData de 99 minutos (03/12).
+  var USO_OCULTA=0;
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) USO_OCULTA=Date.now(); });
   function usoDisp(){
     var ua=navigator.userAgent||'', so=/iPhone|iPad/.test(ua)?'iPhone':(/Android/.test(ua)?'Android':(/Mac/.test(ua)?'Mac':(/Windows/.test(ua)?'Windows':'Otro')));
     var inst=false; try{ inst=!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone; }catch(e){}
     return so+' '+window.innerWidth+'x'+window.innerHeight+(inst?' instalada':' navegador');
   }
-  function usoPedido(fn, ms, err){
+  function usoPedido(fn, ms, err, pausa){
     if (USO_NO[fn] || state.verComo) return;
-    var b=USO.fns[fn]||(USO.fns[fn]={n:0, s:0, max:0, e:0, msg:''}); b.n++; b.s+=ms; if (ms>b.max) b.max=ms;
+    var b=USO.fns[fn]||(USO.fns[fn]={n:0, s:0, max:0, e:0, msg:''});
+    if (pausa || document.hidden){ b.p=(b.p||0)+1; return; }
+    b.n++; b.s+=ms; if (ms>b.max) b.max=ms;
     if (err){ b.e++; if (!b.msg) b.msg=String(err).slice(0,200); }
     if (ms>=USO_LENTO && USO.lentos.length<30) USO.lentos.push({d:fn, ms:ms, det:(state.view||'')+(state.sheet?' > '+state.sheet.type:'')+(err?' · error: '+String(err).slice(0,160):'')});
   }
@@ -2079,9 +2086,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var items=[], ks=Object.keys(USO.fns);
     if (ks.length){
       var res={}, peor='', pm=0;
-      ks.forEach(function(k){ var b=USO.fns[k]; res[k]=[b.n, Math.round(b.s/b.n), b.max, b.e]; if (b.max>pm){ pm=b.max; peor=k; } });
+      ks.forEach(function(k){ var b=USO.fns[k]; res[k]=[b.n, b.n?Math.round(b.s/b.n):0, b.max, b.e]; if (b.p) res[k].push(b.p); if (b.max>pm){ pm=b.max; peor=k; } });
       var tot=ks.reduce(function(a,k){ return a+USO.fns[k].n; },0), err=ks.reduce(function(a,k){ return a+USO.fns[k].e; },0);
-      items.push({t:'resumen', d:'pedidos (más lento: '+peor+')', n:tot, prom:Math.round(ks.reduce(function(a,k){ return a+USO.fns[k].s; },0)/tot), max:pm, e:err, det:JSON.stringify(res)});
+      items.push({t:'resumen', d:'pedidos (más lento: '+(peor||'-')+')', n:tot, prom:tot?Math.round(ks.reduce(function(a,k){ return a+USO.fns[k].s; },0)/tot):0, max:pm, e:err, det:JSON.stringify(res)});
       ks.forEach(function(k){ var b=USO.fns[k]; if (b.e) items.push({t:'aviso', d:k, n:b.e, det:b.msg}); });
     }
     USO.lentos.forEach(function(x){ items.push({t:'lento', d:x.d, n:1, prom:x.ms, max:x.ms, det:x.det}); });
@@ -2092,7 +2099,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     USO.fns={}; USO.lentos=[]; USO.errs={}; USO.carga=[]; USO.enviando=true;
     call('logUso', {items:items.slice(0,80), v:APP_V, disp:usoDisp()}).catch(function(){
       // Si no salió (sin señal), se vuelve a juntar para la próxima
-      Object.keys(copia.fns).forEach(function(k){ var a=copia.fns[k], b=USO.fns[k]; if (!b) USO.fns[k]=a; else { b.n+=a.n; b.s+=a.s; b.e+=a.e; if (a.max>b.max) b.max=a.max; } });
+      Object.keys(copia.fns).forEach(function(k){ var a=copia.fns[k], b=USO.fns[k]; if (!b) USO.fns[k]=a; else { b.n+=a.n; b.s+=a.s; b.e+=a.e; b.p=(b.p||0)+(a.p||0); if (a.max>b.max) b.max=a.max; } });
       USO.lentos=copia.lentos.concat(USO.lentos).slice(0,30); Object.keys(copia.errs).forEach(function(k){ if (!USO.errs[k]) USO.errs[k]=copia.errs[k]; }); USO.carga=copia.carga.concat(USO.carga).slice(0,10);
     }).then(function(){ USO.enviando=false; });
   }
