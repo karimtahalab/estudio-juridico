@@ -49,6 +49,7 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 | (directo a main, chat con Karim del 30/11) dólares en la caja | Finanzas › Panel › Caja hoy: dólares de la caja (pestaña «💵 Dólares» de cada planilla contable, saveDolares) y Caja hoy con pesos y dólares por separado: patrimonio en dos partes, tabla «¿Dónde está?» con una columna por moneda, «Cuentas entre socios» con barras y «Para quedar a mano», y todas las ramas con los dólares por rama. Motor: APLICADO v100 y APLICADO v101 (30-11) en "Cambios del motor pendientes" | Aplicada (en main desde el 30/11: d408b30, 1b111d5 y 0af75bb; motor v100 y v101) |
 | mejora/2026-12-02 | Fase: después de ponerle fase a un lead «Sin clasificar» (Falta la fase o ficha) el aviso trae «Cambiar» (abre la ficha con las fases) en vez del Deshacer que el motor no deja hacer; dos cambios de fase seguidos del mismo lead salen en orden; «La planilla está ocupada» se reintenta solo una vez (cambiarFase, saveAction, saveResumenes, editarDatos, deshacerResultado: el motor no guarda nada antes del candado). Texto de Falta la fase: «podés deshacer» → «si te equivocás, tocá «Cambiar» en el aviso». Sin motor. | Pendiente |
 | mejora/2026-12-03 | wspDatos (textos y envíos del WhatsApp oficial) pasa a lectura: se corta a los 35 s y al volver a la app si lleva más de 12 s, y se repite sola (colgado, Tareas quedaba sin «📤 Mandar N» y sin los 📤 de cada fila hasta cerrar la app). Registro de uso: lo que estuvo en camino con la app en segundo plano no suma a tiempos, lentos ni avisos (5º número del resumen = cuántos). Sin motor. | Pendiente |
+| mejora/2026-12-04 | Notas: la nota se ve al instante en «Notas sobre el cliente» (ficha y hoja de la consulta, y como última nota en la fila de Agendar) con «⏳ Guardando…» mientras agregarNota la guarda; varias notas del mismo lead salen de a una y en orden; si falla, sale de la lista y el texto vuelve al cuadro. Sin motor. | Pendiente |
 
 ## 2026-11-05 (primera noche)
 - Armé el banco (rama pruebas-nocturnas, carpeta pruebas/).
@@ -758,3 +759,19 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Siguen (main): flechas de semana 34x34, «Cambiar» del pie 59x25 (con zona extendida), «Editar» de la ficha 52 de ancho.
 - Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService (mediana 5,8 s, Pri hasta 25 s); logUso con número de lote para no anotar dos veces.
 
+## 2026-12-04 (viernes noche, corrida nocturna)
+- main sin cambios desde el 02/12: 915387b. index.html, sw.js y manifest del banco iguales a main. Código.gs del motor real bajado en solo lectura: hash 7897964c9909e656 (= v106, igual que anoche).
+- Ramas pendientes: mejora/2026-12-02 y mejora/2026-12-03 (2). Merge local contra main: las dos limpias; junto con mejora/2026-12-04, también limpio. Se armó rama nueva.
+- Cambios del motor pendientes: ninguno sin aplicar (último APLICADO v105; v106 del 02/12).
+- Registro de uso real (USO, filas 16693-17247; 04/12: sobre todo Pri, Fran, Sol, Karim, Julián, Mica; también Caro y Juan):
+  - 0 filas de error de JavaScript. 1 aviso: Mica getData «Sin conexión» ×3 (Android instalada): conexión del celular.
+  - 0 pedidos colgados por horas (lo de anoche no se repitió).
+  - Lentos 04/12: getData (la mayoría 4-8 s; Fran 16,1 s, Sol 15,3 s, Julián 14,4 s), cambiarFase 4-8,7 s y enviarWsp 4,5-8,3 s (Pri en tanda de Sin contactar, 0 errores), agregarNota 6 veces 4,6-8,2 s (Pri, notas seguidas en Agendar › ficha), saveFin2 4,8-9,9 s (Sol), verEstudio 4,5-6,8 s ×4 (Sol), getRitmo 13,4 s (Julián), subirEstudio hasta 10,3 s (Fran), fin2Calentar hasta 18,4 s (de fondo).
+  - Aperturas con datos nuevos: Juan 2,9 s, Caro 2,9 s, Pri 3,0-8,1 s, Mica 2,8-10,2 s, Julián 3,0-3,2 s, Karim 9,4 s, Fran 10,3 s, Sol 3,9-16,2 s. Lo guardado abre en 0,1-2,6 s.
+  - Karim: el mismo grupo de «lento» aparece dos veces (resumen de 14 y después de 20 con las mismas filas): el lote se manda dos veces. Ya está en ideas (logUso con número de lote).
+- Roles probados con correr.py (390 y 360): Mica, Fran, Karim, Cele. 104 vistas en main y en la rama: 0 errores de JavaScript, 0 pedidos fallidos, sin scroll horizontal, mismas pestañas y auditoría idéntica (Mica y Cele → Finanzas, Agenda, Guiones, Falta cargar; Fran → Reporte, Agenda, Tareas, Seguimiento, Agendar; Karim → Reportes, Agenda, Tareas, Agendar, Falta cargar). Permisos OK con datos falsos.
+- Problema confirmado en main: al tocar «Guardar nota» la nota desaparece de la ficha hasta que vuelve agregarNota (4-8 s en el uso real). Si se dejan dos seguidas salen dos pedidos a la vez y, si la respuesta de la primera llega última, tapa la segunda hasta releer.
+- Mejora propuesta: mejora/2026-12-04 (ver tabla). Sin motor.
+- Banco: probar_notas.py (nuevo; retiene las respuestas de agregarNota y simula «La planilla está ocupada»). Main: 4 FALLAS (Fran y Mica). Rama: 7/7 OK con Fran (ficha) y Mica (hoja de la consulta). Sobre la rama sin fallas: probar_ingreso, probar_falta_fase.
+- Siguen (main): flechas de semana 34x34, Día/Semana 30 de alto, «Editar» 52x32 (todos con zona táctil extendida por CSS: el banco mide la caja visible).
+- Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService; logUso con número de lote para no anotar dos veces.
