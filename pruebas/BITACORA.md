@@ -50,6 +50,7 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 | mejora/2026-12-02 | Fase: después de ponerle fase a un lead «Sin clasificar» (Falta la fase o ficha) el aviso trae «Cambiar» (abre la ficha con las fases) en vez del Deshacer que el motor no deja hacer; dos cambios de fase seguidos del mismo lead salen en orden; «La planilla está ocupada» se reintenta solo una vez (cambiarFase, saveAction, saveResumenes, editarDatos, deshacerResultado: el motor no guarda nada antes del candado). Texto de Falta la fase: «podés deshacer» → «si te equivocás, tocá «Cambiar» en el aviso». Sin motor. | Pendiente |
 | mejora/2026-12-03 | wspDatos (textos y envíos del WhatsApp oficial) pasa a lectura: se corta a los 35 s y al volver a la app si lleva más de 12 s, y se repite sola (colgado, Tareas quedaba sin «📤 Mandar N» y sin los 📤 de cada fila hasta cerrar la app). Registro de uso: lo que estuvo en camino con la app en segundo plano no suma a tiempos, lentos ni avisos (5º número del resumen = cuántos). Sin motor. | Pendiente |
 | mejora/2026-12-04 | Notas: la nota se ve al instante en «Notas sobre el cliente» (ficha y hoja de la consulta, y como última nota en la fila de Agendar) con «⏳ Guardando…» mientras agregarNota la guarda; varias notas del mismo lead salen de a una y en orden; si falla, sale de la lista y el texto vuelve al cuadro. Sin motor. | Pendiente |
+| mejora/2026-12-06-flujo-entrar | Flujo semanal: entrar con PIN. Si el celular sabe quién era, abre directo en «Hola, X · Poné tu PIN» («No soy X: elegir otro nombre»); teclado de números en la pantalla (celular sin teclado del sistema; compu tecleando igual); al entrar se ve al instante lo último cargado de esa persona (hasta 4 días) mientras llega getData; lista del equipo vieja (Agus 05/12): con «Ya tenés un PIN» o la lista nueva entra con el PIN escrito (incluye arreglo_pin_cache.patch); PIN reseteado dice «Tu PIN se reseteó»; compu nueva: «Trayendo los nombres…» y Reintentar. Sin motor. | Pendiente |
 
 ## 2026-11-05 (primera noche)
 - Armé el banco (rama pruebas-nocturnas, carpeta pruebas/).
@@ -794,3 +795,22 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Banco: probar_pin_cache.py (nuevo: lista del equipo vieja en el celular, equipoLogin retenido, crearPin como el motor real). arreglo_pin_cache.patch (arreglo listo para la próxima rama).
 - Para la próxima rama: (1) arreglo_pin_cache.patch (urgente: deja gente afuera); (2) refresco de getData cada 2 min solo si se tocó la app en los últimos ~10 min (en la compu la ventana queda visible todo el día).
 - Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService; logUso con número de lote para no anotar dos veces.
+
+## 2026-12-06 (domingo, flujo semanal)
+- Flujo elegido: **cualquiera: entrar con PIN y llegar a lo importante**. Últimas 4 semanas: 08/11 sin contactar, 15/11 agendar, 22/11 confirmaciones, 29/11 resultado. Motivo: lo único con errores de la semana en USO (Agus trabado en «Creá tu PIN», crearPin ×10 el 05/12; Karim crearPin ×4 el 01/12) y aperturas lentas (getData mediana 5,6 s, 959 lentos en 7 días).
+- Ramas pendientes (-12-02, -12-03, -12-04) no tocan el ingreso. La nueva sale de main 915387b y entra limpia con cada una.
+- Registro de uso real (USO, 30/11 a 06/12, 4490 filas): 2 errores (Pri 01/12: «pantalla (fecha)» ×10 y «línea 1830» ×5, ya resueltos con el paquete del 02/12); 33 avisos (getData sin conexión o tarde: Juan, Mica, Caro, Karim; crearPin Agus ×10 y Karim ×4; fin2Calentar/getCreativos Mica). Aperturas con datos nuevos: medianas 3-5 s, lentas Agus (18,5 s), Caro (19,8 s; máx 67 s), Sol (5,3 s; máx 16 s). finPinEntrar 4-6 s (Karim).
+- Medición (flujo_entrar.py, pedidos con la demora mediana real; 390 y 360, mismos números):
+  | Caso | Antes: toques / pantallas / pedidos en espera / s hasta trabajar | Después |
+  |---|---|---|
+  | Sesión vencida o PIN reseteado (Fran, celular con lo último cargado) | 1 + PIN / 4 / 2 (login + getData) / 9,4 s | 0 + PIN / 2 / 1 (login) / 3,5 s |
+  | Se equivoca el PIN una vez (Mica) | 1 + PIN×2 / 4 / 3 / 13,2 s | 0 + PIN×2 / 2 / 2 / 7,5 s |
+  | Lista vieja en el celular (Agus) | trabado en «Creá tu PIN» | 0 + PIN / 3 / adentro en 10,2 s |
+  | Celular o compu nueva (Fran) | 1 + PIN / 4 / 3 / 11,3 s | igual (la hoja abre al instante con «Trayendo los nombres…») |
+  | Primera vez (Pri crea PIN) | 1 + PIN×2 / 4 / 3 / 12 s | igual |
+  | Celular de Mica, entra Cele | 1 + PIN / 4 / 9,4 s | 2 + PIN / 5 / 10 s (un toque más: «No soy Mica») |
+  En iPhone, antes hacía falta además tocar el casillero para que salga el teclado (el foco no lo abre solo); con el teclado de la pantalla no.
+- Banco sobre la rama: correr.py con Mica, Fran, Karim, Juan, Sol y Estefanía (390 y 360): 0 errores de JavaScript, 0 pedidos fallidos, mismas pestañas y auditoría idéntica a main. probar_pin_cache.py: main 2 FALLAS, rama 0. probar_snap.py igual que main. probar_entrar_extra.py (nuevo): compu tecleando, Cambiar, Salir (no recuerda a nadie), «No soy …», ⌫: 8/8 OK. probar_actualizacion.py se corta igual en main y en la rama (timeout del banco, no de la app).
+- Banco: flujo_entrar.py (nuevo; NUEVO=1 para los pasos de la rama, CASOS=… para elegir) y probar_entrar_extra.py.
+- Motor: no hace falta. Código.gs real bajado en solo lectura: hash 7897964c9909e656 (v106).
+- arreglo_pin_cache.patch quedó adentro de esta rama (más: entra con el PIN escrito sin volver a pedirlo).
