@@ -920,6 +920,13 @@ textarea:focus,.inp:focus,select:focus{outline:none;box-shadow:0 0 0 2.5px var(-
 .pin:focus{outline:none;box-shadow:0 0 0 2px var(--blue) inset}
 .pin-wrap .save{margin-top:12px}
 .pin-err{color:var(--red);font-weight:700;font-size:14px;text-align:center;margin:10px 0 0}
+/* Ingreso: teclado propio para el PIN (sin esperar ni buscar el teclado del celular) */
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pin-pad button{min-height:56px;border-radius:16px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset;font-weight:800;font-size:24px;color:var(--ink);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pin-pad button:active{background:var(--line)}
+.pin-pad button:disabled{opacity:.45}
+.pin-est{text-align:center;font-weight:700;color:var(--ink-2);margin:10px 0 0;min-height:20px}
+@media (max-height:680px){.pin-pad button{min-height:50px}.pin-pad{gap:8px;margin-top:10px}}
 .pin-list .kv b{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .mini.warn{color:var(--red)}
 .grp-sub{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin:12px 4px 6px}
@@ -3574,20 +3581,22 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         (L.err?'<p class="pin-err" role="alert">'+esc(L.err)+'</p>':'')+
         '<button class="save" data-pinok>Seguir</button><button class="dv-lnk" data-pinback>Elegir otro nombre</button>'+
         '<p class="hint" style="text-align:center;margin-top:8px">¿No la tenés? Pedísela a Karim o a Julián: la generan en Equipo y PINs.</p></div>';
-      var tit=L.crear ? (L.paso2?'Repetí el PIN para confirmarlo.':'Es la primera vez que entrás: elegí un PIN de 4 números. Lo vas a usar para entrar desde cualquier celular o compu.') : 'Poné tu PIN de 4 números.';
+      var tit=L.crear ? (L.paso2?'Repetí el PIN para confirmarlo.':(L.nuevoPin?'Tu PIN se reseteó: elegí uno nuevo de 4 números.':'Es la primera vez que entrás: elegí un PIN de 4 números. Lo vas a usar para entrar desde cualquier celular o compu.')) : 'Poné tu PIN de 4 números.';
       return '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Hola, '+esc(L.n)+'</h2><p class="hint" style="margin:4px 0 0">'+tit+'</p></div>'+cerrar+'</div>'+
-        '<div class="pin-wrap"><input id="pin" class="pin num" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN de 4 números"'+(L.busy?' disabled':'')+'>'+
-        (L.err?'<p class="pin-err" role="alert">'+esc(L.err)+'</p>':'')+
-        '<button class="save" data-pinok'+(L.busy?' disabled':'')+'>'+(L.busy?'Entrando…':(L.crear?(L.paso2?'Crear PIN y entrar':'Seguir'):'Entrar'))+'</button>'+
-        '<button class="dv-lnk" data-pinback>Elegir otro nombre</button>'+
+        '<div class="pin-wrap"><input id="pin" class="pin num" type="password" inputmode="'+(tactil()?'none':'numeric')+'" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN de 4 números"'+(L.busy?' disabled':'')+'>'+
+        (L.err?'<p class="pin-err" role="alert">'+esc(L.err)+'</p>':'<p class="pin-est" aria-live="polite">'+(L.busy?(L.crear?'Creando tu PIN…':'Entrando…'):'')+'</p>')+
+        pinPad(L.busy)+ // con el 4º número sigue solo
+        '<button class="dv-lnk" data-pinback>'+(L.auto?'No soy '+esc(L.n)+': elegir otro nombre':'Elegir otro nombre')+'</button>'+
         (L.crear?'':'<p class="hint" style="text-align:center;margin-top:8px">¿No te acordás? Pedile a Karim que te lo resetee.</p>')+'</div>';
     }
     var grp=function(r,t){ var xs=eq.filter(function(e){ return e.rol===r; });
       return xs.length ? '<p class="grp-lbl">'+t+'</p><div class="who-grid">'+xs.map(function(e){ return '<button class="who'+(e.nombre===cur?' on':'')+'" data-yo="'+esc(e.nombre)+'">'+esc(e.nombre)+'</button>'; }).join('')+'</div>' : ''; };
     var soloPin=!!(state.sheet && state.sheet.pines);
+    // Celular o compu nueva: mientras llegan los nombres del equipo
+    var sinNombres = !eq.length ? (state.eqErr ? '<div class="err-box">No se pudieron traer los nombres del equipo: '+esc(state.eqErr)+'<br><button data-eqreint>Reintentar</button></div>' : '<div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div><p class="hint" style="text-align:center">Trayendo los nombres del equipo…</p>') : '';
     var html= soloPin ? '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Equipo y PINs</h2><p class="hint" style="margin:4px 0 0">Si alguien se olvidó su PIN, reseteálo acá. La próxima vez que entre, elige uno nuevo.</p></div>'+cerrar+'</div>' : '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>¿Quién sos?</h2><p class="hint" style="margin:4px 0 0">Elegí tu nombre y poné tu PIN. El celular lo recuerda: no hace falta ponerlo cada vez.</p></div>'+cerrar+'</div>'+
       (state.me && state.me.rol==='admin' && !state.verComo ? '<button class="de-mia vc-menu" data-vcabrir><span>👁</span><span><b>Ver la app como otra persona</b><small>Para ver lo que ve cada uno. Solo mirar: no se guarda nada.</small></span><span class="de-mia-go">›</span></button>' : '')+
-      grp('abogada','Abogados y abogadas')+grp('intaker','Intakers')+grp('admin','Administración')+grp('produccion','Filmación y edición')+grp('contable','Contabilidad');
+      sinNombres+grp('abogada','Abogados y abogadas')+grp('intaker','Intakers')+grp('admin','Administración')+grp('produccion','Filmación y edición')+grp('contable','Contabilidad');
     var pines=state.me && state.me.rol==='admin' && state.data && state.data.pines;
     if (pines){
       html += '<p class="grp-lbl">PIN de cada persona</p><div class="box pin-list">'+pines.map(function(x){ var conf=L.reset===x.nombre;
@@ -3613,18 +3622,35 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-altaclave]'); if (!t) return; altaClaveUI(t.getAttribute('data-altaclave')); });
   /* ---------- Ingreso con PIN ---------- */
-  function yoElegir(n){
+  // Celular o tablet: el PIN se escribe con el teclado de la pantalla (el del sistema no hace falta); en la compu, con el teclado de siempre
+  function tactil(){ try{ return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); }catch(e){ return false; } }
+  function pinPad(dis){
+    return '<div class="pin-pad" role="group" aria-label="Teclado del PIN">'+['1','2','3','4','5','6','7','8','9','','0','del'].map(function(k){
+      if (!k) return '<span></span>';
+      return '<button type="button" data-pinkey="'+k+'"'+(dis?' disabled':'')+(k==='del'?' aria-label="Borrar un número"':'')+'>'+(k==='del'?'⌫':k)+'</button>'; }).join('')+'</div>';
+  }
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest && ev.target.closest('[data-pinkey]'); if (!t || t.disabled) return;
+    var p=$('pin'); if (!p || p.disabled) return; var k=t.getAttribute('data-pinkey');
+    p.value = k==='del' ? p.value.slice(0,-1) : (p.value+k).replace(/\D/g,'').slice(0,4);
+    p.dispatchEvent(new Event('input', {bubbles:true})); // mismo camino que escribir: con 4 números sigue solo
+    if (!tactil()) p.focus();
+  });
+  document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-eqreint]'); if (!t) return; state.eqErr=false; renderSheet(); cargarEquipo(); });
+  // Lista del equipo guardada en el celular: al crear o usar el PIN queda anotado si lo tiene (así la próxima vez abre la pantalla correcta)
+  function equipoTiene(n, t){ var e=(state.equipo||[]).filter(function(x){ return x.nombre===n; })[0]; if (!e || e.tiene===t) return; e.tiene=t; try{ store('equipo', JSON.stringify(state.equipo)); }catch(er){} }
+  function yoElegir(n, auto){
     // La lista del equipo ya dice si cada uno tiene PIN: la pantalla correcta aparece al instante
-    var e=((state.equipo||[]).filter(function(x){ return x.nombre===n; })[0])||{}, L=state.login={n:n, alta:!!e.alta};
+    var e=((state.equipo||[]).filter(function(x){ return x.nombre===n; })[0])||{}, L=state.login={n:n, alta:!!e.alta, auto:!!auto};
     if (typeof e.tiene==='boolean'){ L.crear=!e.tiene; L.paso2=false; renderSheet(); focusPin(); return; }
     renderSheet(); focusPin();
     call('tienePin', {nombre:n}).then(function(t){
       if (state.login!==L || L.busy || L.crear===!t) return;
       var p=$('pin'), v=p?p.value:''; L.crear=!t; L.paso2=false; renderSheet();
-      var p2=$('pin'); if (p2){ p2.value=v; p2.focus(); } else focusPin(); // lo que ya escribió no se borra
+      var p2=$('pin'); if (p2){ p2.value=v; if (!tactil()) p2.focus(); } else focusPin(); // lo que ya escribió no se borra
     }).catch(function(){});
   }
-  function focusPin(){ setTimeout(function(){ var p=$('pin'); if (p){ p.value=''; p.focus(); return; } var a=$('alta'); if (a) a.focus(); }, 60); } // en el paso de la clave de alta, el foco va ahí
+  function focusPin(){ setTimeout(function(){ var p=$('pin'); if (p){ p.value=''; if (!tactil()) p.focus(); return; } var a=$('alta'); if (a) a.focus(); }, 60); } // en el paso de la clave de alta, el foco va ahí
   function pinOk(){
     var L=state.login||{}, inp=$('pin'), v=inp?inp.value.trim():''; if (!L.n || L.busy) return;
     if (L.crear && L.alta && !L.claveOk){ // paso de la clave de alta
@@ -3636,26 +3662,47 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     L.err=null;
     if (L.crear && !L.paso2){ L.pin1=v; L.paso2=true; renderSheet(); focusPin(); return; }
     if (L.crear && v!==L.pin1){ L.err='No coinciden. Elegí el PIN de nuevo.'; L.paso2=false; L.pin1=null; renderSheet(); focusPin(); return; }
+    pinPedir(L, v);
+  }
+  function pinPedir(L, v){
     L.busy=true; renderSheet();
     call(L.crear?'crearPin':'login', {nombre:L.n, pin:v, clave:(L.crear && L.alta) ? L.clave : undefined}).then(function(r){
       L.busy=false;
-      if (r && r.crear){ L.crear=true; L.paso2=false; L.err=null; renderSheet(); focusPin(); return; }
-      store('tok', r.tok); state.login={}; pickYo(r.nombre);
+      if (r && r.crear){ L.crear=true; L.nuevoPin=true; L.paso2=false; L.err=null; equipoTiene(L.n, false); renderSheet(); focusPin(); return; } // se lo resetearon
+      equipoTiene(r.nombre||L.n, true); store('tok', r.tok); state.login={}; pickYo(r.nombre, true);
     }).catch(function(e){ L.busy=false; L.err=(e&&e.message)||'No se pudo entrar.'; if (L.crear){ L.paso2=false; L.pin1=null; }
+      // La lista guardada en el celular estaba vieja: ya tiene PIN. Lo que escribió es su PIN de siempre: se entra con ese, sin volver a escribirlo
+      if (L.crear && /ya ten[eé]s un pin/i.test(L.err)){ L.crear=false; L.nuevoPin=false; L.err=null; equipoTiene(L.n, true); if (state.login===L) pinPedir(L, v); return; }
       if (L.crear && /clave de alta/i.test(L.err)){ L.alta=true; L.claveOk=false; renderSheet(); var ia=$('alta'); if (ia){ ia.focus(); ia.select(); } return; } // vuelve a pedir la clave
       renderSheet(); focusPin(); });
   }
   function abrirIngreso(){
     if (state.sheet && state.sheet.type==='yo') return;
-    var go=function(){ state.login={}; openSheet({type:'yo', first:true}); };
     if (!state.equipo){ try{ state.equipo=JSON.parse(store('equipo')||'null'); }catch(e){} }
     if (!state.equipo && state.data && state.data.equipo) state.equipo=state.data.equipo;
-    var abierto=false;
-    if (state.equipo){ go(); abierto=true; } // los nombres aparecen al instante (guardados en el celular)
+    state.eqErr=false; state.login={}; openSheet({type:'yo', first:true}); // abre al instante: con los nombres guardados en el celular o «Trayendo los nombres…»
+    yoRecordado();
+    cargarEquipo();
+  }
+  // Si el celular sabe quién entró la última vez, va directo a «Poné tu PIN» (con «No soy …» para elegir otro nombre).
+  // «Salir de la app en este dispositivo» lo olvida.
+  function yoRecordado(){
+    var n=store('yo'), L=state.login||{};
+    if (!n || L.n || L.lista || state.me || !(state.sheet && state.sheet.type==='yo' && state.sheet.first)) return false;
+    if (!(state.equipo||[]).some(function(x){ return x.nombre===n; })) return false;
+    yoElegir(n, true); return true;
+  }
+  function cargarEquipo(){
     call('equipoLogin', {}).then(function(eq){
-      state.equipo=eq; try{ store('equipo', JSON.stringify(eq)); }catch(e){}
-      if (!abierto) go(); else if (state.sheet && state.sheet.type==='yo' && !(state.login&&state.login.n)) renderSheet();
-    }).catch(function(e){ if (!abierto) toast((e&&e.message)||'No se pudo abrir la app.', true); });
+      state.equipo=eq; state.eqErr=false; try{ store('equipo', JSON.stringify(eq)); }catch(e){}
+      if (!(state.sheet && state.sheet.type==='yo')) return;
+      var L=state.login||{};
+      if (!L.n){ if (!yoRecordado()) renderSheet(); return; }
+      // Ya eligió su nombre con la lista vieja del celular: si dice otra cosa sobre su PIN, la pantalla se corrige sola (sin borrar lo escrito)
+      var e=eq.filter(function(x){ return x.nombre===L.n; })[0];
+      if (e && e.tiene===true && L.crear && L.pin1 && !L.busy){ var pv=L.pin1; L.crear=false; L.paso2=false; L.pin1=null; L.err=null; pinPedir(L, pv); return; } // estaba repitiendo el «PIN nuevo»: es el suyo, entra con ese
+      if (e && typeof e.tiene==='boolean' && !L.busy && !L.pin1 && L.crear===e.tiene){ var p=$('pin'), v=p?p.value:''; L.crear=!e.tiene; L.paso2=false; L.err=null; renderSheet(); var p2=$('pin'); if (p2){ p2.value=v; if (!tactil()) p2.focus(); } else focusPin(); }
+    }).catch(function(e){ if (!(state.equipo||[]).length){ state.eqErr=(e&&e.message)||'Sin conexión.'; if (state.sheet && state.sheet.type==='yo') renderSheet(); } });
   }
   // Título de arriba: si una palabra no entra ("Seguimiento" al lado de los botones en el celular), se achica la letra en vez de cortarla a la mitad
   function ajustarTitulo(){
@@ -3707,13 +3754,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var L=state.login||{}; if (L.err && v.length){ L.err=null; var er=document.querySelector('#sheet .pin-err'); if (er) er.remove(); }
     if (v.length===4 && !L.busy) setTimeout(pinOk, 120);
   });
-  function pickYo(n){
+  function pickYo(n, recienEntra){
     var e=equipoBy(n); if (!e) return;
     state.me=e; store('yo', n);
     state.abog = e.rol==='abogada' ? n : 'Todas'; store('abogada', state.abog);
     state.view = e.rol==='intaker' ? 'tareas' : 'agenda'; state.weekDay=null; state.week=0;
     state.sheet=null; closeSheet(); $('scrim').classList.remove('on'); $('sheet').classList.remove('on');
     state.seen=null; render(); window.scrollTo(0,0); toast('Usás la app como '+n); load(true);
+    if (recienEntra && !state.data) abrirGuardado(n); // recién entró con el PIN: lo último que cargó en este celular (si es suyo) mientras llega lo nuevo
   }
 
   /* ---------- novedades (se guardan en la cuenta de cada persona, sirven en cualquier dispositivo) ---------- */
@@ -6737,7 +6785,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (t.hasAttribute('data-pasarbc')){ pasarBCUI(t.getAttribute('data-pasarbc')); return; }
     if (t.hasAttribute('data-ficha')){ if (ev.target.closest('a')) return; closeSearch(); abrirFicha(t.getAttribute('data-ficha')); return; }
     if (t.hasAttribute('data-pinok')){ pinOk(); return; }
-    if (t.hasAttribute('data-pinback')){ state.login={}; renderSheet(); return; }
+    if (t.hasAttribute('data-pinback')){ state.login={lista:true}; renderSheet(); return; }
     if (t.hasAttribute('data-pinreset')){ resetPinUI(t.getAttribute('data-pinreset')); return; }
     if (t.hasAttribute('data-salir')){ salir(); return; }
     if (t.hasAttribute('data-fimodo')){ var md=t.getAttribute('data-fimodo'), fu=state.fichaUI||{}; state.fichaUI = fu.modo===md ? {} : {modo:md}; renderSheet(); if (md==='nota') setTimeout(function(){ var x=$('notaTxt'); if (x) x.focus(); }, 60); else if (state.fichaUI.modo) setTimeout(panelALaVista, 60); return; }
@@ -8124,9 +8172,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   // Abrir al instante: mientras llega lo nuevo, se muestra lo último que se cargó en este dispositivo.
   // Hasta 12 horas, como siempre. De 12 horas a 4 días (primera apertura del día, lunes) también, si es de la misma persona:
   // con un aviso arriba y sin dejar guardar nada hasta que llega lo de hoy (el motor tarda 9-17 s en la primera apertura).
-  try{
+  // soloDe: al entrar con el PIN, solo si lo guardado es de esa persona (hasta 4 días)
+  function abrirGuardado(soloDe){ try{
     var sn=JSON.parse(store('snap')||'null'), snEdad=sn ? Date.now()-sn.t : 1e12;
     var snMio=!!(sn && sn.d && sn.d.user && sn.d.user.name && sn.d.user.name===store('yo'));
+    if (soloDe && !(sn && sn.d && sn.d.user && sn.d.user.name===soloDe)) return;
     if (sn && sn.d && !state.data && recibir && store('tok') && snEdad>=0 && (snEdad < 12*3600*1000 || (snMio && snEdad < 4*86400000))){
       var dd=new Date(sn.t); sn.d.__snap=true; sn.d.__snapT=('0'+dd.getHours()).slice(-2)+':'+('0'+dd.getMinutes()).slice(-2);
       if (snEdad >= 12*3600*1000){
@@ -8136,7 +8186,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       }
       recibir(sn.d);
     }
-  }catch(e){}
+  }catch(e){} }
+  abrirGuardado();
 
   /* ===== WhatsApp oficial (Wsp): botones, vista previa y lista de mensajes =====
    * Todo mensaje se muestra completo antes de salir; sale solo si la persona toca "Enviar".
