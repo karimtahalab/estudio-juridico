@@ -1,0 +1,33 @@
+diff --git a/index.html b/tmp/claude-0/-home-claude-estudio-juridico/76c36522-d67a-53d5-b3e3-df981b3cd9a3/scratchpad/fix/index.html
+index c339f3a..2486108 100644
+--- a/index.html
++++ b/tmp/claude-0/-home-claude-estudio-juridico/76c36522-d67a-53d5-b3e3-df981b3cd9a3/scratchpad/fix/index.html
+@@ -3624,6 +3624,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
+       var p2=$('pin'); if (p2){ p2.value=v; p2.focus(); } else focusPin(); // lo que ya escribió no se borra
+     }).catch(function(){});
+   }
++  // Lista del equipo guardada en el celular: al crear o usar el PIN queda anotado que ya lo tiene
++  function equipoTiene(n, t){ var e=(state.equipo||[]).filter(function(x){ return x.nombre===n; })[0]; if (!e || e.tiene===t) return; e.tiene=t; try{ store('equipo', JSON.stringify(state.equipo)); }catch(er){} }
+   function focusPin(){ setTimeout(function(){ var p=$('pin'); if (p){ p.value=''; p.focus(); return; } var a=$('alta'); if (a) a.focus(); }, 60); } // en el paso de la clave de alta, el foco va ahí
+   function pinOk(){
+     var L=state.login||{}, inp=$('pin'), v=inp?inp.value.trim():''; if (!L.n || L.busy) return;
+@@ -3640,8 +3642,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
+     call(L.crear?'crearPin':'login', {nombre:L.n, pin:v, clave:(L.crear && L.alta) ? L.clave : undefined}).then(function(r){
+       L.busy=false;
+       if (r && r.crear){ L.crear=true; L.paso2=false; L.err=null; renderSheet(); focusPin(); return; }
+-      store('tok', r.tok); state.login={}; pickYo(r.nombre);
++      equipoTiene(r.nombre||L.n, true); store('tok', r.tok); state.login={}; pickYo(r.nombre);
+     }).catch(function(e){ L.busy=false; L.err=(e&&e.message)||'No se pudo entrar.'; if (L.crear){ L.paso2=false; L.pin1=null; }
++      if (L.crear && /ya ten[eé]s un pin/i.test(L.err)){ L.crear=false; L.err='Ya tenés un PIN: escribí el de siempre.'; equipoTiene(L.n, true); renderSheet(); focusPin(); return; } // la lista guardada en el celular estaba vieja
+       if (L.crear && /clave de alta/i.test(L.err)){ L.alta=true; L.claveOk=false; renderSheet(); var ia=$('alta'); if (ia){ ia.focus(); ia.select(); } return; } // vuelve a pedir la clave
+       renderSheet(); focusPin(); });
+   }
+@@ -3655,6 +3658,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
+     call('equipoLogin', {}).then(function(eq){
+       state.equipo=eq; try{ store('equipo', JSON.stringify(eq)); }catch(e){}
+       if (!abierto) go(); else if (state.sheet && state.sheet.type==='yo' && !(state.login&&state.login.n)) renderSheet();
++      else if (state.sheet && state.sheet.type==='yo'){ var L=state.login, e=eq.filter(function(x){ return x.nombre===L.n; })[0]; // ya eligió su nombre con la lista vieja
++        if (e && typeof e.tiene==='boolean' && !L.busy && !L.pin1 && L.crear===e.tiene){ var p=$('pin'), v=p?p.value:''; L.crear=!e.tiene; L.paso2=false; L.err=null; renderSheet(); var p2=$('pin'); if (p2){ p2.value=v; p2.focus(); } else focusPin(); } }
+     }).catch(function(e){ if (!abierto) toast((e&&e.message)||'No se pudo abrir la app.', true); });
+   }
+   // Título de arriba: si una palabra no entra ("Seguimiento" al lado de los botones en el celular), se achica la letra en vez de cortarla a la mitad
