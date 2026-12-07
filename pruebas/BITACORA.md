@@ -814,3 +814,20 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Banco: flujo_entrar.py (nuevo; NUEVO=1 para los pasos de la rama, CASOS=… para elegir) y probar_entrar_extra.py.
 - Motor: no hace falta. Código.gs real bajado en solo lectura: hash 7897964c9909e656 (v106).
 - arreglo_pin_cache.patch quedó adentro de esta rama (más: entra con el PIN escrito sin volver a pedirlo).
+
+## 2026-12-06 (domingo noche, corrida nocturna)
+- main sin cambios desde el 02/12: 915387b. index.html, sw.js y manifest del banco iguales a main. Motor real: el archivo no cambió después del último control de hash (modificado 05/12 18:49, antes de la corrida del 05/12 y del flujo semanal del 06/12, que leyeron 7897964c9909e656 = v106); esta noche no se volvió a bajar.
+- Ramas pendientes: mejora/2026-12-02, -12-03, -12-04 y -12-06-flujo-entrar (4). Merge local contra main, una tras otra: las cuatro limpias. **Con 4 pendientes no se armó rama nueva.** Las cuatro juntas (copia local, sin pushear) pasaron correr.py con Pri, Cele y Agus en 390 y 360: 0 errores, mismas pestañas que main.
+- Cambios del motor pendientes: ninguno sin aplicar (último APLICADO v105; v106 del 02/12).
+- Registro de uso real (USO, filas 17800-18305; 05/12 noche y 06/12: Agus ~430 filas, Juan, Karim, Pri):
+  - 0 filas de error de JavaScript. Agus ya no repitió crearPin (lo del 05/12 no volvió a pasar).
+  - 5 avisos, todos de conexión: Juan (iPhone) getFin2 «Sin conexión» ×2 y getData «El servidor no respondió a tiempo» (25,8 s); Agus (Windows) getData «Sin conexión» y «no respondió a tiempo» (13,1 s).
+  - Lentos 06/12: getData sigue siendo lo que más tarda y lo más repetido (Agus: la mayoría 4-8 s, picos 15-24 s; Juan 15,7 y 25,8 s; Karim 10-11 s). cambiarFase 4-9,5 s, enviarWsp 4-9,4 s (0 errores, tandas de Agus en Sin contactar y mensaje del día), saveAction 4-6 s, getReporte 4-7,8 s, reporteTurno 4,5-8,2 s, subirEstudio 13,2 s, fin2Calentar 15 s (de fondo).
+  - Aperturas con datos nuevos: Pri 2,7 s, Karim 5,0-11,3 s, Juan 16,2 s, Agus 18,5 y 24,5 s. Lo guardado abre en 0,2-1,2 s.
+  - getData muy seguido en la compu de Agus (de nuevo cientos en el día: refresco de cada 2 min con la ventana siempre visible). Sigue para la próxima rama.
+- Roles probados con correr.py en main (390 y 360): Pri, Cele, Agus. 80 vistas, 0 errores de JavaScript, 0 pedidos fallidos, sin scroll horizontal. Pestañas: Pri y Agus → Reporte, Agenda, Tareas, Seguimiento, Agendar; Cele → Finanzas, Agenda, Guiones, Falta cargar. Permisos OK con datos falsos. (Julián entra bloqueado a propósito en el banco; Caro no está en los datos falsos: sumarla otra noche.)
+- Nuevo (chico, main): en Tareas › «Mensaje del día» (y en Inicio de los intakers), el 📤 de cada fila mide 37x31 y está pegado al botón de chat de 44x44. Es lo que más tocan Agus y Pri en tanda (enviarWsp decenas de veces por día). Para la próxima rama: llevarlo a 44x44 (o zona táctil extendida) sin cambiar el diseño.
+- Siguen (main): flechas de semana 34x34, «Cambiar» del pie 59x25, «Editar» de la ficha 52x32, Día/Semana 45x30 (con zona extendida por CSS en algunos).
+- Banco: datos_falsos.py responde fin2Calentar (ya no sale como «sin respuesta falsa»).
+- Para la próxima rama (cuando bajen las pendientes): (1) 📤 del mensaje del día a 44x44; (2) refresco de getData cada 2 min solo si se tocó la app en los últimos ~10 min.
+- Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService; logUso con número de lote para no anotar dos veces.

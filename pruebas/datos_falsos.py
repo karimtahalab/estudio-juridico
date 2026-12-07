@@ -243,6 +243,7 @@ class FakeApi:
             if fn == "login" and arg.get("pin") != "1234": return False, "PIN incorrecto. Te quedan 4 intentos."
             return True, {"tok": "fake-" + n, "nombre": n}
         if not who: return False, "AUTH|Tu sesión venció. Poné tu PIN de nuevo."
+        if fn == "fin2Calentar": return True, {"ok": True, "prueba": True}  # de fondo; la pantalla no usa la respuesta
         if fn == "logout": return True, {}
         if fn == "getData": return True, self.get_data(who)
         if fn == "leadsDeFase":
