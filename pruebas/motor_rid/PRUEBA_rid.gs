@@ -154,8 +154,21 @@ function PRUEBA_rid() {
   const h2 = ridCorrer_(r7, function () { n += 100; return 0; });
   ok(h2.ok && h2.rep === 1 && h2.data === 'la de la primera' && n < 100, '7b: cuando la primera termina, la copia recibe su respuesta', h2);
 
+  // tiempos: cuánto le agrega a un guardado el control del número (5 números distintos, con los servicios ya despiertos)
+  const tA = [], tB = [], tLock = [], tGet = [], tPut = [], deTiempos = [];
+  for (let i = 0; i < 5; i++) {
+    const rq = { rid: sello + '-tiempo' + i, t: Date.now(), fn: 'pruebaRid', arg: arg };
+    t0 = Date.now(); ridCorrer_(rq, function () { return { id: 'L1', fase: 'Consulta agendada', comentarios: 'una ficha de ejemplo' }; }); tA.push(Date.now() - t0);
+    t0 = Date.now(); ridCorrer_(rq, function () { return 0; }); tB.push(Date.now() - t0);
+    t0 = Date.now(); const lk2 = LockService.getUserLock(); const con2 = lk2.tryLock(5000); if (con2) lk2.releaseLock(); tLock.push(Date.now() - t0);
+    t0 = Date.now(); cache.get(clave(rq)); tGet.push(Date.now() - t0);
+    t0 = Date.now(); cache.put(clave(rq) + ':x', 'P', 5); tPut.push(Date.now() - t0);
+    deTiempos.push(clave(rq), clave(rq) + ':x');
+  }
+  res.push('      tiempos en ms. Primera copia (todo el control): ' + tA.join(', ') + ' | copia repetida: ' + tB.join(', ') + ' | solo el candado: ' + tLock.join(', ') + ' | leer la memoria: ' + tGet.join(', ') + ' | escribir la memoria: ' + tPut.join(', '));
+
   // limpieza: no queda nada de la prueba en la memoria
-  const borrar = [clave(r1), clave(r2), clave(r4), clave(r7), clave({ rid: sello + '-0001', fn: 'pruebaRid', arg: Object.assign({}, arg, { tok: 'otra-sesion' }) })];
+  const borrar = deTiempos.concat([clave(r1), clave(r2), clave(r4), clave(r7), clave({ rid: sello + '-0001', fn: 'pruebaRid', arg: Object.assign({}, arg, { tok: 'otra-sesion' }) })]);
   for (let i = 0; i < 10; i++) borrar.push(clave(r4) + ':' + i);
   cache.removeAll(borrar);
   ok(cache.get(clave(r1)) === null && cache.get(clave(r4)) === null, 'limpieza: no queda nada de la prueba en la memoria', '');
