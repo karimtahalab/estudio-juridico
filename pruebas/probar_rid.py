@@ -161,15 +161,33 @@ def K6(b):
 
 @caso
 def K6b(b):
-    """El motor empieza a agendar y falla a los 15 s ("la planilla está ocupada"): la copia que esperaba lo toma y lo agenda. Una sola vez."""
+    """El motor empieza a agendar y falla a los 15 s ("la planilla está ocupada"): la app muestra ese error y la copia que esperaba NO lo agenda por su cuenta."""
     S = Ses(b, BASE, 'Fran'); lid = abrir_agendar(S)
     S.plan['agendar'] = ['curso']
     S.p.click('#sheet.on [data-saveag]'); S.pasa(15000)
+    ok(S.n('agendar') == 2 and len(S.esperan) == 1, 'K6b: a los 15 s hay una copia ejecutándose y otra esperándola', (S.n('agendar'), len(S.esperan)))
     S.termina(falla='La planilla está ocupada, probá de nuevo en unos segundos.'); S.pasa(1500)
-    t = S.toast()
-    ok(S.hechos('agendar') == 1 and historia(S, lid) == [(lid, 'Consulta agendada', 'A')], 'K6b: la agendó la copia que estaba esperando, una sola vez', (S.hechos('agendar'), S.api.hist))
-    ok(S.n('agendar') == 2, 'K6b: dos pedidos en total', S.n('agendar'))
+    t = S.toast(); l = S.api._find(lid)
+    ok('planilla está ocupada' in t, 'K6b: la app muestra el error del motor', t)
+    ok(S.hechos('agendar') == 0 and l['fase'] == 'A' and not historia(S, lid), 'K6b: la copia que esperaba recibió el mismo error y no agendó nada a espaldas de la persona', (S.hechos('agendar'), l['fase'], S.api.hist))
+    S.pasa(20000)
+    ok(S.n('agendar') == 2 and S.hechos('agendar') == 0, 'K6b: no sale ninguna copia más', (S.n('agendar'), S.hechos('agendar')))
+    S.p.click('#sheet.on [data-saveag]'); S.pasa(2500)
+    ok(S.hechos('agendar') == 1 and historia(S, lid) == [(lid, 'Consulta agendada', 'A')] and len(set(S.rids('agendar'))) == 2, 'K6b: al tocar de nuevo sale con un número nuevo y agenda (una sola vez)', (S.hechos('agendar'), S.api.hist, S.rids('agendar')))
     sin_errores(S, 'K6b'); S.cerrar()
+
+@caso
+def K6c(b):
+    """El motor falló ("la planilla está ocupada") pero ese error no llegó, y otra copia del mismo guardado llega después: recibe el mismo error, no se ejecuta."""
+    S = Ses(b, BASE, 'Fran'); lid = abrir_agendar(S)
+    S.plan['agendar'] = ['ret', ('err', 'La planilla está ocupada, probá de nuevo en unos segundos.')]
+    S.p.click('#sheet.on [data-saveag]'); S.pasa(13500)
+    t = S.toast()
+    ok(S.n('agendar') == 2 and 'planilla está ocupada' in t and S.hechos('agendar') == 0, 'K6c: la copia de los 12 s falló en el motor y la app muestra ese error', (S.n('agendar'), t))
+    S.pasa(5000); S.soltar(); S.pasa(2000)
+    l = S.api._find(lid)
+    ok(S.hechos('agendar') == 0 and l['fase'] == 'A' and not historia(S, lid), 'K6c: la primera copia, que llegó después, no se ejecutó (el motor ya tenía el resultado de ese número)', (S.hechos('agendar'), l['fase'], S.api.hist))
+    sin_errores(S, 'K6c'); S.cerrar()
 
 @caso
 def K7(b):
@@ -198,6 +216,36 @@ def K8(b):
     sin_errores(S, 'K8'); S.cerrar()
 
 @caso
+def K8b(b):
+    """Lo mismo, pero la persona toca de nuevo "Agendar" antes de que llegue el pedido demorado: sale con el mismo número y queda agendada UNA vez."""
+    S = Ses(b, BASE, 'Fran'); lid = abrir_agendar(S)
+    S.plan['agendar'] = ['B', 'B', 'B', 'B', 'B', 'ret']
+    S.p.click('#sheet.on [data-saveag]'); S.pasa(73000)
+    ok(DUDA in S.toast() and S.hechos('agendar') == 0, 'K8b: a los 72 s aviso de que no llegó la confirmación', S.toast())
+    S.pasa(12000)    # 85 s: la app ya se actualizó sola y muestra que no quedó
+    bt = S.p.locator('#sheet.on [data-saveag]')
+    ok(bt.count() == 1 and S.api._find(lid)['fase'] == 'A', 'K8b: el formulario sigue abierto y el lead sigue sin agendar')
+    bt.click(); S.pasa(2500)
+    ok(S.n('agendar') == 7 and un_numero(S, 'agendar') and S.hechos('agendar') == 1, 'K8b: el toque nuevo salió con el mismo número y agendó', (S.n('agendar'), S.rids('agendar'), S.hechos('agendar'), S.toast()))
+    S.pasa(30000); S.soltar(); S.pasa(2000)   # a los 120 s llega el pedido demorado
+    ok(S.hechos('agendar') == 1 and historia(S, lid) == [(lid, 'Consulta agendada', 'A')], 'K8b: el pedido demorado no se ejecutó de nuevo: una sola agendada, no pasó a Reagenda', (S.hechos('agendar'), S.api.hist))
+    sin_errores(S, 'K8b'); S.cerrar()
+
+@caso
+def K8c(b):
+    """El motor había agendado pero ninguna respuesta volvió en 70 s. La persona toca de nuevo lo mismo: el motor contesta lo que ya hizo (no agenda dos veces)."""
+    S = Ses(b, BASE, 'Fran'); lid = abrir_agendar(S)
+    S.plan['agendar'] = ['B', 'B', 'B', 'B', 'B', 'A']; S.plan['getData'] = ['B'] * 30   # y la app no logra actualizarse, así que no ve que quedó agendada
+    S.p.click('#sheet.on [data-saveag]'); S.pasa(73000)
+    ok(DUDA in S.toast() and S.hechos('agendar') == 1, 'K8c: aviso de que no llegó la confirmación (el motor sí había agendado, con la sexta copia)', (S.toast(), S.hechos('agendar')))
+    S.plan['getData'] = []; S.pasa(45000)   # vuelve el servidor y la app se actualiza
+    bt = S.p.locator('#sheet.on [data-saveag]')
+    if bt.count():
+        bt.click(); S.pasa(2500)
+    ok(S.hechos('agendar') == 1 and historia(S, lid) == [(lid, 'Consulta agendada', 'A')], 'K8c: tocar de nuevo no la agenda por segunda vez (sigue "Consulta agendada", no Reagenda)', (S.hechos('agendar'), S.api.hist, S.n('agendar'), S.toast()))
+    sin_errores(S, 'K8c'); S.cerrar()
+
+@caso
 def K9(b):
     """El motor contesta que no ("la planilla está ocupada"): es una respuesta. Se muestra y no se repite sola."""
     S = Ses(b, BASE, 'Fran'); lid = abrir_agendar(S)
@@ -220,7 +268,7 @@ def K10(b):
     bt, l2 = ff_boton(S)
     S.plan['cambiarFase'] = [('err', 'Exception: Timeout: https://ejemplo.invalid/x')] * 2
     bt.click(); S.pasa(9000)
-    ok(S.n('cambiarFase') == 3 and S.api._find(l2)['fase'] == 'A' and un_numero(S, 'cambiarFase'), 'K10: cambiar fase se reintentó solo (3 pedidos, mismo número) y quedó en A', (S.n('cambiarFase'), S.api._find(l2)['fase']))
+    ok(S.n('cambiarFase') == 3 and S.api._find(l2)['fase'] == 'A' and len(set(S.rids('cambiarFase'))) == 3, 'K10: cambiar fase se reintentó solo (3 pedidos, cada reintento con número nuevo porque el motor había contestado) y quedó en A', (S.n('cambiarFase'), S.api._find(l2)['fase'], S.rids('cambiarFase')))
     sin_errores(S, 'K10'); S.cerrar()
 
 @caso
@@ -231,7 +279,7 @@ def K11(b):
     S.p.click('#sheet.on [data-saveag]'); S.pasa(7000)
     ok(S.n('agendar') == 3 and 'Sin conexión' in S.toast() and S.hechos('agendar') == 0, 'K11: tres intentos en 6 s y aviso "Sin conexión"', (S.n('agendar'), S.toast()))
     S.p.click('#sheet.on [data-saveag]'); S.pasa(2000)
-    ok(S.hechos('agendar') == 1 and historia(S, lid) == [(lid, 'Consulta agendada', 'A')] and len(set(S.rids('agendar'))) == 2, 'K11: al tocar de nuevo (con internet) agenda, con un número nuevo', (S.hechos('agendar'), S.rids('agendar')))
+    ok(S.hechos('agendar') == 1 and historia(S, lid) == [(lid, 'Consulta agendada', 'A')] and S.n('agendar') == 4 and un_numero(S, 'agendar'), 'K11: al tocar de nuevo (con internet) agenda, con el mismo número (por si alguno de los anteriores había llegado)', (S.hechos('agendar'), S.rids('agendar')))
     sin_errores(S, 'K11'); S.cerrar()
 
 @caso

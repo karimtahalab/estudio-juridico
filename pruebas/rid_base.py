@@ -3,7 +3,8 @@
 TODO CON DATOS FALSOS. Modos por función, además de los de base.py:
   'curso'   llega, queda marcado "se está haciendo" y tarda: termina cuando el script llama a termina()
   'ret'     demorado en el camino: llega al motor recién cuando el script llama a soltar()
-Con rid, 'A' = el motor lo ejecutó y recuerda la respuesta, pero la respuesta no llegó a la pantalla."""
+Con rid, 'A' = el motor lo ejecutó y recuerda la respuesta, pero la respuesta no llegó a la pantalla.
+('err', texto) = el motor lo ejecutó y falló con ese error: el error también queda recordado para ese número."""
 from colgados2_base import *
 RID_NO = {'login', 'crearPin', 'logout', 'resetPin', 'desbloquearPin', 'altaClave', 'finPinEntrar', 'finPinSalir', 'resetFinPin'}
 
@@ -21,7 +22,7 @@ class ApiRid(Api):
 
 class SesionRid(Sesion):
     def __init__(self, browser, base, quien, ancho=390, entrar=True, rid=True, desfase=0):
-        self.mem = {}; self.esperan = []; self.curso = []; self.cuerpos = []; self._rid = rid; self._desfase = desfase
+        self.mem = {}; self.esperan = []; self.curso = []; self.cuerpos = []; self.fallados = []; self._rid = rid; self._desfase = desfase
         super().__init__(browser, base, quien, ancho=ancho, entrar=False)
         viejo = self.api; self.api = ApiRid(); self.api.rid_on = rid; self.api.desfase = desfase
         self.api.ahora = lambda: T0MS + self.reloj + self.api.desfase
@@ -38,20 +39,17 @@ class SesionRid(Sesion):
         try: r.fulfill(status=200, content_type='application/json', body=json.dumps(cuerpo))
         except Exception: pass
 
-    def _ejecuta(self, r, fn, arg, k, responde):
-        ok_, data = self.api.handle(fn, arg)
-        if ok_:
-            out = {'ok': True, 'data': data}
-            if k: self.mem[k] = (json.loads(json.dumps(out)), self.api.ahora() + 600000)
-        else:
-            out = {'ok': False, 'error': data}
-            if k: self.mem.pop(k, None)
+    def _ejecuta(self, r, fn, arg, k, responde, falla=None):
+        if falla: ok_, data = False, falla; self.fallados.append(fn)
+        else: ok_, data = self.api.handle(fn, arg)
+        out = {'ok': True, 'data': data} if ok_ else {'ok': False, 'error': data}
+        if k: self.mem[k] = (json.loads(json.dumps(out)), self.api.ahora() + 600000)    # el resultado, bueno o malo, queda 10 minutos
         if responde: self._manda(r, out)
 
-    def _llega(self, r, fn, arg, rid, t, responde=True, demora=False):
+    def _llega(self, r, fn, arg, rid, t, responde=True, demora=False, falla=None):
         api = self.api
         if not (api.rid_on and rid and re.match(r'^[A-Za-z0-9_-]{8,80}$', str(rid))) or fn in RID_NO:
-            return self._ejecuta(r, fn, arg, None, responde)
+            return self._ejecuta(r, fn, arg, None, responde, falla)
         k = (rid, fn, json.dumps(arg, sort_keys=True))
         ahora = api.ahora(); viejo = bool(t) and ahora - t > 120000
         v = self._m(k)
@@ -63,8 +61,8 @@ class SesionRid(Sesion):
                 if responde: self._manda(r, {'ok': False, 'error': 'VIEJO|Ese guardado llegó demasiado tarde y no se aplicó.'})
                 return
             if demora:
-                self.mem[k] = ('P', ahora + 180000); self.curso.append((r, fn, arg, k, responde)); return
-            return self._ejecuta(r, fn, arg, k, responde)
+                self.mem[k] = ('P', ahora + 600000); self.curso.append((r, fn, arg, k, responde)); return
+            return self._ejecuta(r, fn, arg, k, responde, falla)
         self.esperan.append({'r': r, 'fn': fn, 'arg': arg, 'k': k, 'hasta': ahora + 25000, 'viejo': viejo, 'responde': responde})
 
     def _tick(self):
@@ -87,10 +85,7 @@ class SesionRid(Sesion):
         """La copia que estaba "en curso" termina de ejecutarse (o falla con ese texto)."""
         if not self.curso: return
         r, fn, arg, k, responde = self.curso.pop(0)
-        if falla:
-            self.mem.pop(k, None)
-            if responde: self._manda(r, {'ok': False, 'error': falla})
-        else: self._ejecuta(r, fn, arg, k, responde)
+        self._ejecuta(r, fn, arg, k, responde, falla)
         self._tick(); self.p.wait_for_timeout(250)
 
     def soltar(self, n=1):
@@ -119,7 +114,7 @@ class SesionRid(Sesion):
         if modo == 'B': return
         if modo == 'red': return r.abort('internetdisconnected')
         if modo == 'ret': self.ret.append((r, fn, arg, rid, t)); return
-        if isinstance(modo, tuple) and modo[0] == 'err': return self._manda(r, {'ok': False, 'error': modo[1]})
+        if isinstance(modo, tuple) and modo[0] == 'err': return self._llega(r, fn, arg, rid, t, falla=modo[1])
         if isinstance(modo, tuple) and modo[0] == 'http': return r.fulfill(status=modo[1], content_type='text/html', body='<html>error</html>')
         if modo == 'curso': return self._llega(r, fn, arg, rid, t, demora=True)
         if modo == 'A': return self._llega(r, fn, arg, rid, t, responde=False)

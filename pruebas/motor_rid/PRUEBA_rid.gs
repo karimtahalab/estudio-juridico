@@ -6,17 +6,17 @@ function PRUEBA_rid() {
    * GUARDADOS CON NÚMERO PROPIO (rid): un mismo guardado no se ejecuta dos veces
    * 09/12: Google dejó sin respuesta uno de cada tres pedidos durante horas. La pantalla no sabía si un guardado había entrado
    * y no podía mandarlo de nuevo sin riesgo de hacerlo dos veces (agendar dos veces lo mismo deja la consulta como Reagenda).
-   * Ahora cada guardado llega con un número propio (req.rid). La primera copia que llega se ejecuta y su respuesta queda
-   * guardada 10 minutos; cualquier otra copia del mismo pedido recibe esa misma respuesta sin ejecutar nada. Si la primera
-   * todavía se está haciendo, la otra la espera. Con req.t (la hora del motor que calcula la pantalla al mandar cada copia),
-   * una copia que llega más de 2 minutos tarde no se ejecuta.
+   * Ahora cada guardado llega con un número propio (req.rid). La primera copia que llega se ejecuta y su resultado (la respuesta
+   * o el error) queda guardado 10 minutos; cualquier otra copia del mismo pedido recibe ese mismo resultado sin ejecutar nada:
+   * un número se ejecuta una sola vez. Si la primera todavía se está haciendo, la otra la espera. Con req.t (la hora del motor
+   * que calcula la pantalla al mandar cada copia), una copia que llega más de 2 minutos tarde no se ejecuta.
    * La pantalla que no manda rid (versiones anteriores) sigue andando igual que siempre: nada de esto se ejecuta.
    * Lo que la pantalla puede recibir además de la respuesta normal (siempre con ok:false y sin haber ejecutado nada):
    *   ENCURSO|  otra copia lo está haciendo y no terminó en 25 s      VIEJO|  esta copia llegó tarde y no se aplicó
    *   NOPUDE|   no se pudo controlar el número (falló la memoria)     HECHO|  ya estaba hecho, pero no quedó guardado el detalle
    * ===================================================================== */
-  const RID_SEG_ = 600;          // cuánto se recuerda la respuesta de cada guardado
-  const RID_CURSO_SEG_ = 180;    // cuánto dura la marca de "se está haciendo" (por si la ejecución se corta sin avisar)
+  const RID_SEG_ = 600;          // cuánto se recuerda el resultado de cada guardado
+  const RID_CURSO_SEG_ = 600;    // la marca de "se está haciendo" dura lo mismo: si la ejecución se corta sin avisar, ese número no se ejecuta de nuevo
   const RID_ESPERA_MS_ = 25000;  // cuánto espera una copia a que termine la primera
   const RID_VIEJO_MS_ = 120000;  // una copia más vieja que esto no se ejecuta
   const RID_TROZO_ = 90000;      // la memoria guarda hasta 100 KB por clave: las respuestas más grandes van en trozos (hasta 10)
@@ -37,7 +37,7 @@ function PRUEBA_rid() {
         fn + '\n' + JSON.stringify(req.arg === undefined ? null : req.arg), Utilities.Charset.UTF_8));
       for (;;) {
         let v = cache.get(k);
-        if (v && v !== 'P') return ridGuardada_(cache, k, v);   // ya se hizo: la misma respuesta, sin ejecutar nada
+        if (v && v !== 'P') return ridGuardada_(cache, k, v);   // ya se hizo (o ya falló): el mismo resultado, sin ejecutar nada
         if (!v) {
           if (viejo) return { ok: false, error: 'VIEJO|Ese guardado llegó demasiado tarde y no se aplicó.' };
           // Nadie lo tomó todavía. Se marca "se está haciendo" con un candado corto (otro que el de las planillas),
@@ -61,12 +61,18 @@ function PRUEBA_rid() {
     }
     let out;
     try { out = { ok: true, data: correr() }; }
-    catch (err) { try { cache.remove(k); } catch (e) {} throw err; } // falló: no queda anotado y otra copia puede intentarlo
+    catch (err) {
+      // Falló: el error también queda guardado. Las demás copias de este número reciben ese mismo error y ninguna lo ejecuta de nuevo
+      // (la pantalla ya le mostró el error a la persona; si lo intenta otra vez, sale con un número nuevo).
+      ridGuardar_(cache, k, { ok: false, error: String((err && err.message) || err) });
+      throw err;
+    }
     ridGuardar_(cache, k, out);
     return out;
   }
 
-  /** Guarda la respuesta de un guardado recién hecho. Si no entra o falla, queda al menos la marca "ya está hecho". */
+  /** Guarda el resultado de un guardado recién ejecutado. Si la respuesta no entra o no se puede guardar, queda la marca "ya está hecho";
+   *  si lo que no se pudo guardar es un error, queda la marca "se está haciendo" (las copias no lo ejecutan y la pantalla avisa que mire cómo quedó). */
   function ridGuardar_(cache, k, out) {
     try {
       // Todo en ASCII: así cada letra ocupa un byte y el tamaño que se cuenta es el que se guarda
@@ -81,10 +87,10 @@ function PRUEBA_rid() {
         return;
       }
     } catch (e) {}
-    try { cache.put(k, 'H', RID_SEG_); } catch (e) {}
+    if (out && out.ok) { try { cache.put(k, 'H', RID_SEG_); } catch (e) {} }
   }
 
-  /** Respuesta de un guardado que ya se había hecho (rep: 1 = salió de lo guardado, no se ejecutó de nuevo). */
+  /** Resultado de un guardado que ya se había ejecutado, haya salido bien o mal (rep: 1 = salió de lo guardado, no se ejecutó de nuevo). */
   function ridGuardada_(cache, k, v) {
     try {
       if (/^T\d+$/.test(v)) {
@@ -94,7 +100,7 @@ function PRUEBA_rid() {
         v = '';
         for (let i = 0; i < n; i++) { if (typeof got[ks[i]] !== 'string') { v = 'H'; break; } v += got[ks[i]]; }
       }
-      if (v !== 'H') { const o = JSON.parse(v); if (o && o.ok) { o.rep = 1; return o; } }
+      if (v !== 'H') { const o = JSON.parse(v); if (o && typeof o.ok === 'boolean') { o.rep = 1; return o; } }
     } catch (e) {}
     return { ok: false, error: 'HECHO|Ese guardado ya estaba hecho.' };
   }
@@ -116,12 +122,13 @@ function PRUEBA_rid() {
   res.push('      lo que agrega el control del número: primera copia ' + ms1 + ' ms, copia repetida ' + ms2 + ' ms');
   ok(clave(r1).length < 250 && typeof cache.get(clave(r1)) === 'string', '1: la respuesta quedó en la memoria con la clave esperada', clave(r1));
 
-  // 2. un error no queda anotado
+  // 2. un error también queda guardado: las demás copias de ese número reciben el mismo error y no lo ejecutan
   const r2 = { rid: sello + '-0002', t: Date.now(), fn: 'pruebaRid', arg: arg }; let err = '';
   try { ridCorrer_(r2, function () { throw new Error('La planilla está ocupada (prueba).'); }); } catch (e) { err = e.message; }
-  ok(/ocupada/.test(err) && cache.get(clave(r2)) === null, '2: el error sale como siempre y no queda nada anotado', [err, cache.get(clave(r2))]);
-  const c = ridCorrer_(r2, function () { return 'ahora sí'; });
-  ok(c.ok && c.data === 'ahora sí' && !c.rep, '2: la copia siguiente se ejecuta', c);
+  const c = ridCorrer_(r2, function () { n += 100; return 'no tendría que ejecutarse'; });
+  ok(/ocupada/.test(err) && !c.ok && /ocupada/.test(c.error) && c.rep === 1 && n < 100, '2: el error sale como siempre y la copia siguiente recibe ese mismo error sin ejecutar', [err, c]);
+  const c2 = ridCorrer_({ rid: sello + '-0002b', t: Date.now(), fn: 'pruebaRid', arg: arg }, function () { return 'ahora sí'; });
+  ok(c2.ok && c2.data === 'ahora sí' && !c2.rep, '2: con un número nuevo se ejecuta', c2);
 
   // 3. copia vieja
   const d = ridCorrer_({ rid: sello + '-0003', t: Date.now() - 130000, fn: 'pruebaRid', arg: arg }, function () { n += 100; return 1; });
@@ -146,7 +153,7 @@ function PRUEBA_rid() {
 
   // 7. otra copia "en curso": espera 25 s y avisa, sin ejecutar (acá tarda 25 s)
   const r7 = { rid: sello + '-0007', t: Date.now(), fn: 'pruebaRid', arg: arg };
-  cache.put(clave(r7), 'P', 180);
+  cache.put(clave(r7), 'P', 600);
   t0 = Date.now(); const h = ridCorrer_(r7, function () { n += 100; return 0; }); const ms7 = Date.now() - t0;
   ok(!h.ok && /^ENCURSO\|/.test(h.error) && n < 100 && ms7 >= 24000 && ms7 < 32000, '7: con otra copia en curso espera 25 s y avisa, sin ejecutar (' + ms7 + ' ms)', [h, ms7]);
   // 7b. y si la que estaba en curso termina, devuelve su respuesta enseguida
@@ -168,7 +175,7 @@ function PRUEBA_rid() {
   res.push('      tiempos en ms. Primera copia (todo el control): ' + tA.join(', ') + ' | copia repetida: ' + tB.join(', ') + ' | solo el candado: ' + tLock.join(', ') + ' | leer la memoria: ' + tGet.join(', ') + ' | escribir la memoria: ' + tPut.join(', '));
 
   // limpieza: no queda nada de la prueba en la memoria
-  const borrar = deTiempos.concat([clave(r1), clave(r2), clave(r4), clave(r7), clave({ rid: sello + '-0001', fn: 'pruebaRid', arg: Object.assign({}, arg, { tok: 'otra-sesion' }) })]);
+  const borrar = deTiempos.concat([clave(r1), clave(r2), clave({ rid: sello + '-0002b', fn: 'pruebaRid', arg: arg }), clave(r4), clave(r7), clave({ rid: sello + '-0001', fn: 'pruebaRid', arg: Object.assign({}, arg, { tok: 'otra-sesion' }) })]);
   for (let i = 0; i < 10; i++) borrar.push(clave(r4) + ':' + i);
   cache.removeAll(borrar);
   ok(cache.get(clave(r1)) === null && cache.get(clave(r4)) === null, 'limpieza: no queda nada de la prueba en la memoria', '');

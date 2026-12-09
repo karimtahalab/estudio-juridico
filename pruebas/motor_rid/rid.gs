@@ -2,17 +2,17 @@
  * GUARDADOS CON NÚMERO PROPIO (rid): un mismo guardado no se ejecuta dos veces
  * 09/12: Google dejó sin respuesta uno de cada tres pedidos durante horas. La pantalla no sabía si un guardado había entrado
  * y no podía mandarlo de nuevo sin riesgo de hacerlo dos veces (agendar dos veces lo mismo deja la consulta como Reagenda).
- * Ahora cada guardado llega con un número propio (req.rid). La primera copia que llega se ejecuta y su respuesta queda
- * guardada 10 minutos; cualquier otra copia del mismo pedido recibe esa misma respuesta sin ejecutar nada. Si la primera
- * todavía se está haciendo, la otra la espera. Con req.t (la hora del motor que calcula la pantalla al mandar cada copia),
- * una copia que llega más de 2 minutos tarde no se ejecuta.
+ * Ahora cada guardado llega con un número propio (req.rid). La primera copia que llega se ejecuta y su resultado (la respuesta
+ * o el error) queda guardado 10 minutos; cualquier otra copia del mismo pedido recibe ese mismo resultado sin ejecutar nada:
+ * un número se ejecuta una sola vez. Si la primera todavía se está haciendo, la otra la espera. Con req.t (la hora del motor
+ * que calcula la pantalla al mandar cada copia), una copia que llega más de 2 minutos tarde no se ejecuta.
  * La pantalla que no manda rid (versiones anteriores) sigue andando igual que siempre: nada de esto se ejecuta.
  * Lo que la pantalla puede recibir además de la respuesta normal (siempre con ok:false y sin haber ejecutado nada):
  *   ENCURSO|  otra copia lo está haciendo y no terminó en 25 s      VIEJO|  esta copia llegó tarde y no se aplicó
  *   NOPUDE|   no se pudo controlar el número (falló la memoria)     HECHO|  ya estaba hecho, pero no quedó guardado el detalle
  * ===================================================================== */
-const RID_SEG_ = 600;          // cuánto se recuerda la respuesta de cada guardado
-const RID_CURSO_SEG_ = 180;    // cuánto dura la marca de "se está haciendo" (por si la ejecución se corta sin avisar)
+const RID_SEG_ = 600;          // cuánto se recuerda el resultado de cada guardado
+const RID_CURSO_SEG_ = 600;    // la marca de "se está haciendo" dura lo mismo: si la ejecución se corta sin avisar, ese número no se ejecuta de nuevo
 const RID_ESPERA_MS_ = 25000;  // cuánto espera una copia a que termine la primera
 const RID_VIEJO_MS_ = 120000;  // una copia más vieja que esto no se ejecuta
 const RID_TROZO_ = 90000;      // la memoria guarda hasta 100 KB por clave: las respuestas más grandes van en trozos (hasta 10)
@@ -33,7 +33,7 @@ function ridCorrer_(req, correr) {
       fn + '\n' + JSON.stringify(req.arg === undefined ? null : req.arg), Utilities.Charset.UTF_8));
     for (;;) {
       let v = cache.get(k);
-      if (v && v !== 'P') return ridGuardada_(cache, k, v);   // ya se hizo: la misma respuesta, sin ejecutar nada
+      if (v && v !== 'P') return ridGuardada_(cache, k, v);   // ya se hizo (o ya falló): el mismo resultado, sin ejecutar nada
       if (!v) {
         if (viejo) return { ok: false, error: 'VIEJO|Ese guardado llegó demasiado tarde y no se aplicó.' };
         // Nadie lo tomó todavía. Se marca "se está haciendo" con un candado corto (otro que el de las planillas),
@@ -57,12 +57,18 @@ function ridCorrer_(req, correr) {
   }
   let out;
   try { out = { ok: true, data: correr() }; }
-  catch (err) { try { cache.remove(k); } catch (e) {} throw err; } // falló: no queda anotado y otra copia puede intentarlo
+  catch (err) {
+    // Falló: el error también queda guardado. Las demás copias de este número reciben ese mismo error y ninguna lo ejecuta de nuevo
+    // (la pantalla ya le mostró el error a la persona; si lo intenta otra vez, sale con un número nuevo).
+    ridGuardar_(cache, k, { ok: false, error: String((err && err.message) || err) });
+    throw err;
+  }
   ridGuardar_(cache, k, out);
   return out;
 }
 
-/** Guarda la respuesta de un guardado recién hecho. Si no entra o falla, queda al menos la marca "ya está hecho". */
+/** Guarda el resultado de un guardado recién ejecutado. Si la respuesta no entra o no se puede guardar, queda la marca "ya está hecho";
+ *  si lo que no se pudo guardar es un error, queda la marca "se está haciendo" (las copias no lo ejecutan y la pantalla avisa que mire cómo quedó). */
 function ridGuardar_(cache, k, out) {
   try {
     // Todo en ASCII: así cada letra ocupa un byte y el tamaño que se cuenta es el que se guarda
@@ -77,10 +83,10 @@ function ridGuardar_(cache, k, out) {
       return;
     }
   } catch (e) {}
-  try { cache.put(k, 'H', RID_SEG_); } catch (e) {}
+  if (out && out.ok) { try { cache.put(k, 'H', RID_SEG_); } catch (e) {} }
 }
 
-/** Respuesta de un guardado que ya se había hecho (rep: 1 = salió de lo guardado, no se ejecutó de nuevo). */
+/** Resultado de un guardado que ya se había ejecutado, haya salido bien o mal (rep: 1 = salió de lo guardado, no se ejecutó de nuevo). */
 function ridGuardada_(cache, k, v) {
   try {
     if (/^T\d+$/.test(v)) {
@@ -90,7 +96,7 @@ function ridGuardada_(cache, k, v) {
       v = '';
       for (let i = 0; i < n; i++) { if (typeof got[ks[i]] !== 'string') { v = 'H'; break; } v += got[ks[i]]; }
     }
-    if (v !== 'H') { const o = JSON.parse(v); if (o && o.ok) { o.rep = 1; return o; } }
+    if (v !== 'H') { const o = JSON.parse(v); if (o && typeof o.ok === 'boolean') { o.rep = 1; return o; } }
   } catch (e) {}
   return { ok: false, error: 'HECHO|Ese guardado ya estaba hecho.' };
 }
