@@ -1958,7 +1958,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var LEE={getData:1, getReporte:1, getRitmo:1, leadsDeFase:1, getLead:1, getCreativos:1, getEstudios:1, getFin2:1, getFin2Panel:1, getFinanzas:1, getFacturacion:1, getFactGuia:1, getFactAnotadas:1, tienePin:1,
     equipoLogin:1, wspDatos:1, wspOpciones:1, wspVista:1, reporteTurno:1};
   var LEE_MAX=35000;      // más de 35 s sin respuesta: se corta (lo normal es 2-5 s; lo más lento visto, 14 s)
-  var LEE_VUELVE=12000;   // al volver a la app, una lectura que lleva más de 12 s en camino se corta y se repite
+  var LEE_VUELVE=12000;   // al volver a la app, a una lectura que lleva más de 12 s en camino se le suma otro pedido igual (sin cortar los que ya salieron)
   var LEE_PEND=[];
   /* 09/12: Google dejó sin respuesta uno de cada tres pedidos durante horas (cada pedido contesta en 1-5 s o no contesta nunca).
      · Lecturas: si a los 12 s no llegó la respuesta, sale otro pedido igual en paralelo (y otro a los 24 s). Vale el primero que contesta.
@@ -1997,6 +1997,24 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     deshacerResultado:function(l,a){ return !!a.fase && l.fase===a.fase && (l.motivo||'')===(a.motivo||'') && (l.detalle||'')===(a.detalle||''); }
   };
   var QUEDO_FLOJO={agregarNota:1}; // si no aparece en la ficha no se afirma que no se guardó: se avisa que hay que mirar
+  // Guardados que no son sobre un lead ya cargado: cada uno sabe dónde mirar si quedó. Solo confirman (si no lo encuentran, se avisa que hay que mirar).
+  var QUEDO_OTRO={
+    // Cerrar turno: el reporte del turno trae los últimos cierres. Si hay uno de esta persona de después de tocar el botón, quedó.
+    cerrarTurno:function(a, t0){
+      return call1('reporteTurno', {tok:a.tok, who:a.who}).then(function(d){
+        var hace=Date.now()-t0+20000, c=((d && d.cierres)||[]).filter(function(x){ return x && x.quien===a.who && d.ahora-x.cuando>=0 && d.ahora-x.cuando<=hace; })[0];
+        return {l:c ? {cuando:c.cuando, cierres:d.cierres} : null, ok:!!c, seguro:false};
+      });
+    },
+    // Lead nuevo con turno: se busca por el teléfono. Si aparece con ese mismo día, hora y persona, quedó cargado y agendado.
+    agendarNuevo:function(a){
+      if (a.sinAgendar || !a.fecha || !a.hora || phone(a.tel).length<8) return Promise.reject(new Error('Sin dónde mirar.'));
+      return call1('leadsDeFase', {q:String(a.tel), tok:a.tok, who:a.who}).then(function(r){
+        var l=((r && r.leads)||[]).filter(function(x){ return x && x.fecha===a.fecha && x.hora===a.hora && x.abogada===a.abogada && phone(x.tel).slice(-8)===phone(a.tel).slice(-8); })[0];
+        return {l:l ? {lead:l} : null, ok:!!l, seguro:false};
+      });
+    }
+  };
   // Guardados sobre un mismo lead: uno viejo que quedó sin respuesta no se manda de nuevo si después salió otro (pisaría al nuevo)
   var W_N=0, W_ULT={};
   function wIds(arg){ if (!arg || typeof arg!=='object') return []; if (arg.id) return [String(arg.id)]; return (Array.isArray(arg.items)?arg.items:[]).map(function(x){ return (x && x.id) ? String(x.id) : ''; }).filter(Boolean); }
@@ -2013,7 +2031,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (window.API_URL){
         op=op||{};
         var AC=window.AbortController, lee=!!LEE[fn], t0=Date.now(), cuerpo=JSON.stringify({fn:fn, arg:arg});
-        var listo=false, vivos=[], tmos=[], pend=null, enCamino=0, lanzados=0, dormida=false, mirando=false, alFinal=false;
+        var listo=false, vivos=[], tmos=[], pend=null, enCamino=0, lanzados=0, ultLanz=0, dormida=false, mirando=false, alFinal=false;
         var tope=MAX_FN[fn] || (lee ? LEE_MAX : (REINTENTA[fn] ? REPITE_MAX : GUARDA_MAX));
         var msgTope=(lee || SIN_DUDA[fn]) ? MSG_TARDE : MSG_DUDA;
         // Al terminar (bien o mal) se cancelan los pedidos que sigan abiertos: uno cancelado ya no entra más tarde por su cuenta
@@ -2022,7 +2040,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         var cortar=function(){ falla(new Error(msgTope)); };
         var lanzar=function(){
           if (listo) return;
-          var ctl=AC ? new AC() : null, n=++lanzados; if (ctl) vivos.push(ctl); enCamino++;
+          var ctl=AC ? new AC() : null, n=++lanzados; if (ctl) vivos.push(ctl); enCamino++; ultLanz=Date.now();
           fetch(window.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: cuerpo, redirect:'follow', signal: ctl ? ctl.signal : undefined })
             .then(function(r){ if (!r.ok) throw new Error('El servidor no respondió ('+r.status+'). Probá de nuevo.'); return r.json(); })
             .then(function(x){
@@ -2054,8 +2072,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         // Si el reloj del tope salta muy tarde es que el celular tuvo la app dormida: se dan unos segundos más para que llegue lo que estaba en camino
         var topeEn=function(ms){ var q0=Date.now(); tmos.push(setTimeout(function(){ if (listo) return; if (!dormida && Date.now()-q0>ms+5000){ dormida=true; topeEn(8000); return; } alTope(); }, ms)); };
         if (lee){
-          LEE_REPITE.forEach(function(ms){ tmos.push(setTimeout(function(){ if (listo) return; usoRepite(fn, 'n'); lanzar(); }, ms)); });
-          pend={fn:fn, t0:t0, cortar:cortar}; LEE_PEND.push(pend);
+          // Otro pedido igual en paralelo. Si recién salió uno (el celular despertó y saltaron juntos los relojes atrasados), no se suma otro; como mucho, cuatro por vez.
+          var otro=function(){ if (listo || lanzados>=4 || Date.now()-ultLanz<4000) return; usoRepite(fn, 'n'); lanzar(); };
+          LEE_REPITE.forEach(function(ms){ tmos.push(setTimeout(otro, ms)); });
+          pend={fn:fn, t0:t0, cortar:cortar, otro:otro}; LEE_PEND.push(pend);
         }
         if (op.mira) MIRA_A.forEach(function(ms){ if (ms<=tope-5000) tmos.push(setTimeout(function(){ mirar(false); }, ms)); });
         topeEn(tope);
@@ -2082,6 +2102,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var lectura=!!LEE[fn], w=!!ESCRIBE[fn], esperas=REINTENTA[fn] ? [1500, 4000] : (lectura ? [1500] : []);
     if (w && !REINTENTA[fn] && enDuda(arg)) return Promise.reject(new Error('⏳ Un momento: la app se está actualizando para mostrar cómo quedó lo anterior. Probá de nuevo en unos segundos.'));
     var marca=(!lectura && (w || REINTENTA[fn])) ? wMarca(arg) : 0, t0c=Date.now(), lentas=0, mira=null;
+    if (QUEDO_OTRO[fn] && window.API_URL && typeof arg==='object') mira=function(){ return QUEDO_OTRO[fn](arg, t0c); };
     if (QUEDO[fn] && window.API_URL && typeof arg==='object' && arg.id){
       var l0=null; if (fn==='agregarNota'){ try{ l0=JSON.parse(JSON.stringify(findLead(arg.id)||null)); }catch(e0){} }
       mira=function(){ return call1('getLead', {id:arg.id, tok:arg.tok, who:arg.who}).then(function(l){ if (!l || l.parcial) throw new Error('Sin la ficha.'); return {l:l, ok:!!QUEDO[fn](l, arg, l0), seguro:!QUEDO_FLOJO[fn]}; }); };
@@ -2213,7 +2234,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   }
   setInterval(usoEnviar, 600000);
   // Al volver a la app: las lecturas que quedaron colgadas mientras estaba en segundo plano se cortan y se repiten solas
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) return; var ahora=Date.now(); LEE_PEND.slice().forEach(function(p){ if (ahora-p.t0>LEE_VUELVE) p.cortar(); }); });
+  // (09/12: antes se cortaban y se pedían de nuevo. En la compu, al ir y volver de WhatsApp, eso tiraba el pedido repetido que estaba por contestar y sumaba 15 s o más.)
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) return; var ahora=Date.now(); LEE_PEND.slice().forEach(function(p){ if (ahora-p.t0>LEE_VUELVE) p.otro(); }); });
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState==='hidden') usoEnviar(); });
 
   /* ---------- Comentarios de Sol a los intakers (les llegan a Tareas; cualquiera de los dos lo marca Hecho) ---------- */
@@ -2303,7 +2325,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function toast(msg, err){
     var t=$('toast'), pos=state.sheet?' top':''; t.textContent=msg; t.className='toast on'+(err?' err':'')+pos;
     // Un guardado que quedó en duda (o que no se guardó porque el servidor no contestó) se lee con tiempo: 9 s en vez de 2,8
-    clearTimeout(toast._t); toast._t=setTimeout(function(){ t.className='toast'+(err?' err':'')+pos; }, (err && (msg===MSG_DUDA || msg===MSG_NOQUEDO)) ? 9000 : 2800);
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ t.className='toast'+(err?' err':'')+pos; }, (err && (String(msg).indexOf(MSG_DUDA)===0 || String(msg).indexOf(MSG_NOQUEDO)===0)) ? 9000 : 2800);
   }
   function findLead(id){ if (id===NUEVO_ID) return state.nuevoLead||null; var L=state.data.leads; for (var i=0;i<L.length;i++) if (L[i].id===id) return L[i]; var P=state.data.porAgendar||[]; for (var j=0;j<P.length;j++) if (P[j].id===id) return P[j]; var O=state.otras||{}; for (var k in O){ var xs=(O[k]&&O[k].leads)||[]; for (var m=0;m<xs.length;m++) if (xs[m].id===id) return xs[m]; } var B=(state.busq&&state.busq.leads)||[]; for (var n=0;n<B.length;n++) if (B[n].id===id) return B[n]; var M=state.data.paraMi||[]; for (var q=0;q<M.length;q++) if (M[q].id===id) return M[q]; var S=state.sueltos||{}; if (S[id]) return S[id]; var SC=state.data.sinContactar||[]; for (var r=0;r<SC.length;r++) if (SC[r].id===id) return SC[r]; return null; }
   // Ficha de un lead que puede no estar cargado en el celular (ej. un posible repetido en fase C o del mes anterior): se trae del servidor
@@ -5718,7 +5740,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     call('cerrarTurno', {desde:d.desde, texto:txt}).then(function(r){
       state.turCerrando=false; state.turConfirmar=false; state.turQ={}; state.turHecho={cuando:r.cuando, desde:d.desde};
       loadTurno(true); render(); toast('✓ Turno cerrado y reporte copiado: pegalo en el grupo.');
-    }).catch(function(e){ state.turCerrando=false; render(); toast(((e&&e.message)||'No se pudo cerrar el turno.')+' El reporte igual quedó copiado.', true); });
+    }).catch(function(e){ state.turCerrando=false; state.turConfirmar=false; loadTurno(true); render(); toast(((e&&e.message)||'No se pudo cerrar el turno.')+' El reporte igual quedó copiado.', true); });
   }
   /* ---------- Cierre de la semana (intakers): revisar, completar lo que falta y guardar. Los números pasan solos a CARGA SEMANAL ---------- */
   function repCargaIgual(r){ var ca=r.carga; if (!ca) return false; return REP_FILAS.every(function(f){ if (f.sinCarga || f.soloCtrl || (f.ramas && f.ramas.indexOf(r.rama)===-1)) return true; var a=repNum(r.app,f.k), c=repNum(ca,f.k); return a===null || (c===null?0:c)===a; }); }
