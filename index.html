@@ -2015,6 +2015,21 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       });
     }
   };
+  /* Guardados con número propio (rid). Si el motor lo soporta (getData trae rid:1), cada guardado sale con un número y el motor lo ejecuta
+     una sola vez aunque le lleguen varias copias: a la segunda le contesta lo mismo que a la primera. Con eso un guardado se puede repetir en
+     paralelo igual que una lectura (a los 12 s y a los 24 s) y ya no hace falta esperar 30-40 s ni mirar la ficha. Cada copia lleva además la hora
+     del motor (t): una copia que llega más de 2 minutos tarde, el motor no la ejecuta. Con un motor que no lo soporta todo sigue como antes. */
+  var RID_OK=false, T_OFF=null, RID_HASTA=300000;
+  // Lo que no lleva número: entrar, salir y todo lo de claves y PIN; lo que solo devuelve un archivo; y lo que la app manda sola por detrás.
+  // Tampoco lo que sube archivos o tarda minutos (MAX_FN): eso sigue saliendo una sola vez, como antes.
+  var SIN_RID={login:1, crearPin:1, logout:1, finPinEntrar:1, finPinSalir:1, resetPin:1, desbloquearPin:1, resetFinPin:1, altaClave:1,
+    verEstudio:1, verRecibo:1, creaPdf:1, fin2Calentar:1, logUso:1, saveVisto:1};
+  var MSG_HECHO='Se guardó, pero no llegó el detalle. La app se está actualizando para mostrarlo.';
+  function ridNuevo(){
+    var r=''; try{ var a=new Uint8Array(12); (window.crypto||window.msCrypto).getRandomValues(a); for (var i=0;i<a.length;i++) r+=('0'+a[i].toString(16)).slice(-2); }catch(e){ r=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2); }
+    return Date.now().toString(36)+'-'+r.slice(0,24);
+  }
+  function horaMotor(){ return T_OFF===null ? undefined : Date.now()+T_OFF; }
   // Guardados sobre un mismo lead: uno viejo que quedó sin respuesta no se manda de nuevo si después salió otro (pisaría al nuevo)
   var W_N=0, W_ULT={};
   function wIds(arg){ if (!arg || typeof arg!=='object') return []; if (arg.id) return [String(arg.id)]; return (Array.isArray(arg.items)?arg.items:[]).map(function(x){ return (x && x.id) ? String(x.id) : ''; }).filter(Boolean); }
@@ -2030,9 +2045,13 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       // App instalable (pantalla publicada aparte): habla con el mismo servidor por POST
       if (window.API_URL){
         op=op||{};
-        var AC=window.AbortController, lee=!!LEE[fn], t0=Date.now(), cuerpo=JSON.stringify({fn:fn, arg:arg});
+        var AC=window.AbortController, lee=!!LEE[fn], t0=Date.now(), rid=op.rid||'', cuerpo=JSON.stringify({fn:fn, arg:arg});
         var listo=false, vivos=[], tmos=[], pend=null, enCamino=0, lanzados=0, ultLanz=0, dormida=false, mirando=false, alFinal=false;
-        var tope=MAX_FN[fn] || (lee ? LEE_MAX : (REINTENTA[fn] ? REPITE_MAX : GUARDA_MAX));
+        // En paralelo: las lecturas y, con número propio, también los guardados
+        var par=lee || !!rid;
+        // Un guardado con número no manda copias pasados 5 minutos desde que se tocó el botón (el motor recuerda cada número 10 minutos)
+        var vence=rid ? (op.desde || t0)+RID_HASTA : 0;
+        var tope=MAX_FN[fn] || (par ? LEE_MAX : (REINTENTA[fn] ? REPITE_MAX : GUARDA_MAX));
         var msgTope=(lee || SIN_DUDA[fn]) ? MSG_TARDE : MSG_DUDA;
         // Al terminar (bien o mal) se cancelan los pedidos que sigan abiertos: uno cancelado ya no entra más tarde por su cuenta
         var cerrar=function(){ listo=true; tmos.forEach(clearTimeout); vivos.forEach(function(c){ try{ c.abort(); }catch(e){} }); vivos=[]; if (pend){ var i=LEE_PEND.indexOf(pend); if (i!==-1) LEE_PEND.splice(i,1); } };
@@ -2041,12 +2060,21 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         var lanzar=function(){
           if (listo) return;
           var ctl=AC ? new AC() : null, n=++lanzados; if (ctl) vivos.push(ctl); enCamino++; ultLanz=Date.now();
-          fetch(window.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: cuerpo, redirect:'follow', signal: ctl ? ctl.signal : undefined })
+          fetch(window.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: rid ? JSON.stringify({fn:fn, arg:arg, rid:rid, t:horaMotor()}) : cuerpo, redirect:'follow', signal: ctl ? ctl.signal : undefined })
             .then(function(r){ if (!r.ok) throw new Error('El servidor no respondió ('+r.status+'). Probá de nuevo.'); return r.json(); })
             .then(function(x){
               if (listo) return;
-              if (x && x.ok){ if (n>1) usoRepite(fn, 'gano'); cerrar(); res(x.data); }
-              else falla(new Error((x && x.error) || 'Error del servidor.'));
+              if (x && x.ok){ if (n>1) usoRepite(fn, 'gano'); if (x.rep) usoRepite(fn, 'memoria'); cerrar(); res(x.data); return; }
+              var em=String((x && x.error) || 'Error del servidor.');
+              if (rid){
+                // Lo que el motor le contesta a una copia de un guardado con número sin haber ejecutado nada: la primera copia sigue en curso,
+                // esta llegó tarde o no pudo controlar el número. No es un error del guardado: se espera a las otras copias y, si no queda ninguna,
+                // se cierra como un pedido sin respuesta (se vuelve a mandar con el mismo número).
+                if (/^(ENCURSO|VIEJO|NOPUDE)\|/.test(em)){ enCamino--; if (enCamino>0) return; falla(new Error(msgTope)); return; }
+                // Ya estaba hecho, pero el motor no guardó el detalle de la respuesta
+                if (/^HECHO\|/.test(em)){ falla(new Error(MSG_HECHO)); return; }
+              }
+              var es=new Error(em); es.delMotor=true; falla(es); // el motor contestó que no: es una respuesta, no un corte
             })
             .catch(function(e){
               if (listo) return; enCamino--;
@@ -2068,16 +2096,17 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
             if (final) falla(new Error((r && r.seguro) ? MSG_NOQUEDO : MSG_DUDA));
           });
         };
-        var alTope=function(){ if (op.mira && !REINTENTA[fn]) mirar(true); else cortar(); };
+        var alTope=function(){ if (op.mira && !REINTENTA[fn] && !rid) mirar(true); else cortar(); };
         // Si el reloj del tope salta muy tarde es que el celular tuvo la app dormida: se dan unos segundos más para que llegue lo que estaba en camino
         var topeEn=function(ms){ var q0=Date.now(); tmos.push(setTimeout(function(){ if (listo) return; if (!dormida && Date.now()-q0>ms+5000){ dormida=true; topeEn(8000); return; } alTope(); }, ms)); };
-        if (lee){
+        if (par){
           // Otro pedido igual en paralelo. Si recién salió uno (el celular despertó y saltaron juntos los relojes atrasados), no se suma otro; como mucho, cuatro por vez.
-          var otro=function(){ if (listo || lanzados>=4 || Date.now()-ultLanz<4000) return; usoRepite(fn, 'n'); lanzar(); };
+          // Un guardado tampoco se repite si después salió otro sobre el mismo lead.
+          var otro=function(){ if (listo || lanzados>=4 || Date.now()-ultLanz<4000 || (op.vigente && !op.vigente()) || (vence && Date.now()>vence)) return; usoRepite(fn, 'n'); lanzar(); };
           LEE_REPITE.forEach(function(ms){ tmos.push(setTimeout(otro, ms)); });
           pend={fn:fn, t0:t0, cortar:cortar, otro:otro}; LEE_PEND.push(pend);
         }
-        if (op.mira) MIRA_A.forEach(function(ms){ if (ms<=tope-5000) tmos.push(setTimeout(function(){ mirar(false); }, ms)); });
+        if (op.mira && !rid) MIRA_A.forEach(function(ms){ if (ms<=tope-5000) tmos.push(setTimeout(function(){ mirar(false); }, ms)); });
         topeEn(tope);
         lanzar();
         return;
@@ -2099,9 +2128,12 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (!VER_FN[fn]) return Promise.reject(new Error('👁 Estás viendo la app como '+state.verComo+': es solo para mirar y no se guarda nada. Tocá Salir arriba para hacer cambios.'));
       if (typeof arg==='object') arg.verComo = state.verComo;
     }
-    var lectura=!!LEE[fn], w=!!ESCRIBE[fn], esperas=REINTENTA[fn] ? [1500, 4000] : (lectura ? [1500] : []);
+    var lectura=!!LEE[fn], w=!!ESCRIBE[fn];
+    var rid=(RID_OK && !lectura && !SIN_RID[fn] && !MAX_FN[fn] && window.API_URL) ? ridNuevo() : '';
+    var esperas=(REINTENTA[fn] || rid) ? [1500, 4000] : (lectura ? [1500] : []);
     if (w && !REINTENTA[fn] && enDuda(arg)) return Promise.reject(new Error('⏳ Un momento: la app se está actualizando para mostrar cómo quedó lo anterior. Probá de nuevo en unos segundos.'));
     var marca=(!lectura && (w || REINTENTA[fn])) ? wMarca(arg) : 0, t0c=Date.now(), lentas=0, mira=null;
+    var vigente=function(){ return !marca || wVigente(marca, arg); };
     if (QUEDO_OTRO[fn] && window.API_URL && typeof arg==='object') mira=function(){ return QUEDO_OTRO[fn](arg, t0c); };
     if (QUEDO[fn] && window.API_URL && typeof arg==='object' && arg.id){
       var l0=null; if (fn==='agregarNota'){ try{ l0=JSON.parse(JSON.stringify(findLead(arg.id)||null)); }catch(e0){} }
@@ -2111,7 +2143,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var p=new Promise(function(res, rej){
       var intento=function(k){
         var t0u=Date.now();
-        call1(fn, arg, {mira:mira}).then(function(x){ usoPedido(fn, Date.now()-t0u, ''); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
+        call1(fn, arg, {mira:mira, rid:rid, vigente:vigente, desde:t0c}).then(function(x){ usoPedido(fn, Date.now()-t0u, ''); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
           var msg = (e && e.message) ? e.message : String(e);
           usoPedido(fn, Date.now()-t0u, msg);
           if (/FIN\|/.test(msg)){ finCerrar(true); rej(new Error(msg.replace(/^.*FIN\|/, ''))); return; }
@@ -2119,8 +2151,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
           // Un corte que llegó enseguida se reintenta como siempre. Si el pedido quedó sin respuesta (15 s o más), se prueba una sola vez más.
           // Un guardado no se repite si después salió otro sobre el mismo lead, ni pasados 5 minutos desde que se tocó el botón.
           if (Date.now()-t0u>=15000) lentas++;
-          if (k<esperas.length && esCorte(e) && lentas<2 && (lectura || (wVigente(marca, arg) && Date.now()-t0c<300000))){ setTimeout(function(){ intento(k+1); }, esperas[k]); return; }
-          if (msg===MSG_DUDA || msg===MSG_NOQUEDO){ if (msg===MSG_DUDA && !REINTENTA[fn]) wIds(arg).forEach(function(id){ DUDA_IDS[id]=Date.now(); }); dudaRecargar(); }
+          // Con número propio se repite cualquier guardado que quedó sin respuesta; si el motor contestó que no, esa es la respuesta (no se repite solo)
+          var corte=esCorte(e) && !(rid && !REINTENTA[fn] && e && e.delMotor);
+          if (k<esperas.length && corte && lentas<2 && (lectura || (vigente() && Date.now()-t0c<RID_HASTA))){ setTimeout(function(){ intento(k+1); }, esperas[k]); return; }
+          if (msg===MSG_DUDA || msg===MSG_NOQUEDO || msg===MSG_HECHO){ if (msg===MSG_DUDA && !REINTENTA[fn]) wIds(arg).forEach(function(id){ DUDA_IDS[id]=Date.now(); }); dudaRecargar(); }
           rej(e && e.message ? e : new Error(msg));
         });
       };
@@ -2144,6 +2178,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (!d.__snap && state.data && (state.wPend || (state.wSeq||0)!==seq0)){ if (state.wPend) state.wRecargar=true; else setTimeout(function(){ load(true); }, 300); return; }
       if (d.__snap){ state.snapT=d.__snapT; state.snapViejo=d.__snapViejo||''; state.snapFallo=false; } else { state.snapT=null; state.snapViejo=''; state.snapFallo=false; if (!state.verComo) try{ store('snap', JSON.stringify({t:Date.now(), d:d})); }catch(e){} }
       state.data = d; state.offline = false; state.offServ = false; loadSoloFin(); if (!d.__snap) DUDA_IDS={};
+      // Solo con datos recién llegados (lo guardado en el celular puede ser de otro motor): ¿este motor recuerda los guardados por su número? ¿qué hora tiene?
+      // La diferencia de hora más grande que se vio es la más cercana a la real (lo que tardó en llegar una respuesta solo puede achicarla).
+      if (!d.__snap){ RID_OK=!!d.rid; if (d.serverTime){ var dif=d.serverTime-Date.now(); if (T_OFF===null || dif>T_OFF) T_OFF=dif; } }
       if (d.user && d.user.name && !d.__snap){ var yoSrv=(d.equipo||[]).filter(function(e){ return e.nombre===d.user.name; })[0]; if (yoSrv){ state.me=yoSrv; if (!state.verComo) store('yo', yoSrv.nombre); } }
       if (!state.me) state.me = resolveMe(d);
       if (!state.seen) initSeen();
@@ -2200,7 +2237,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (ms>=USO_LENTO && USO.lentos.length<30) USO.lentos.push({d:fn, ms:ms, det:(state.view||'')+(state.sheet?' > '+state.sheet.type:'')+(err?' · error: '+String(err).slice(0,160):'')});
   }
   // Pedidos sin respuesta a tiempo: n = se repitió en paralelo; gano = contestó el repetido; quedo = el guardado se confirmó mirando la ficha
-  function usoRepite(fn, que){ try{ if (USO_NO[fn] || state.verComo) return; var r=USO.rep||(USO.rep={}), b=r[fn]||(r[fn]={n:0, gano:0, quedo:0}); b[que]=(b[que]||0)+1; }catch(e){} }
+  function usoRepite(fn, que){ try{ if (USO_NO[fn] || state.verComo) return; var r=USO.rep||(USO.rep={}), b=r[fn]||(r[fn]={n:0, gano:0, quedo:0, memoria:0}); b[que]=(b[que]||0)+1; }catch(e){} }
   function usoError(msg, donde){
     msg=String(msg||'').slice(0,300); if (!msg) return;
     var k=donde+'|'+msg, x=USO.errs[k]||(USO.errs[k]={d:donde, msg:msg, n:0}); x.n++;
@@ -2221,7 +2258,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     USO.lentos.forEach(function(x){ items.push({t:'lento', d:x.d, n:1, prom:x.ms, max:x.ms, det:x.det}); });
     Object.keys(USO.errs).forEach(function(k){ var x=USO.errs[k]; items.push({t:'error', d:x.d, n:x.n, det:x.msg}); });
     USO.carga.forEach(function(x){ items.push({t:'carga', d:x.d, n:1, prom:x.ms, max:x.ms}); });
-    Object.keys(USO.rep||{}).forEach(function(k){ var b=USO.rep[k]; items.push({t:'repite', d:k, n:b.n+b.quedo, det:'sin respuesta a tiempo · pedidos repetidos: '+b.n+' · contestó el repetido: '+b.gano+' · guardados confirmados mirando la ficha: '+b.quedo}); });
+    Object.keys(USO.rep||{}).forEach(function(k){ var b=USO.rep[k]; items.push({t:'repite', d:k, n:(b.n+b.quedo)||(b.memoria||0), det:'sin respuesta a tiempo · pedidos repetidos: '+b.n+' · contestó el repetido: '+b.gano+' · guardados confirmados mirando la ficha: '+b.quedo+((b.memoria||0) ? ' · el motor ya lo tenía hecho y contestó lo mismo: '+b.memoria : '')}); });
     if (!items.length) return;
     var copia={fns:USO.fns, lentos:USO.lentos, errs:USO.errs, carga:USO.carga, rep:USO.rep||{}};
     USO.fns={}; USO.lentos=[]; USO.errs={}; USO.carga=[]; USO.rep={}; USO.enviando=true;
@@ -2229,7 +2266,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       // Si no salió (sin señal), se vuelve a juntar para la próxima
       Object.keys(copia.fns).forEach(function(k){ var a=copia.fns[k], b=USO.fns[k]; if (!b) USO.fns[k]=a; else { b.n+=a.n; b.s+=a.s; b.e+=a.e; if (a.max>b.max) b.max=a.max; } });
       USO.lentos=copia.lentos.concat(USO.lentos).slice(0,30); Object.keys(copia.errs).forEach(function(k){ if (!USO.errs[k]) USO.errs[k]=copia.errs[k]; }); USO.carga=copia.carga.concat(USO.carga).slice(0,10);
-      Object.keys(copia.rep).forEach(function(k){ var a=copia.rep[k], b=(USO.rep||(USO.rep={}))[k]; if (!b) USO.rep[k]=a; else { b.n+=a.n; b.gano+=a.gano; b.quedo+=a.quedo; } });
+      Object.keys(copia.rep).forEach(function(k){ var a=copia.rep[k], b=(USO.rep||(USO.rep={}))[k]; if (!b) USO.rep[k]=a; else { b.n+=a.n; b.gano+=a.gano; b.quedo+=a.quedo; b.memoria=(b.memoria||0)+(a.memoria||0); } });
     }).then(function(){ USO.enviando=false; });
   }
   setInterval(usoEnviar, 600000);
