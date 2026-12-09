@@ -2016,10 +2016,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     }
   };
   /* Guardados con número propio (rid). Si el motor lo soporta (getData trae rid:1), cada guardado sale con un número y el motor lo ejecuta
-     una sola vez aunque le lleguen varias copias: a la segunda le contesta lo mismo que a la primera. Con eso un guardado se puede repetir en
-     paralelo igual que una lectura (a los 12 s y a los 24 s) y ya no hace falta esperar 30-40 s ni mirar la ficha. Cada copia lleva además la hora
-     del motor (t): una copia que llega más de 2 minutos tarde, el motor no la ejecuta. Con un motor que no lo soporta todo sigue como antes. */
-  var RID_OK=false, T_OFF=null, RID_HASTA=300000;
+     una sola vez aunque le lleguen varias copias: a las demás les contesta lo mismo que a la primera (haya salido bien o con error). Con eso un
+     guardado se puede repetir en paralelo igual que una lectura (a los 12 s y a los 24 s) y ya no hace falta esperar 30-40 s ni mirar la ficha.
+     Cada copia lleva además la hora del motor (t): una copia que llega más de 2 minutos tarde, el motor no la ejecuta.
+     Con un motor que no lo soporta todo sigue como antes. */
+  var RID_OK=false, T_OFF=null, RID_HASTA=300000, RID_REUSA=240000;
+  // Guardados en camino o que quedaron sin respuesta: si la persona toca de nuevo exactamente lo mismo dentro de los 4 minutos, sale con el
+  // mismo número. Si aquel había entrado (o entra tarde), el motor contesta lo que ya hizo y no lo hace dos veces.
+  var RID_DUDA={};
   // Lo que no lleva número: entrar, salir y todo lo de claves y PIN; lo que solo devuelve un archivo; y lo que la app manda sola por detrás.
   // Tampoco lo que sube archivos o tarda minutos (MAX_FN): eso sigue saliendo una sola vez, como antes.
   var SIN_RID={login:1, crearPin:1, logout:1, finPinEntrar:1, finPinSalir:1, resetPin:1, desbloquearPin:1, resetFinPin:1, altaClave:1,
@@ -2129,7 +2133,13 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (typeof arg==='object') arg.verComo = state.verComo;
     }
     var lectura=!!LEE[fn], w=!!ESCRIBE[fn];
-    var rid=(RID_OK && !lectura && !SIN_RID[fn] && !MAX_FN[fn] && window.API_URL) ? ridNuevo() : '';
+    var rid='', ridK='', desde=Date.now();
+    if (RID_OK && !lectura && !SIN_RID[fn] && !MAX_FN[fn] && window.API_URL){
+      try{ ridK=fn+'|'+JSON.stringify(arg); }catch(e0){ ridK=''; }
+      Object.keys(RID_DUDA).forEach(function(k){ if (desde-RID_DUDA[k].desde>=RID_HASTA) delete RID_DUDA[k]; });
+      var prev=ridK ? RID_DUDA[ridK] : null;
+      if (prev && desde-prev.desde<RID_REUSA){ rid=prev.rid; desde=prev.desde; } else rid=ridNuevo();
+    }
     var esperas=(REINTENTA[fn] || rid) ? [1500, 4000] : (lectura ? [1500] : []);
     if (w && !REINTENTA[fn] && enDuda(arg)) return Promise.reject(new Error('⏳ Un momento: la app se está actualizando para mostrar cómo quedó lo anterior. Probá de nuevo en unos segundos.'));
     var marca=(!lectura && (w || REINTENTA[fn])) ? wMarca(arg) : 0, t0c=Date.now(), lentas=0, mira=null;
@@ -2140,20 +2150,28 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       mira=function(){ return call1('getLead', {id:arg.id, tok:arg.tok, who:arg.who}).then(function(l){ if (!l || l.parcial) throw new Error('Sin la ficha.'); return {l:l, ok:!!QUEDO[fn](l, arg, l0), seguro:!QUEDO_FLOJO[fn]}; }); };
     }
     if (w){ state.wPend=(state.wPend||0)+1; state.wSeq=(state.wSeq||0)+1; }
+    var ridAnota=function(sigue){ if (!ridK) return; if (sigue) RID_DUDA[ridK]={rid:rid, desde:desde}; else if (RID_DUDA[ridK] && RID_DUDA[ridK].rid===rid) delete RID_DUDA[ridK]; };
+    ridAnota(true);
     var p=new Promise(function(res, rej){
       var intento=function(k){
         var t0u=Date.now();
-        call1(fn, arg, {mira:mira, rid:rid, vigente:vigente, desde:t0c}).then(function(x){ usoPedido(fn, Date.now()-t0u, ''); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
+        call1(fn, arg, {mira:mira, rid:rid, vigente:vigente, desde:desde}).then(function(x){ ridAnota(false); usoPedido(fn, Date.now()-t0u, ''); if (REP_CAMBIA[fn]) repInvalidar(); if (FIN_FN[fn] && state.ftok) state.ftokT=Date.now(); res(x); }, function(e){
           var msg = (e && e.message) ? e.message : String(e);
           usoPedido(fn, Date.now()-t0u, msg);
-          if (/FIN\|/.test(msg)){ finCerrar(true); rej(new Error(msg.replace(/^.*FIN\|/, ''))); return; }
-          if (/AUTH\|/.test(msg)){ sinSesion(); rej(new Error(msg.replace(/^.*AUTH\|/, ''))); return; }
+          if (/FIN\|/.test(msg)){ ridAnota(false); finCerrar(true); rej(new Error(msg.replace(/^.*FIN\|/, ''))); return; }
+          if (/AUTH\|/.test(msg)){ ridAnota(false); sinSesion(); rej(new Error(msg.replace(/^.*AUTH\|/, ''))); return; }
           // Un corte que llegó enseguida se reintenta como siempre. Si el pedido quedó sin respuesta (15 s o más), se prueba una sola vez más.
           // Un guardado no se repite si después salió otro sobre el mismo lead, ni pasados 5 minutos desde que se tocó el botón.
           if (Date.now()-t0u>=15000) lentas++;
           // Con número propio se repite cualquier guardado que quedó sin respuesta; si el motor contestó que no, esa es la respuesta (no se repite solo)
-          var corte=esCorte(e) && !(rid && !REINTENTA[fn] && e && e.delMotor);
-          if (k<esperas.length && corte && lentas<2 && (lectura || (vigente() && Date.now()-t0c<RID_HASTA))){ setTimeout(function(){ intento(k+1); }, esperas[k]); return; }
+          var delMotor=!!(e && e.delMotor), corte=esCorte(e) && !(rid && !REINTENTA[fn] && delMotor);
+          if (k<esperas.length && corte && lentas<2 && (lectura || (vigente() && Date.now()-desde<RID_HASTA))){
+            // El motor contestó con un error: ese número ya tiene su respuesta. El reintento de lo que se puede repetir es un guardado nuevo.
+            if (rid && delMotor){ ridAnota(false); rid=ridNuevo(); desde=Date.now(); ridAnota(true); }
+            setTimeout(function(){ intento(k+1); }, esperas[k]); return;
+          }
+          // Sin respuesta: el número queda anotado por si la persona toca de nuevo lo mismo. Si el motor contestó (aunque sea que no), ya está cerrado.
+          ridAnota(!!rid && !delMotor && msg!==MSG_HECHO && esCorte(e));
           if (msg===MSG_DUDA || msg===MSG_NOQUEDO || msg===MSG_HECHO){ if (msg===MSG_DUDA && !REINTENTA[fn]) wIds(arg).forEach(function(id){ DUDA_IDS[id]=Date.now(); }); dudaRecargar(); }
           rej(e && e.message ? e : new Error(msg));
         });
