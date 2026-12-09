@@ -831,3 +831,20 @@ Cómo correrlo: `python3 pruebas/correr.py <carpeta con index.html> <carpeta de 
 - Banco: datos_falsos.py responde fin2Calentar (ya no sale como «sin respuesta falsa»).
 - Para la próxima rama (cuando bajen las pendientes): (1) 📤 del mensaje del día a 44x44; (2) refresco de getData cada 2 min solo si se tocó la app en los últimos ~10 min.
 - Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService; logUso con número de lote para no anotar dos veces.
+
+## 2026-12-08 (martes noche, corrida nocturna)
+- main nuevo hoy: 93960b9 (19:43, chat con Karim): «Falta la fase» saca a los recién contactados que ya tienen fase; caché consultas-20261208194252. index.html, sw.js y manifest del banco iguales a main. (No hubo corrida el 07/12.)
+- Motor real: cambió el 08/12 13:45. Código.gs bajado en solo lectura: hash 63f9a7cdc57992a6 (antes 7897964c9909e656 = v106). El proyecto trae Código, Index, Wsp y Facturacion. Ningún archivo nuevo en «Cambios del motor pendientes» desde el 05/12.
+- Ramas pendientes: mejora/2026-12-02, -12-03, -12-04 y -12-06-flujo-entrar (4). Merge local contra 93960b9, una tras otra: las cuatro limpias (no chocan con el cambio de hoy). **Con 4 pendientes no se armó rama nueva.** Las cuatro juntas sobre main pasaron correr.py con Sol, Estefanía y Pri (390 y 360): 0 errores, mismas pestañas que main.
+- Registro de uso real (USO, filas 18250-19798; 06/12 noche, 07/12 y 08/12; Pri 879 filas, Fran 467, Karim 123, Agus 45, Julián 26):
+  - 0 filas de error de JavaScript.
+  - **Pri (Windows instalada) el 08/12: cambiarFase «La planilla está ocupada» ×6 y agregarNota «ocupada» ×1** (cambiarFase hasta 22,8 s; una nota tardó 22,5 s). Es lo que arreglan las ramas pendientes: -12-02 reintenta sola una vez «ocupada» y -12-04 deja la nota a la vista mientras se guarda, de a una y en orden.
+  - getData «El servidor no respondió a tiempo» o «Sin conexión»: Pri ×6 (07 y 08/12), Agus ×1. Pri tuvo una apertura de 30,1 s (08/12) y getData con techo de 35 s los dos días.
+  - Julián: finPinEntrar «PIN de finanzas incorrecto» ×5 (07/12). Revisado el motor: el contador baja bien; no quedó bloqueado. Nada que arreglar.
+  - Lentos: 07/12 getData 169 (mediana 5,7 s), cambiarFase 42 (5,0 s; máx 20,6), enviarWsp 41 (5,2 s; 0 errores), getReporte 27; 08/12 getData 136 (6,1 s), enviarWsp 50 (5,8 s; 0 errores), cambiarFase 46 (4,8 s; máx 22,8), wspDatos 26, saveAction 18.
+  - getData lento en la compu: Pri 102 (07/12) y 79 (08/12), Fran 52 y 49. Sigue el refresco de cada 2 min con la ventana siempre visible.
+  - Aperturas con datos nuevos: Juan 3,2 s, Julián 2,6-3,9 s (una de 13,5 s), Karim 2,8-23,1 s (iPhone lento: 9,7-23 s; Windows 2,8-5,5 s), Fran 2,4-17,1 s, Mica 16,9 s, Pri 3,2-30,1 s. Con la versión de hoy (pocas aperturas aún): Fran 2,4 s, Pri 3,8 s, Karim 5,5 s.
+- Roles probados con correr.py en main (390 y 360): Mica, Fran, Karim, Juan. 0 errores de JavaScript, 0 pedidos fallidos. Pestañas: Mica → Finanzas, Agenda, Guiones, Falta cargar; Fran → Reporte, Agenda, Tareas, Seguimiento, Agendar; Karim → Reportes, Agenda, Tareas, Agendar, Falta cargar; Juan → Finanzas, Agenda, Guiones, Falta cargar. Permisos OK con datos falsos. probar_falta_fase.py sobre main: sin fallas.
+- Banco: getRitmo sigue sin respuesta falsa (la pantalla lo tolera). probar_sin_contactar.py sigue desactualizado (ver 21/11).
+- Para la próxima rama (cuando bajen las pendientes): (1) 📤 del mensaje del día a 44x44; (2) refresco de getData cada 2 min solo si se tocó la app en los últimos ~10 min.
+- Ideas grandes (siguen): getData por la misma lectura de la API que v105 o en CacheService; logUso con número de lote para no anotar dos veces.

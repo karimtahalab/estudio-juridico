@@ -6078,7 +6078,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (vis[l.id] || sc[l.id] || l.sinDia) return;
       if ((!l.fase && l.ingreso && l.ingreso>=desde) || cl[l.id]){ vis[l.id]=1; out.push(l); }
     });
-    Object.keys(state.scRecien||{}).concat(Object.keys(cl)).forEach(function(id){ if (!vis[id] && !sc[id]){ var l=findLead(id); if (l){ vis[id]=1; out.push(l); } } });
+    // Los recién contactados se muestran mientras sigan sin fase. Si ya tienen fase (la eligieron acá hace más de 2 min,
+    // o desde la ficha, la planilla u otro celular) salen de la lista: antes quedaban con los botones como si no tuvieran fase.
+    var rc=state.scRecien||{};
+    Object.keys(rc).forEach(function(id){ var l=findLead(id); if ((l && l.fase && !cl[id]) || Date.now()-(rc[id]||0)>6*3600000) delete rc[id]; });
+    Object.keys(rc).concat(Object.keys(cl)).forEach(function(id){ if (!vis[id] && !sc[id]){ var l=findLead(id); if (l && (!l.fase || cl[id])){ vis[id]=1; out.push(l); } } });
     return out.sort(function(a,b){ return String(a.ingreso).localeCompare(String(b.ingreso)); });
   }
   function ffRow(l){
