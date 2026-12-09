@@ -4,7 +4,10 @@ Simula lo que mostró el registro de uso real (07/11: getFin2 esperó 18 minutos
 A) se toca Actualizar, el pedido se cuelga, la persona sale y vuelve a la app a los 15 s.
 B) se toca Actualizar, el pedido se cuelga y la persona se queda mirando 40 s.
 C) se carga un resultado (saveAction) y el servidor tarda: las escrituras NO se cortan nunca.
-Cada caso dice si la pantalla se recupera sola (sin girar para siempre) y con datos nuevos."""
+Cada caso dice si la pantalla se recupera sola (sin girar para siempre) y con datos nuevos.
+OJO (09/12, main 84bc612 en adelante): las lecturas se repiten en paralelo a los 12 s y los guardados tienen tope (saveAction se corta a los 30 s
+y se manda de nuevo): en C ahora salen 2 pedidos, y A y B cuentan de más porque el run_for de un solo salto no deja entrar las respuestas.
+La prueba completa de todo esto es probar_colgados2.py."""
 from explora_base import *
 COLGAR = {'fn': None, 'n': 0}
 colgados = []
