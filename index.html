@@ -614,6 +614,9 @@ textarea:focus,.inp:focus,select:focus{outline:none;box-shadow:0 0 0 2.5px var(-
 .ff-ok{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:44px}
 .ff-ag{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:44px;padding:0 14px;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);cursor:pointer}
 .ff-ag svg{width:16px;height:16px}
+.ff-cb{min-height:44px;padding:0 12px;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:700;color:var(--ink-2);background:var(--paper-2);cursor:pointer}
+.ff-otras{padding-top:2px}.ff-otras button.fz{font-size:14px}
+.ff-f button.fz.cur{box-shadow:0 0 0 2px var(--ink) inset}
 .cl .lv{min-width:40px;font:inherit;font-weight:700;font-size:15px;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border:0;border-radius:10px;padding:0 10px;min-height:40px;cursor:pointer;white-space:nowrap}
 .cl .ce{grid-column:1/-1;min-width:0;text-align:left;background:none;border:0;padding:0 0 4px;font:inherit;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 @media (min-width:700px){
@@ -4222,7 +4225,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var l=findLead(id); if (!l || l.fase===f) return; var antes=l.fase, copia=JSON.parse(JSON.stringify(l)), tmp=JSON.parse(JSON.stringify(l));
     tmp.fase=f; replaceAny(tmp); state.fichaUI={}; if (state.sheet) renderSheet(); render();
     var p=call('cambiarFase', {id:id, fase:f});
-    toastUndo('Fase: '+faseLbl(antes)+' → '+faseLbl(f), function(){
+    if (!antes || antes==='Sin clasificar'){ toastAccion('Fase: '+faseLbl(antes)+' → '+faseLbl(f), 'Cambiar', function(){ ffCambiar(id); }); }
+    else toastUndo('Fase: '+faseLbl(antes)+' → '+faseLbl(f), function(){
       p.then(function(){
         call('cambiarFase', {id:id, fase:antes, deshacer:1, desde:f}).then(function(n2){ replaceAny(n2); if (state.sheet) renderSheet(); render(); toast('Volvió a '+faseLbl(n2.fase)+'.'); })
           .catch(function(e){ toast(msgDeshacerFase(e, f, antes), true); });
@@ -6198,6 +6202,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
      - Los que ya tienen el nombre de un intaker y siguen sin fase quedan en "Ya les escribiste · falta la fase",
        con los botones de fase en la misma fila (cambiarFase ya deja el nombre del intaker en la planilla). */
   var SC_FASES=[['A','A'],['B','B'],['Llamada pendiente','Llamada'],['C','C']];
+  var SC_OTRAS=[['BC','BC'],['Seguimiento','Seguimiento'],['Repetido','Repetido'],['Numero incorrecto','Nº incorrecto']];
   function scPuedeFase(){ return rol()==='intaker' && puede('agendar'); }
   // Cómo figura cada uno en las planillas (puede no ser el mismo nombre que en la app): para no avisarle a alguien que el lead "ya lo había levantado" esa misma persona
   function misNombres(){ var m=state.me||{}, x=m.enPlanilla, out=[m.nombre||'']; if (x && typeof x==='object') Object.keys(x).forEach(function(k){ out.push(x[k]); }); else if (x) out.push(x); return out; }
@@ -6215,14 +6220,23 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     pend[id+'#undo']=undo;
     toastUndo((auto?'✓ Le escribiste a ':'✓ Contactaste a ')+nom+': queda tu nombre en la planilla', undo);
   }
+  // El lead al que se le acaba de escribir sale de Sin contactar y queda a la vista en «Falta la fase» (antes desaparecía hasta la próxima actualización)
+  function scAFaltaFase(id, nl){
+    if (!state.data) return;
+    var sc=state.data.sinContactar||[], l=nl||sc.filter(function(x){ return x.id===id; })[0];
+    state.data.sinContactar=sc.filter(function(x){ return x.id!==id; });
+    if (!l) return;
+    if (!nl){ l=JSON.parse(JSON.stringify(l)); if (!l.intaker) l.intaker=(state.me||{}).nombre||''; }
+    try { replaceAny(l); } catch(e){}
+    (state.scRecien||(state.scRecien={}))[id]=Date.now();
+  }
   function scMandar(id){
     var pend=state.scPend||{}, hechos=state.scHechos||(state.scHechos={});
     if (!pend[id]) return; clearTimeout(pend[id]); var undo=pend[id+'#undo']; delete pend[id]; delete pend[id+'#undo'];
     if (state.undo && state.undo===undo){ state.undo=null; var tt=$('toast'); if (tt && /undo/.test(tt.className)) tt.className='toast'+(state.sheet?' top':''); }
     call('levantarLead', {id:id}).then(function(r){
       if (r && r.ya && misNombres().indexOf(r.ya)===-1) toast('Ya lo había levantado '+r.ya+'.');
-      if (state.data) state.data.sinContactar=(state.data.sinContactar||[]).filter(function(x){ return x.id!==id; });
-      if (r && r.lead) replaceAny(r.lead);
+      scAFaltaFase(id, r && r.lead);
       delete hechos[id]; render();
     }).catch(function(e){ delete hechos[id]; if (state.scRecien) delete state.scRecien[id]; render(); toast((e&&e.message)||'No se pudo guardar. Probá de nuevo.', true); });
   }
@@ -6282,35 +6296,55 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return out.sort(function(a,b){ return String(a.ingreso).localeCompare(String(b.ingreso)); });
   }
   function ffRow(l){
-    var f=l.fase, hecho=!!f && !!(state.scClasif||{})[l.id], hace=haceTxt(l);
-    var meta=esc(ramaLabel(l.rama))+(hace?' · '+esc(hace):'')+(l.intaker?' · le escribió '+esc(l.intaker):'');
+    var f=l.fase, hecho=!!f && !!(state.scClasif||{})[l.id] && !(state.ffEdit||{})[l.id], hace=haceTxt(l), otra=state.ffOtra===l.id;
+    var env=wspD && wspPuede(l) ? ((wspD.envios||{})[l.id]||{})[wspAuto(l)] : null;
+    var meta=esc(ramaLabel(l.rama))+(hace?' · '+esc(hace):'')+(l.intaker?' · le escribió '+esc(l.intaker):'')+(env&&env.t?' · 📤 '+esc(wspCorto(env.t)):'');
     var h='<li class="'+(hecho?'ok':'')+'"><button class="cn" data-ficha="'+esc(l.id)+'" aria-label="Abrir ficha de '+esc(l.nombre||'Sin nombre')+'"><b>'+esc(l.nombre||'Sin nombre')+'</b><span class="cs">'+meta+'</span></button>'+
       (phone(l.tel)?'<a class="ib wa" href="'+waHref(l.tel)+'" target="_blank" rel="noopener" aria-label="WhatsApp a '+esc(l.nombre||'')+'">'+I.chat+'</a>':'<span></span>');
-    if (hecho) h+='<div class="ff-f"><span class="ff-ok">✓ Quedó en '+faseTag(f)+'</span>'+(['A','B','Llamada pendiente'].indexOf(f)!==-1?'<button class="ff-ag" data-agendar="'+esc(l.id)+'">'+I.cal+'Agendar</button>':'')+'</div>';
-    else h+='<div class="ff-f" role="group" aria-label="Fase de '+esc(l.nombre||'')+'">'+SC_FASES.map(function(x){ return '<button class="fz fz-'+faseKey(x[0])+'" data-scfase="'+esc(x[0])+'" data-scid="'+esc(l.id)+'">'+x[1]+'</button>'; }).join('')+
-      '<button class="fz fz-sin" data-scfase="" data-scid="'+esc(l.id)+'" aria-label="Otra fase (abre la ficha)">Otra</button></div>';
+    if (hecho) h+='<div class="ff-f"><span class="ff-ok">✓ Quedó en '+faseTag(f)+'</span><button class="ff-cb" data-ffcambiar="'+esc(l.id)+'" aria-label="Cambiar la fase de '+esc(l.nombre||'')+'">Cambiar</button>'+(['A','B','Llamada pendiente'].indexOf(f)!==-1?'<button class="ff-ag" data-agendar="'+esc(l.id)+'">'+I.cal+'Agendar</button>':'')+'</div>';
+    else {
+      var bt=function(x){ var on=f===x[0]; return '<button class="fz fz-'+faseKey(x[0])+(on?' cur':'')+'" data-scfase="'+esc(x[0])+'" data-scid="'+esc(l.id)+'"'+(on?' aria-current="true"':'')+'>'+x[1]+'</button>'; };
+      h+='<div class="ff-f" role="group" aria-label="Fase de '+esc(l.nombre||'')+'">'+SC_FASES.map(bt).join('')+
+        '<button class="fz fz-sin" data-scfase="" data-scid="'+esc(l.id)+'" aria-expanded="'+otra+'" aria-label="Otras fases">'+(otra?'Otra ▴':'Otra')+'</button></div>';
+      if (otra) h+='<div class="ff-f ff-otras" role="group" aria-label="Otras fases de '+esc(l.nombre||'')+'">'+SC_OTRAS.map(bt).join('')+'</div>';
+    }
     return h+'</li>';
   }
   function ffHtml(ff){
     if (!ff.length) return '';
     var n=ff.filter(function(l){ return !l.fase; }).length, max=state.ffMas?400:8;
     return '<div id="ffSec"></div><h2 class="sec-t">Falta la fase'+(n?' <span class="cnt num">'+n+'</span>':'')+'</h2>'+
-      '<p class="sec-sub">Ya les escribieron (tienen el nombre de un intaker) y todavía no tienen fase. Cuando contesten, tocá la fase acá mismo: se guarda al instante y podés deshacer.</p>'+
+      '<p class="sec-sub">Ya les escribieron (tienen el nombre de un intaker) y todavía no tienen fase. Cuando contesten, tocá la fase acá mismo: se guarda al instante. Si te equivocás, tocá <b>Cambiar</b>.</p>'+
       '<ul class="cl ff">'+ff.slice(0,max).map(ffRow).join('')+'</ul>'+
       (ff.length>max?'<button class="btn3" data-ffmas>Ver los '+ff.length+'</button>':'');
   }
   document.addEventListener('click', function(ev){
-    var t=ev.target.closest && ev.target.closest('[data-scfase],[data-ffmas],[data-scir]'); if (!t) return;
+    var t=ev.target.closest && ev.target.closest('[data-scfase],[data-ffmas],[data-scir],[data-ffcambiar]'); if (!t) return;
     if (t.hasAttribute('data-ffmas')){ state.ffMas=true; render(); return; }
+    if (t.hasAttribute('data-ffcambiar')){ ffCambiar(t.getAttribute('data-ffcambiar')); return; }
     if (t.hasAttribute('data-scir')){ var a=$(t.getAttribute('data-scir')); if (a){ var tp=document.querySelector('.top'), h=tp?tp.getBoundingClientRect().bottom:0; window.scrollTo(0, window.scrollY+a.getBoundingClientRect().top-Math.max(0,h)-6); } return; }
     var id=t.getAttribute('data-scid'), f=t.getAttribute('data-scfase'); if (!id) return;
-    if (!f){ openSheet({type:'ficha', id:id}); state.fichaUI={modo:'fase'}; renderSheet(); return; }
+    if (!f){ state.ffOtra = state.ffOtra===id ? null : id; render(); return; }
+    if (state.ffOtra===id) state.ffOtra=null;
+    if (state.ffEdit) delete state.ffEdit[id];
     // Si "Contacté" estaba esperando el Deshacer, no hace falta mandarlo: cambiarFase ya deja el nombre del intaker (un pedido menos)
     var pend=state.scPend||{}; if (pend[id]){ clearTimeout(pend[id]); delete pend[id]; delete pend[id+'#undo']; }
     (state.scClasif||(state.scClasif={}))[id]=f; (state.scClasifT||(state.scClasifT={}))[id]=Date.now();
     setTimeout(function(){ if (!state.sheet) render(); }, 121000);
     cambiarFaseUI(id, f);
   });
+  // «Cambiar» (en la fila o en el aviso): vuelven los botones de fase en la misma fila. Si el lead no está en «Falta la fase», abre la ficha en Cambiar fase
+  function ffCambiar(id){
+    var cl=state.scClasif||{};
+    if (state.view==='tareas' && cl[id] && ffLista().some(function(l){ return l.id===id; })){
+      if (state.sheet) closeSheet();
+      (state.ffEdit||(state.ffEdit={}))[id]=1; (state.scClasifT||(state.scClasifT={}))[id]=Date.now(); render();
+      var b=document.querySelector('#main [data-scid="'+id+'"]'), li=b&&b.closest('li'); if (li){ try{ li.scrollIntoView({block:'center'}); }catch(e){} }
+      return;
+    }
+    if (!(state.sheet && state.sheet.type==='ficha' && state.sheet.id===id)) openSheet({type:'ficha', id:id});
+    state.fichaUI={modo:'fase'}; renderSheet();
+  }
   /* ---------- Seguimiento entre intakers (pase de turno): lo que no hay que olvidar de un turno al otro ----------
      Reemplaza la pestaña "Seguimiento diario" de la planilla de guardias. Lo ven los intakers, administración y Sol.
      Cada nota puede tener "para cuándo" y repetirse cada semana (casos viejos a los que se les escribe todas las semanas). */
@@ -6510,7 +6544,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var body='';
     var scN=scLista().filter(function(l){ return !(!!l.fase || /^falta enviar/i.test(String(l.levanto||''))); }).length, ffL=ffLista(), ffN=ffL.filter(function(l){ return !l.fase; }).length;
     body += cfBarra(t);
-    if (rol()==='intaker' && (scN || ffN)) body += '<button class="next-bar sc-ir" data-scir="'+(ffL.length?'ffSec':'scSec')+'"><span>📨 '+[scN?plural(scN,'lead sin contactar','leads sin contactar'):'', ffN?ffN+' sin fase':''].filter(Boolean).join(' · ')+'</span><b>Ver ›</b></button>';
+    var scLN=scLoteN(), scTxt='📨 '+[scN?plural(scN,'lead sin contactar','leads sin contactar'):'', ffN?ffN+' sin fase':''].filter(Boolean).join(' · ');
+    // Con primeros mensajes oficiales para mandar: «📤 Mandar N» al lado (como en Confirmaciones)
+    if (rol()==='intaker' && scLN) body += '<div class="cf-bar sc-bar"><button class="cf-ir" data-scir="'+(ffL.length?'ffSec':'scSec')+'"><span>'+scTxt+'</span><b>Ver ›</b></button><button class="wsp-b" data-sclote aria-label="Mandar el primer mensaje por WhatsApp oficial a '+scLN+(scLN===1?' lead':' leads')+'">📤 Mandar '+scLN+'</button></div>';
+    else if (rol()==='intaker' && (scN || ffN)) body += '<button class="next-bar sc-ir" data-scir="'+(ffL.length?'ffSec':'scSec')+'"><span>'+scTxt+'</span><b>Ver ›</b></button>';
     body += segBarTareas() + trSecTareas() + repSecTareas();
     var dw=dow(nowBA().date); if (dw===6 || dw===0 || dw===1) body+='<button class="btn3" data-view="reporte" style="margin-top:12px">📊 Armar el reporte de la semana para CARGA SEMANAL</button>';
     body += '<div id="cfSec"></div>'+secTarea('Mensaje del día', t.hoy.length, 'Último recordatorio (el 3º), para las consultas de hoy. Tocá lo que respondió.', cfSecHtml(t, 'hoy')+'<ol class="dk">'+t.hoy.map(function(l){ return tkRow(l,'confDia'); }).join('')+'</ol>');
@@ -6528,9 +6565,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
         (abierto?'<p class="hint" style="margin:8px 2px 0">Tienen fase (casi todos C) pero ningún nombre de intaker en la primera columna.</p>'+scHtml(otros):'');
     }
     body += ffHtml(ffL) + '<div id="scSec"></div>'+secTarea('Sin contactar', sc.length, rol()==='intaker' ?
-      'Leads nuevos: todavía no tienen fase ni el nombre de un intaker en la planilla. Primero los que hace más que entraron. <b>ART y Laboral:</b> tocá <b>📤 Enviar</b> y queda tu nombre en la planilla solo. <b>Tránsito:</b> tocá 💬 para escribirle; al volver te pregunta si le escribiste. Si lo contactaste por otro lado (llamada), abrí la ficha y tocá <b>Ya lo contacté</b>.' :
+      'Leads nuevos: todavía no tienen fase ni el nombre de un intaker en la planilla. Primero los que hace más que entraron. <b>ART y Laboral:</b> tocá <b>📤 Mandar</b> para mandarle el primer mensaje a todos juntos (ves cada mensaje antes), o <b>📤 Enviar</b> en uno solo; queda tu nombre en la planilla y pasan a «Falta la fase». <b>Tránsito:</b> tocá 💬 para escribirle; al volver te pregunta si le escribiste. Si lo contactaste por otro lado (llamada), abrí la ficha y tocá <b>Ya lo contacté</b>.' :
       'Leads nuevos sin clasificar: todavía no tienen fase ni el nombre de un intaker en la planilla. Primero los que hace más que entraron. Tocá el número para copiarlo. Cuando le mandes el primer mensaje, tocá <b>✓ Contacté</b> y queda tu nombre en la planilla.',
-      scHtml(sc)) + otrosHtml;
+      (rol()==='intaker' && scLN>1 ? '<button class="wsp-b cf-sec" data-sclote>📤 Mandar el primer mensaje a los '+scLN+' de ART y Laboral</button>' : '')+scHtml(sc)) + otrosHtml;
     if (pa.length) body += '<button class="btn3" data-view="agendar">Ver todos los leads por agendar ('+pa.length+')</button>';
     total += sc.length + comSolPend().length;
     return { h1:'Tareas', p: total ? plural(total,'cosa para hacer','cosas para hacer')+(sc.length?', '+sc.length+' sin contactar':'') : (pa.length?pa.length+' por agendar':'Todo al día'), extra:seg(), body:body };
@@ -8559,8 +8596,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       delete wspEnv[s.id]; delete wspFallo[s.id];
       toast('✓ Enviado por WhatsApp'+(nom?' a '+nom:'')+': '+r.label+(r.prueba?' (prueba: llegó a tu número)':''));
       if (wspD){ var e=(wspD.envios=wspD.envios||{}); (e[s.id]=e[s.id]||{})[r.tpl]={t:Date.now(), quien:wspD.yo}; }
-      if (r.levanto && state.data) state.data.sinContactar=(state.data.sinContactar||[]).filter(function(x){ return x.id!==s.id; });
-      if (r.lead && r.lead.id && findLead(r.lead.id)) { try { replaceLead(r.lead); } catch(x){} }
+      if (r.levanto) scAFaltaFase(s.id, r.lead);
+      else if (r.lead && r.lead.id && findLead(r.lead.id)) { try { replaceLead(r.lead); } catch(x){} }
       pintar();
     }).catch(function(e){
       delete wspEnv[s.id];
@@ -8690,9 +8727,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function cfMarcados(){ var d=document.getElementById('wspDlg'); if (!d) return []; return [].slice.call(d.querySelectorAll('[data-cfchk]')).filter(function(c){ return c.checked; }).map(function(c){ return cfSt.ok[+c.getAttribute('data-cfchk')]; }).filter(Boolean); }
   function cfMandarLote(){
     var xs=cfMarcados().filter(function(x){ return !wspEnv[x.id]; }); if (!xs.length) return;
+    var esSc=cfSt.que==='sc', u1=esSc?'primer mensaje':'recordatorio', uN=esSc?'primeros mensajes':'recordatorios';
     cfSt={}; wspCerrar();
     xs.forEach(function(x){ wspEnv[x.id]={t:Date.now()}; });
-    toast('📤 Mandando '+(xs.length===1?'1 recordatorio':xs.length+' recordatorios')+'… Podés seguir con otra cosa.');
+    toast('📤 Mandando '+(xs.length===1?'1 '+u1:xs.length+' '+uN)+'… Podés seguir con otra cosa.');
     var pintar=function(){ if (!escribiendo()) render(); };
     pintar();
     var cola=xs.slice(), okN=0, malos=[], cortes=[];
@@ -8701,7 +8739,8 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       return call('enviarWsp', {id:x.id, forzar:false, momento:x.m}).then(function(r){
         delete wspEnv[x.id]; delete wspFallo[x.id]; okN++;
         if (wspD){ var e=(wspD.envios=wspD.envios||{}); (e[x.id]=e[x.id]||{})[(r&&r.tpl)||wspTplDe(findLead(x.id)||{}, x.m)]={t:Date.now(), quien:wspD.yo}; }
-        if (r && r.lead && r.lead.id && findLead(r.lead.id)) { try { replaceLead(r.lead); } catch(e){} }
+        if (r && r.levanto) scAFaltaFase(x.id, r.lead);
+        else if (r && r.lead && r.lead.id && findLead(r.lead.id)) { try { replaceLead(r.lead); } catch(e){} }
       }, function(e){
         delete wspEnv[x.id];
         wspFallo[x.id]=esCorte(e) ? 'corte' : 'error';
@@ -8710,9 +8749,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     };
     // De a 2 por vez: cada envío tarda 4-13 s en el motor (registro de uso)
     Promise.all([uno(), uno()]).then(function(){
-      if (!malos.length && !cortes.length){ toast('✓ '+(okN===1?'Mandado 1 recordatorio':'Mandados '+okN+' recordatorios')+'. Cuando respondan, tocá ✅ o 🔴 en cada uno.'); return; }
+      if (!malos.length && !cortes.length){ toast('✓ '+(okN===1?'Mandado 1 '+u1:'Mandados '+okN+' '+uN)+(esSc?'. Quedan en «Falta la fase»: cuando contesten, tocá la fase.':'. Cuando respondan, tocá ✅ o 🔴 en cada uno.')); return; }
       var msg=(okN?'Se mandaron '+okN+' de '+xs.length+'. ':'')+(cortes.length?'No sé si '+(cortes.length===1?'le':'les')+' llegó a '+cortes.join(', ')+' (se cortó la conexión): fijate en uChat antes de mandar de nuevo. ':'')+(malos.length?'No salió: '+malos.join(' · '):'');
-      toastAccion(msg.trim(), 'Ver', function(){ cfIr(); }, 15000);
+      toastAccion(msg.trim(), 'Ver', function(){ if (esSc) scIr(); else cfIr(); }, 15000);
     });
   }
   function cfIr(){ if (state.view!=='tareas'){ state.view='tareas'; render(); } var a=$('cfSec'); if (a){ var tp=document.querySelector('.top'), h=tp?tp.getBoundingClientRect().bottom:0; window.scrollTo(0, window.scrollY+a.getBoundingClientRect().top-Math.max(0,h)-6); } }
@@ -8722,6 +8761,49 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (t.hasAttribute('data-cfir')){ cfIr(); return; }
     if (t.hasAttribute('data-cftodos')){ cfVer(t.getAttribute('data-cftodos')); return; }
     if (t.hasAttribute('data-cflote')){ cfMandarLote(); return; }
+  }, true);
+  /* ===== Primer mensaje a varios juntos (flujo semanal 13/12) =====
+   * Antes: en Sin contactar, por cada lead de ART o Laboral: 📤 Enviar, mirar el mensaje y Enviar (2 toques por persona), y el lead
+   * desaparecía de la pantalla hasta la próxima actualización (hasta 2 min): no estaba ni en Sin contactar ni en «Falta la fase».
+   * Ahora: «📤 Mandar N» arriba de Tareas y en Sin contactar abre la lista con cada mensaje completo (se puede destildar);
+   * salen de a 2 con el mismo enviarWsp de siempre (momento primer_contacto) y cada uno pasa enseguida a «Falta la fase». */
+  function scLoteItems(){
+    if (rol()!=='intaker' || !wspD || wspD.activo===false) return [];
+    return scLista().filter(function(l){ return !l.fase && !/^falta enviar/i.test(String(l.levanto||'')) && scOficial(l) && !wspEnv[l.id] && wspFallo[l.id]!=='corte' && !cfMandado(l, 'primer_contacto'); });
+  }
+  function scLoteN(){ return scLoteItems().filter(function(l){ return !wspDatoMal(l); }).length; }
+  function scVer(){
+    if (!wspD){ wspDlg('<p class="wsp-load">Armando los mensajes…</p>'); wspDatos().then(function(){ scVer(); }).catch(function(e){ wspFalla(e, 'No se pudieron armar los mensajes.'); }); return; }
+    var D=wspD, ok=[], no=[];
+    scLoteItems().forEach(function(l){
+      var mal=wspDatoMal(l), nom=l.nombre||'Sin nombre';
+      if (mal){ no.push(esc(nom)+': '+(mal==='tel'?'el teléfono no tiene 10 números (tocá el número en su fila para corregirlo)':'no tiene nombre cargado')); return; }
+      var o=(D.catalogo||[]).filter(function(y){ return y.tpl===wspAuto(l); })[0];
+      if (!o){ no.push(esc(nom)+': ese mensaje no está aprobado'); return; }
+      var falta=wspFalta(o, l); if (falta){ no.push(esc(nom)+': '+esc(falta)); return; }
+      var texto=wspTexto(o, l, D); if (!texto){ no.push(esc(nom)+': no se pudo armar el mensaje'); return; }
+      ok.push({id:l.id, m:'primer_contacto', nombre:nom, label:o.label, texto:texto, rama:l.rama, cuando:ingresoCorto(l), dest:wspDestino(l, D)});
+    });
+    cfSt={que:'sc', ok:ok};
+    if (!ok.length){ wspDlg('<h3>No hay primeros mensajes para mandar</h3>'+(no.length?'<p class="cf-no">'+no.join('<br>')+'</p>':'<p class="wsp-hint">Ya se les mandó a todos.</p>')+'<div class="wsp-acts"><button class="wsp-no" data-wspx>Cerrar</button></div>'); return; }
+    var grupos=[], por={};
+    ok.forEach(function(x, i){ x.i=i; if (!por[x.label]){ por[x.label]=[]; grupos.push(x.label); } por[x.label].push(x); });
+    var h='<h3>Mandar el primer mensaje a '+(ok.length===1?'1 lead':ok.length+' leads')+'</h3>'+
+      '<p class="wsp-to'+(D.prueba?' prueba':'')+'">'+(D.prueba?'Para: '+esc(D.destinoPrueba||'MODO PRUEBA'):'Desde el WhatsApp oficial')+'</p>'+
+      '<p class="wsp-hint">Así le va a llegar a cada uno. Destildá a quien no quieras mandarle. Queda tu nombre en la planilla y pasan a «Falta la fase».</p>';
+    grupos.forEach(function(g){
+      h+='<div class="wsp-g">'+esc(g)+'</div>'+por[g].map(function(x){
+        return '<label class="cf-it" data-cfit="'+x.i+'"><input type="checkbox" checked data-cfchk="'+x.i+'"><span><b>'+esc(x.nombre)+'</b><small>'+esc(ramaLabel(x.rama)+(x.cuando?' · entró '+x.cuando:''))+' · '+esc(x.dest)+'</small></span>'+
+          '<div class="wsp-msg">'+esc(x.texto).replace(/\n/g,'<br>')+'</div></label>';
+      }).join('');
+    });
+    if (no.length) h+='<p class="cf-no">No se pueden mandar desde acá:<br>'+no.join('<br>')+'</p>';
+    wspDlg(h+'<div class="wsp-acts cf-pie"><button class="wsp-no" data-wspx>Cancelar</button><button class="wsp-si" data-cflote>'+cfTxtEnviar(ok.length)+'</button></div>');
+  }
+  function scIr(){ if (state.view!=='tareas'){ state.view='tareas'; render(); } var a=$('ffSec')||$('scSec'); if (a){ var tp=document.querySelector('.top'), h=tp?tp.getBoundingClientRect().bottom:0; window.scrollTo(0, window.scrollY+a.getBoundingClientRect().top-Math.max(0,h)-6); } }
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest && ev.target.closest('[data-sclote]'); if (!t) return;
+    ev.preventDefault(); ev.stopPropagation(); scVer();
   }, true);
   document.addEventListener('change', function(ev){
     var c=ev.target.closest && ev.target.closest('[data-cfchk]'); if (!c) return;
