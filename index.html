@@ -3008,14 +3008,14 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var FASE_DE_RES = {firmo:'Caso en proceso', nofirmo:'Seguimiento', novino:'No show', nocaso:'C'};
   // Guardar sin esperar: se ve cargado al instante y la planilla se actualiza atrás; si falla, vuelve como estaba y se reabre
   function saveResult(l, conNombre){
-    var d=state.draft, r=RES.filter(function(x){ return x.k===d.res; })[0];
+    var d=state.draft, r=RES.filter(function(x){ return x.k===d.res; })[0], firmo=d.res==='firmo';
     var antes={fase:l.fase, motivo:l.motivo||'', detalle:l.detalle||''}, borr=JSON.parse(JSON.stringify(d));
     l.fase=FASE_DE_RES[d.res]||l.fase; l.motivo=d.res==='nofirmo'?(d.motivo||''):''; l.detalle=d.res==='nofirmo'?(d.detalle||''):'';
     closeSheet(); render();
     try{ if (navigator.vibrate) navigator.vibrate(30); }catch(e){}
     var p=call('saveAction',{id:l.id, action:'resultado', value:d.res, motivo:d.motivo, detalle:d.detalle});
     toastUndo(r.e+' Guardado: '+r.l+(conNombre?(d.res==='nofirmo'&&d.motivo?' ('+d.motivo+')':'')+' · '+(l.nombre||''):''), function(){ p.then(function(){ deshacerResultado(l.id, antes, r.l); }, function(){}); });
-    p.then(function(nl){ if (nl) replaceLead(nl); render(); if (state.sheet && state.sheet.type==='lead' && state.sheet.id===l.id) renderSheet(); })
+    p.then(function(nl){ if (nl) replaceLead(nl); render(); if (state.sheet && state.sheet.type==='lead' && state.sheet.id===l.id) renderSheet(); if (firmo) rtTrasFirma(l.id); })
      .catch(function(e){
        l.fase=antes.fase; l.motivo=antes.motivo; l.detalle=antes.detalle; render();
        openSheet({type:'lead', id:l.id}); state.draft=borr; renderSheet();
@@ -4744,11 +4744,24 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   var RT_NOM={ART:'ART', LABORAL:'Laboral', TRANSITO:'Tránsito'};
   function rtLoad(rama, fresco){
     state.rt=state.rt||{}; var k=rama||'_', prev=state.rt[k]||{};
-    state.rt[k]={cargando:true, d:prev.d};
+    state.rt[k]={cargando:true, d:prev.d, t:Date.now()};
     call('getRitmo',{rama:rama||'', fresco:!!fresco}).then(function(d){
-      state.rt[d.rama]={d:d}; if (!state.rtRama) state.rtRama=d.rama; if (k!==d.rama) delete state.rt[k];
+      state.rt[d.rama]={d:d, t:Date.now()}; if (!state.rtRama) state.rtRama=d.rama; if (k!==d.rama) delete state.rt[k];
       if (state.view==='reportes' && state.repModo==='ritmo') render();
-    }).catch(function(e){ state.rt[k]={error:(e&&e.message)||'No se pudo leer la planilla de ingresos.', d:prev.d}; if (state.view==='reportes' && state.repModo==='ritmo') render(); });
+    }).catch(function(e){ state.rt[k]={error:(e&&e.message)||'No se pudo leer la planilla de ingresos.', d:prev.d, t:Date.now()}; if (state.view==='reportes' && state.repModo==='ritmo') render(); });
+  }
+  // El ritmo quedaba con el número de cuando se abrió la app (14/12). Ahora, al mirarlo, lo leído hace más de 3 minutos se vuelve a pedir solo.
+  var RT_VENCE=3*60000, RT_TRAS_FIRMA=15000;
+  // Después de un "Firmó": pasado el "Deshacer" (10 s), si sigue firmado, en ART se pide el pase a Ingresos ART (antes entraba recién
+  // cuando alguien con finanzas abría la app) y el ritmo de este celular queda para releer. No muestra nada ni frena el guardado.
+  function rtTrasFirma(id){
+    setTimeout(function(){
+      try{
+        var l=findLead(id); if (!l || state.verComo || String(l.fase||'').trim().toLowerCase()!==FASE_DE_RES.firmo.toLowerCase()) return;
+        var listo=function(){ try{ Object.keys(state.rt||{}).forEach(function(k){ if (state.rt[k]) state.rt[k].t=0; }); if (state.view==='reportes' && state.repModo==='ritmo') render(); }catch(e){} };
+        if (l.rama==='ART') call('getRitmo',{pase:1}).then(listo, listo); else listo();
+      }catch(e){}
+    }, RT_TRAS_FIRMA);
   }
   function rtNum(x){ return String(Math.round(x*10)/10).replace('.',','); }
   function rtCursor(ev, fijar){
@@ -4836,6 +4849,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function viewRitmo(){
     var rama=state.rtRama||'', k=rama||'_', C=(state.rt||{})[k];
     if (!C){ rtLoad(rama); C=state.rt[k]; }
+    else if (!C.cargando && Date.now()-(C.t||0)>RT_VENCE){ rtLoad(rama); C=state.rt[k]; }
     var d=C.d, body;
     if (C.error && !d) body='<div class="err-box">'+esc(C.error)+'<br><button data-rtfresco>Reintentar</button></div>';
     else if (!d) body='<div class="skel"></div><div class="skel"></div><p class="hint" style="text-align:center">Leyendo la planilla de ingresos…</p>';
