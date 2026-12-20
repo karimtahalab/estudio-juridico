@@ -439,6 +439,22 @@ textarea:focus,.inp:focus,select:focus{outline:none;box-shadow:0 0 0 2.5px var(-
 /* ===== Resumen del caso ===== */
 .it-rs{grid-column:1/-1;margin:-4px 14px 13px var(--rsx,96px);text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.36;color:var(--ink-2)}
 .next-rs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;font-size:14.5px;line-height:1.35;color:#C9D1E4}
+/* La consulta de ahora o la próxima, completa en la Agenda (abogadas): resumen, notas y archivos sin abrir la ficha */
+.cx{margin-top:12px;font-size:15px;line-height:1.42}
+.cx p{margin:0 0 6px;white-space:pre-line;overflow-wrap:anywhere}
+.cx .cx-no{opacity:.8}
+.cx-rs.corta{max-height:232px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.cx-mas{display:block;width:100%;min-height:44px;font-weight:700;font-size:14.5px;text-align:left;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cx-nt{border-left:3px solid currentColor;padding-left:9px;font-size:14.5px}
+.cx-docs{display:grid;gap:6px;margin-top:8px}
+.cx-doc{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:6px 12px;border-radius:12px;text-align:left;font-weight:700;font-size:14.5px;color:inherit;background:rgba(255,255,255,.12)}
+.cx-doc > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-doc > b{font-weight:800}
+.qr .cx{margin-top:12px;padding-top:12px;border-top:1px solid rgba(210,96,26,.25);color:var(--ink)}
+.qr .cx-doc{background:var(--paper);box-shadow:0 0 0 1px var(--line) inset}
+.qr .big-acts{margin-top:8px;gap:8px}
+.qr .big-acts a{height:46px;font-size:15.5px;border-radius:12px}
+.fi-despues{margin-top:22px}
 .case{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line) inset;padding:2px 16px}
 .case .kv.stack > b{font-size:15.5px;line-height:1.42}
 .blk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -2545,6 +2561,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var h='<section class="qr" aria-label="Cargar resultado">'+
       '<div class="qr-t">⚠ '+(pasada?'Ya pasó y falta cargar':'Empezó a las '+esc(l.hora))+'</div>'+
       '<button class="qr-who" '+(paso==='nofirmo'?'data-qrdet':'data-open')+'="'+esc(l.id)+'"><span class="num">'+esc(l.hora||'--:--')+'</span><span><b>'+esc(l.nombre||'Sin nombre')+'</b><small>'+ramaLabel(l.rama)+(l.abogada?', con '+esc(l.abogada):'')+'</small></span></button>';
+    // En curso: si no llegó se la llama desde acá, y el resumen queda a la vista mientras la atiende
+    var ahora=cxVa(l) && cxAhora(l);
+    if (ahora){ cxTraer(l); if (!paso && phone(l.tel)) h+='<div class="big-acts"><a href="'+telHref(l.tel)+'" target="_top">'+I.call+'Llamar</a><a class="wa" href="'+waHref(l.tel)+'" target="_blank" rel="noopener">'+I.chat+'WhatsApp</a></div>'; }
     if (paso==='firmo'){
       h+='<p class="qr-q">✔ ¿Firmó?</p><p class="qr-warn">Queda registrado como cliente nuevo y no se puede deshacer del todo.</p>'+
         '<div class="qr-row"><button data-qrvolver>Volver</button><button class="ok" data-qrfirmo="'+esc(l.id)+'">Sí, firmó</button></div>';
@@ -2557,6 +2576,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       h+='<p class="qr-q">¿Qué pasó en la consulta?</p><div class="res">'+
         RES.map(function(r){ return '<button class="ro s-'+r.s+'" data-qr="'+r.k+'" data-qrid="'+esc(l.id)+'"><span class="e">'+r.e+'</span>'+r.l+'</button>'; }).join('')+'</div>';
     }
+    if (ahora) h+=cxInfo(l);
     if (resto) h+='<p class="qr-mas">Después: '+plural(resto,'consulta más','consultas más')+' de hoy sin cargar.</p>';
     return h+'</section>';
   }
@@ -2571,18 +2591,82 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     openSheet({type:'lead', id:l.id, focusResult:true});
     if (state.sheet && state.draft){ state.draft.res='nofirmo'; state.draft.motivo=motivo||null; state.draft.confFirma=false; renderSheet(); }
   }
+  /* ---------- La consulta de ahora o la próxima, completa (abogadas) ----------
+     Antes había que abrir la ficha, bajar hasta el resumen y esperar dos pedidos para ver un estudio (registro de uso 13 al 20/12: 3,6 s la lista
+     y 5 a 14 s cada archivo). Ahora el resumen, las notas y los archivos se ven en la Agenda, y los archivos de la consulta que está por empezar
+     se bajan antes. Son los mismos datos que ya muestra la ficha a esa persona. */
+  var CX_LARGO=700, CX_ANTES=90, CX_ARRIBA=60, CX_KB=4096, CX_MAX=3;
+  function cxVa(l){ return rol()==='abogada' && !!l && !l.parcial && !!state.me && l.abogada===state.me.nombre; } // solo las que atiende cada una
+  function cxAhora(l){ var m=hmin(l.hora), n=nowBA(); return l.fecha===n.date && m!==null && n.min>=m && n.min<m+PASADO_MIN; }
+  function cxLista(l){ var c=(state.est||{})[l.id]; return (c && c.lista && !c.local) ? c.lista : null; }
+  function cxNum(l){ return ((state.data && state.data.estudios)||{})[l.id]||0; }
+  // Las que vienen hoy. La que ya empezó está en la tarjeta «¿Qué pasó en la consulta?»: acá no se repite
+  function cxProximas(items){
+    var n=nowBA(), conQr=qrPend(items).map(function(x){ return x.id; });
+    return items.filter(function(l){ return conQr.indexOf(l.id)===-1 && isPend(statusOf(l)) && (hmin(l.hora)===null || hmin(l.hora) >= n.min - 10); }).sort(byTime);
+  }
+  // Falta una hora o menos y no hay otra en curso: la próxima va arriba de todo. El resto del día queda en su lugar, debajo de los días
+  function cxArriba(items){
+    var l=cxProximas(items)[0], m=l ? hmin(l.hora) : null;
+    return cxVa(l) && m!==null && m-nowBA().min<=CX_ARRIBA && !qrPend(items).some(cxAhora);
+  }
+  // Pide la lista de archivos (solo si tiene y todavía no está, o si cargaron más) y deja bajados los de la consulta que está por empezar
+  function cxTraer(l){
+    if (!estAplica(l)) return;
+    var n=cxNum(l), c=(state.est||{})[l.id], li=cxLista(l), ped=state.cxPed||(state.cxPed={});
+    if (n && (!c || (ped[l.id]!==n && (c.local || (li && li.length<n))))){
+      ped[l.id]=n; setTimeout(function(){ if (c && c.local && state.est) delete state.est[l.id]; estLoad(l.id, true); }, 0); return;
+    }
+    if (li && li.length) setTimeout(function(){ cxBajar(l.id); }, 0);
+  }
+  // De a uno, solo quien la atiende, hasta 3 archivos de 4 MB, y una sola vez cada uno (si falla, se baja al tocarlo, como siempre)
+  function cxBajar(id){
+    var l=findLead(id), li=l && cxLista(l), m=l ? hmin(l.hora) : null, n=nowBA();
+    if (!li || state.cxBaja || state.verComo || document.hidden || !cxVa(l)) return;
+    if (navigator.onLine===false || (navigator.connection && navigator.connection.saveData)) return;
+    if (l.fecha!==n.date || m===null || m-n.min>CX_ANTES || n.min>=m+PASADO_MIN) return;
+    var ya=state.cxYa||(state.cxYa={}), f=li.slice(0, CX_MAX).filter(function(x){ return !ya[x.fid] && !estMemGet(x.fid) && (+x.kb||0)<=CX_KB; })[0];
+    if (!f) return;
+    ya[f.fid]=1; state.cxBaja=f.fid;
+    var sigue=function(){ state.cxBaja=null; cxBajar(id); };
+    estBajar(id, f.fid).then(sigue, function(){ state.cxBaja=null; });
+  }
+  function cxInfo(l){
+    var rf=l.resumen ? fieldsOf(l.resumen) : [], h='', form=resumenForm(l);
+    if (rf.length){
+      var largo=rf.reduce(function(a,f){ return a+f.v.length; }, 0), corta=largo>CX_LARGO && state.cxTodo!==l.id;
+      h+='<div class="cx-rs'+(corta?' corta':'')+'">'+rf.map(function(f){ return '<p>'+((rf.length===1 && keyOf(f.k)==='resumen')?'':'<b>'+esc(f.k)+':</b> ')+esc(f.v)+'</p>'; }).join('')+'</div>'+
+        (corta ? '<button class="cx-mas" data-cxtodo="'+esc(l.id)+'">Ver todo el resumen</button>' : '');
+    } else h+='<p class="cx-no">Todavía no hay resumen.</p>'+(form ? '<p><b>En el formulario:</b> '+esc(form)+'</p>' : '');
+    // Las últimas dos notas; si hay más, la ficha las tiene todas
+    var nt=[]; (l.comentarios||[]).forEach(function(c){ String(c.text||'').split('\n').forEach(function(x){ x=x.trim(); if (x) nt.push(/^\d{1,2}\/\d{1,2}/.test(x) ? x : c.label+': '+x); }); });
+    nt.slice(-2).forEach(function(x){ h+='<p class="cx-nt">🗒️ '+esc(x)+'</p>'; });
+    if (nt.length>2) h+='<button class="cx-mas" data-open="'+esc(l.id)+'">Ver las '+nt.length+' notas</button>';
+    return '<div class="cx">'+h+cxDocs(l)+'</div>';
+  }
+  function cxDocs(l){
+    if (!estAplica(l)) return '';
+    var n=cxNum(l), c=(state.est||{})[l.id], li=cxLista(l);
+    if (c && c.error && !li) return '<button class="cx-doc" data-estretry="'+esc(l.id)+'"><span>📎</span><span>No se pudieron leer los archivos</span><b>Reintentar</b></button>';
+    if (li && li.length) return '<div class="cx-docs">'+li.map(function(f){
+      return '<button class="cx-doc" data-estver="'+esc(l.id)+'|'+esc(f.fid)+'"><span>'+estTxt(f.cat||'estudios').ic+'</span><span>'+esc(f.nombre)+'</span><b>Ver</b></button>'; }).join('')+'</div>';
+    if (n) return '<p class="cx-no">📎 '+plural(n,'archivo','archivos')+': buscando…</p>';
+    return (state.data && state.data.estLeidos) ? '<p class="cx-no">📎 Sin '+estCats(l).map(function(x){ return x[1].toLowerCase(); }).join(' ni ')+' en la app.</p>' : '';
+  }
   function heroHoy(items){
     var n=nowBA();
-    var upcoming = items.filter(function(l){ return isPend(statusOf(l)) && (hmin(l.hora)===null || hmin(l.hora) >= n.min - 10); }).sort(byTime);
+    var enCurso=qrPend(items), upcoming=cxProximas(items);
     if (upcoming.length){
-      var l=upcoming[0], s=statusOf(l), mins = hmin(l.hora)===null ? null : hmin(l.hora)-n.min, restan=upcoming.length-1;
+      var l=upcoming[0], s=statusOf(l), mins = hmin(l.hora)===null ? null : hmin(l.hora)-n.min, restan=upcoming.length-1, completa=cxVa(l) && !enCurso.some(cxAhora);
+      if (completa) cxTraer(l);
       return '<section class="next" aria-label="Próxima consulta">'+
         '<div class="next-when"><span class="pulse"></span><span><b>'+(mins===null?'Sin hora':enCuanto(mins))+'</b>, próxima consulta'+(restan?'. Después '+plural(restan,'más','más'):'')+'</span></div>'+
         '<button class="next-main" data-open="'+esc(l.id)+'"><span class="next-hr num">'+esc(l.hora||'--:--')+'</span>'+
           '<span><span class="next-nm">'+esc(l.nombre)+'</span><span class="next-sub">'+ramaLabel(l.rama)+(l.abogada?', con '+esc(l.abogada):'')+'</span></span></button>'+
-        (l.resumen?'<span class="next-rs">'+esc(previewOf(l.resumen))+'</span>':'')+
+        (completa ? '' : (l.resumen?'<span class="next-rs">'+esc(previewOf(l.resumen))+'</span>':''))+
         '<span class="next-st">'+ST[s].i+' '+ST[s].l+'</span>'+
         '<div class="next-acts"><a href="'+telHref(l.tel)+'" target="_top">'+I.call+'Llamar</a><a class="wa" href="'+waHref(l.tel)+'" target="_blank" rel="noopener">'+I.chat+'WhatsApp</a></div>'+
+        (completa ? cxInfo(l) : '')+
       '</section>';
     }
     if (!items.length) return '';
@@ -2677,11 +2761,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     }).join('')+'</div>';
     var shown=applyChip('semana',selItems), allChip=state.chip.semana==='todas';
     var conf=selItems.filter(function(l){ return confFinal(l)==='Confirmó'; }).length;
-    var qrH=sel===today ? quickRes(selItems) : '';
-    var body=novBanner()+tiles+(sel===today && selItems.length ? heroHoy(selItems) : '')+
+    var qrH=sel===today ? quickRes(selItems) : '', hero=(sel===today && selItems.length) ? heroHoy(selItems) : '', arriba=!!hero && cxArriba(selItems);
+    var body=novBanner()+tiles+(arriba ? '' : hero)+
       '<h2 class="sec-t">'+(et ? et+', '+longDate(sel).toLowerCase() : longDate(sel))+'</h2>'+agAcciones(sel)+
       ((selItems.length||selBq.length) ? (selItems.length?chips('semana',selItems):'') + (docket(shown,{nowLine: sel===today && allChip, blocks: allChip?selBq:[]}) || emptyBox('Nada en este filtro')) : emptyBox('Sin consultas este día'));
-    return { h1:'Agenda', p:(et||cap(DIAS[dow(sel)]))+' '+dnum(sel)+(selItems.length ? ', '+plural(selItems.length,'consulta','consultas')+(sel>=today ? ', '+conf+' '+(conf===1?'confirmó':'confirmaron') : '') : ''), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:qrH+deBoton()+body };
+    return { h1:'Agenda', p:(et||cap(DIAS[dow(sel)]))+' '+dnum(sel)+(selItems.length ? ', '+plural(selItems.length,'consulta','consultas')+(sel>=today ? ', '+conf+' '+(conf===1?'confirmó':'confirmaron') : '') : ''), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:(arriba ? hero : '')+qrH+deBoton()+body };
   }
 
   /* ---------- Resumen ---------- */
@@ -2927,6 +3011,9 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       '<div class="mt s-'+s+'"><span class="st">'+ST[s].i+' '+ST[s].l+'</span></div>');
     var cabeza=html; html='';
     html += '<div class="big-acts"><a href="'+telHref(l.tel)+'" target="_top">'+I.call+'Llamar</a><a class="wa" href="'+waHref(l.tel)+'" target="_blank" rel="noopener">'+I.chat+'WhatsApp</a></div>';
+    // Quien la atiende ve primero el caso (resumen, archivos y notas) y después los botones; el resto, como siempre
+    var primeroCaso=cxVa(l) && (isPend(s) || needsResult(l)), contacto=html, botones='';
+    if (primeroCaso) html='';
     // Consulta con resultado cargado (vino y no firmó, no vino, etc.): mensajes oficiales de esa etapa, igual que en la ficha del lead
     if (CONRES.indexOf(s)!==-1) html += wspFicha(l);
     // Intakers: lo primero después de Llamar/WhatsApp es marcar qué respondió (y mandar el mensaje oficial desde ahí)
@@ -2950,6 +3037,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     html += '<div class="fi-acts dos"><button data-fimodo="nota" class="'+(fu.modo==='nota'?'on':'')+'">＋ Nota</button><button data-fimodo="datos" class="'+(fu.modo==='datos'?'on':'')+'">Corregir datos</button></div>'+fichaPanel(l, fu);
     var dvi=derivDe(l); if (dvi) html += '<p class="hint" style="margin:8px 2px 0">↪ Derivada de '+esc(dvi.de)+' a '+esc(dvi.a)+' el '+esc(dvi.cuando)+(dvi.h0 && dvi.h1 ? ', de las '+esc(dvi.h0)+' a las '+esc(dvi.h1) : '')+(dvi.por && dvi.por!==dvi.de ? ' (la pasó '+esc(dvi.por)+')' : '')+'.</p>';
 
+    if (primeroCaso){ botones=html; html=''; }
     var rf = l.resumen ? fieldsOf(l.resumen) : [];
     if (rf.length){
       html += '<div class="blk"><h3 class="blk-t blk-row">Resumen del caso<button class="mini" data-escribir="'+esc(l.id)+'">Editar</button></h3><div class="case">'+
@@ -2962,7 +3050,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       html += '<div class="blk"><h3 class="blk-t">🗒️ Notas sobre el cliente<small>Lo que dejaron los intakers.</small></h3><div class="notes">'+
         l.comentarios.map(function(c){ return '<div class="kv stack"><span>'+esc(c.label)+'</span><b>'+esc(c.text)+'</b></div>'; }).join('')+'</div></div>';
     }
-    var medio=html; html='';
+    var medio=primeroCaso ? contacto+html+'<div class="fi-despues">'+botones+'</div>' : html; html='';
     if (l.fecha <= today){
       var current=FASE_RES[l.fase]||null;
       html += '<div class="blk" id="resBlk"><h3 class="blk-t">¿Qué pasó en la consulta?'+(current?'<small>Cargado: '+ST[current].l+'. Si fue un error, elegí otra opción y guardá.</small>':'')+'</h3><div class="res">'+
@@ -3178,7 +3266,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (c && (c.cargando || (!fresco && c.lista))) return;
     state.est[id]={cargando:true, lista:c&&c.lista, puede:c&&c.puede, max:c&&c.max};
     call('getEstudios',{id:id}).then(function(r){ estSet(id, r); })
-      .catch(function(e){ state.est[id]={error:(e&&e.message)||'No se pudieron leer los estudios.'}; estRender(); });
+      .catch(function(e){ state.est[id]={error:(e&&e.message)||'No se pudieron leer los estudios.'}; estRender(); if (rol()==='abogada') render(); });
   }
   function estSet(id, r){
     var prev=(state.est||{})[id]||{};
@@ -3258,18 +3346,26 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var tot=function(){ return EST_MEM.reduce(function(a,y){ return a+y.blob.size; }, 0); };
     while (EST_MEM.length>1 && (EST_MEM.length>6 || tot()>25*1024*1024)) EST_MEM.shift();
   }
+  // Un archivo se baja una sola vez aunque lo pidan dos veces: si ya se estaba bajando de antes (cxBajar), el toque espera a ese mismo pedido
+  function estBajar(id, fid){
+    state.estAbre=state.estAbre||{}; if (state.estAbre[fid]) return state.estAbre[fid];
+    var lab=estEsLab(id), quien=state.me&&state.me.nombre, p=call('verEstudio',{id:id, fid:fid}).then(function(r){
+      var bin=atob(r.b64||''), arr=new Uint8Array(bin.length); for (var k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
+      var tipo=r.tipo||'application/pdf', x={fid:fid, blob:new Blob([arr],{type:tipo}), nombre:r.nombre||(lab?'Archivo':'Estudio'), tipo:tipo};
+      if (!state.verComo && state.me && state.me.nombre===quien) estMemPut(x); // si mientras bajaba se cambió de persona, no queda guardado
+      return x;
+    });
+    var fin=function(){ delete state.estAbre[fid]; };
+    state.estAbre[fid]=p; p.then(fin, fin); return p;
+  }
   function estVer(id, fid){
     var lab=estEsLab(id), m=estMemGet(fid);
     if (m){ estVisor(URL.createObjectURL(m.blob), m.nombre, m.tipo); return; }
-    state.estAbre=state.estAbre||{}; if (state.estAbre[fid]) return; // ya se está bajando: un segundo toque no lo pide de nuevo
-    state.estAbre[fid]=1; toast(lab?'Abriendo el archivo…':'Abriendo el estudio…');
-    call('verEstudio',{id:id, fid:fid}).then(function(r){
-      var bin=atob(r.b64||''), arr=new Uint8Array(bin.length); for (var k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
-      var tipo=r.tipo||'application/pdf', blob=new Blob([arr],{type:tipo}), nombre=r.nombre||(lab?'Archivo':'Estudio');
-      if (!state.verComo) estMemPut({fid:fid, blob:blob, nombre:nombre, tipo:tipo});
-      estVisor(URL.createObjectURL(blob), nombre, tipo);
-    }).catch(function(e){ toast((e&&e.message)||(lab?'No se pudo abrir el archivo.':'No se pudo abrir el estudio.'), true); })
-      .then(function(){ delete state.estAbre[fid]; });
+    state.estPide=state.estPide||{}; if (state.estPide[fid]) return; // ya se está abriendo: un segundo toque no lo pide de nuevo
+    state.estPide[fid]=1; toast(lab?'Abriendo el archivo…':'Abriendo el estudio…');
+    estBajar(id, fid).then(function(x){ estVisor(URL.createObjectURL(x.blob), x.nombre, x.tipo); })
+      .catch(function(e){ toast((e&&e.message)||(lab?'No se pudo abrir el archivo.':'No se pudo abrir el estudio.'), true); })
+      .then(function(){ delete state.estPide[fid]; });
   }
   function estVisor(url, nombre, tipo){
     estCerrar();
@@ -3307,7 +3403,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (t.hasAttribute('data-estcat')){ var ec=t.getAttribute('data-estcat').split('|'), ck=ec.pop(); (state.estCat||(state.estCat={}))[ec.join('|')]=ck; state.estBorrar=null; estRender(); return; }
     // Un solo selector de archivos fuera de la ficha: si la ficha se vuelve a dibujar mientras eligen, no se pierde lo elegido
     if (t.hasAttribute('data-estpick')){ var inp=$('estInput'); if (!inp){ inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept='application/pdf,image/*'; inp.id='estInput'; inp.setAttribute('aria-hidden','true'); inp.tabIndex=-1; inp.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px'; document.body.appendChild(inp); } inp.setAttribute('data-estfile', t.getAttribute('data-estpick')); inp.value=''; inp.click(); return; }
-    if (t.hasAttribute('data-estretry')){ estLoad(t.getAttribute('data-estretry'), true); estRender(); return; }
+    if (t.hasAttribute('data-estretry')){ estLoad(t.getAttribute('data-estretry'), true); estRender(); if (rol()==='abogada') render(); return; }
     if (t.hasAttribute('data-estver')){ var a=t.getAttribute('data-estver').split('|'); var fid=a.pop(); estVer(a.join('|'), fid); return; }
     if (t.hasAttribute('data-estborrar')){ var b=t.getAttribute('data-estborrar').split('|'); var fb=b.pop(); estBorrar(b.join('|'), fb); return; }
     if (!state.draft) return;
@@ -6866,7 +6962,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
 
   /* ---------- eventos ---------- */
   document.addEventListener('click', function(ev){
-    var t = ev.target.closest('[data-reptipo],[data-turabrir],[data-turcambiar],[data-turdesdeok],[data-turactual],[data-turver],[data-turretry],[data-turcopiar],[data-turconf],[data-turnoconf],[data-turcerrar],[data-intocultar],[data-reptile],[data-repctl],[data-repsemq],[data-pindesbloq],[data-fin],[data-equipo],[data-view],[data-undo],[data-agotra],[data-agbuscartodo],[data-ficha],[data-pinok],[data-pinback],[data-pinreset],[data-salir],[data-fimodo],[data-fase],[data-notasave],[data-datosave],[data-mnfase],[data-mnsin],[data-dupfase],[data-derivar],[data-reagsindia],[data-pasarbc],[data-dvsel],[data-dvhora],[data-dvsave],[data-deon],[data-deque],[data-desem],[data-decopia],[data-deamplio],[data-dedia],[data-dequick],[data-decopy],[data-devolver],[data-definde],[data-demodo],[data-desave],[data-decancel],[data-repweek],[data-deadm],[data-reprow],[data-repmodo],[data-rtrama],[data-rtfresco],[data-repretry],[data-agmode],[data-wgday],[data-agrama],[data-agfase],[data-agmas],[data-agmes],[data-agvista],[data-agclr],[data-agnuevo],[data-mnrama],[data-mnorigen],[data-mnsig],[data-mncrear],[data-open],[data-result],[data-qr],[data-qrfirmo],[data-qrmot],[data-qrdet],[data-qrvolver],[data-bloq],[data-nuevo],[data-week],[data-day],[data-sum],[data-chip],[data-abog],[data-close],[data-res],[data-motivo],[data-save],[data-bqwho],[data-bqtodo],[data-agabrir],[data-savebq],[data-delbq],[data-retry],[data-pastefor],[data-pasteall],[data-rvcheck],[data-rvtoggle],[data-rvsave],[data-rvback],[data-yo],[data-yocambiar],[data-vcabrir],[data-vcsalir],[data-vercomo],[data-visto],[data-conf],[data-escribir],[data-agendar],[data-agfirmar],[data-agcorregir],[data-agdia],[data-slot],[data-agcorr],[data-saveag],[data-savecampos]');
+    var t = ev.target.closest('[data-reptipo],[data-turabrir],[data-turcambiar],[data-turdesdeok],[data-turactual],[data-turver],[data-turretry],[data-turcopiar],[data-turconf],[data-turnoconf],[data-turcerrar],[data-intocultar],[data-reptile],[data-repctl],[data-repsemq],[data-pindesbloq],[data-fin],[data-equipo],[data-view],[data-undo],[data-agotra],[data-agbuscartodo],[data-ficha],[data-pinok],[data-pinback],[data-pinreset],[data-salir],[data-fimodo],[data-fase],[data-notasave],[data-datosave],[data-mnfase],[data-mnsin],[data-dupfase],[data-derivar],[data-reagsindia],[data-pasarbc],[data-dvsel],[data-dvhora],[data-dvsave],[data-deon],[data-deque],[data-desem],[data-decopia],[data-deamplio],[data-dedia],[data-dequick],[data-decopy],[data-devolver],[data-definde],[data-demodo],[data-desave],[data-decancel],[data-repweek],[data-deadm],[data-reprow],[data-repmodo],[data-rtrama],[data-rtfresco],[data-repretry],[data-agmode],[data-wgday],[data-agrama],[data-agfase],[data-agmas],[data-agmes],[data-agvista],[data-agclr],[data-agnuevo],[data-mnrama],[data-mnorigen],[data-mnsig],[data-mncrear],[data-open],[data-result],[data-qr],[data-qrfirmo],[data-qrmot],[data-qrdet],[data-qrvolver],[data-cxtodo],[data-bloq],[data-nuevo],[data-week],[data-day],[data-sum],[data-chip],[data-abog],[data-close],[data-res],[data-motivo],[data-save],[data-bqwho],[data-bqtodo],[data-agabrir],[data-savebq],[data-delbq],[data-retry],[data-pastefor],[data-pasteall],[data-rvcheck],[data-rvtoggle],[data-rvsave],[data-rvback],[data-yo],[data-yocambiar],[data-vcabrir],[data-vcsalir],[data-vercomo],[data-visto],[data-conf],[data-escribir],[data-agendar],[data-agfirmar],[data-agcorregir],[data-agdia],[data-slot],[data-agcorr],[data-saveag],[data-savecampos]');
     if (!t) return;
     if (t.hasAttribute('data-intocultar')){ var oc=intOcultas(); ((state.data && state.data.paraMi)||[]).forEach(function(l){ intAbiertaMia(l).forEach(function(x){ var k=intOcId(l, x); if (x.tipo!=='control' && oc.indexOf(k)===-1) oc.push(k); }); }); var antes=store(intOcKey())||'[]'; store(intOcKey(), JSON.stringify(oc.slice(-300))); render(); toastUndo('Listo, lo saqué. Si te llega una consulta nueva, vuelve a aparecer.', function(){ store(intOcKey(), antes); render(); }); return; }
     if (t.hasAttribute('data-pindesbloq')){ var nd=t.getAttribute('data-pindesbloq'); t.disabled=true; t.textContent='Desbloqueando…'; call('desbloquearPin', {nombre:nd}).then(function(p){ if (state.data) state.data.pines=p; if (state.sheet) renderSheet(); render(); toast('Listo: '+nd+' ya puede entrar de nuevo.'); }).catch(function(e){ t.disabled=false; toast((e&&e.message)||'No se pudo desbloquear.', true); }); return; }
@@ -6932,6 +7028,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       if (qk==='firmo' || qk==='nofirmo'){ state.qr={id:ql.id, paso:qk}; render(); return; }
       qrGuardar(ql, qk); return; }
     if (t.hasAttribute('data-qrdet')){ var qd=findLead(t.getAttribute('data-qrdet')); if (qd) qrFicha(qd, null); return; }
+    if (t.hasAttribute('data-cxtodo')){ state.cxTodo=t.getAttribute('data-cxtodo'); render(); return; }
     if (t.hasAttribute('data-qrvolver')){ state.qr=null; render(); return; }
     if (t.hasAttribute('data-qrfirmo')){ var qf=findLead(t.getAttribute('data-qrfirmo')); if (qf) qrGuardar(qf, 'firmo'); return; }
     if (t.hasAttribute('data-qrmot')){ var qm=t.getAttribute('data-qrmot'), qn=findLead(t.getAttribute('data-qrid')); if (!qn) return;
