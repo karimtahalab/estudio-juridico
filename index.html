@@ -2439,7 +2439,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   // Día que se propone al anotar desde la vista Semana: hoy (o el próximo hábil) y, en una semana que todavía no llegó, su lunes. Se puede cambiar en la hoja
   function diaVisita(lunes){ var h=nowBA().date, d=isHabil(h)?h:nextHabil(h); return lunes>d ? (isHabil(lunes)?lunes:nextHabil(lunes)) : d; }
   // Ya firmó y tiene que volver al estudio: se anota como visita, sin tocar la fase (no es una consulta nueva)
-  function visitaBtn(l){ return (l && !l.parcial && FASE_RES[l.fase]==='firmo' && bqPersonas().length) ? '<button class="btn3" data-visitade="'+esc(l.id)+'">'+I.cal+'Agendar visita</button>' : ''; }
+  function yaFirmo(l){ return !!l && FASE_RES[l.fase]==='firmo'; }
+  function visitaBtn(l, cls, txt){ return (yaFirmo(l) && !l.parcial && bqPersonas().length) ? '<button class="'+(cls||'btn3')+'" data-visitade="'+esc(l.id)+'">'+(cls==='mini'?'':I.cal)+(txt||'Agendar visita')+'</button>' : ''; }
+  // Quien ya firmó y viene por otra rama sí es una consulta nueva: se abre el caso allá (acá no cambia nada) y se agenda desde esa ficha
+  function otraRamaBtn(l, cls){ return (yaFirmo(l) && puedeCaso(l)) ? '<button class="'+(cls||'btn3')+'" data-marcanueva="'+esc(l.id)+'">'+(cls==='mini'?'':I.swap)+'Abrir caso en otra rama</button>' : ''; }
   // A quién le puede anotar algo en la agenda cada uno: administración e intakers, a cualquiera de los que ven; el resto, solo a sí mismo
   function bqPersonas(){ var ps=personas(), yo=state.me&&state.me.nombre; return (rol()==='admin' || puede('confirmar')) ? ps : ps.filter(function(p){ return p===yo; }); }
   function bqRow(b, o){
@@ -2943,7 +2946,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (puede('agendar') && (isPend(s) || needsResult(l) || s==='reagenda' || s==='novino')) html += '<button class="btn3" data-agendar="'+esc(l.id)+'">'+I.cal+'Reagendar</button>';
     // Vino y no firmó, y vuelve a firmar: turno nuevo en Consulta agendada (no cuenta como reagenda)
     if (puede('agendar') && s==='nofirmo') html += '<button class="btn3" data-agfirmar="'+esc(l.id)+'">'+I.cal+'Viene a firmar: agendar</button>';
-    html += visitaBtn(l);
+    html += visitaBtn(l)+otraRamaBtn(l); // quien ya firmó: las dos opciones juntas (vuelve por lo mismo / viene por otra rama)
     if (segPuede() && !l.parcial) html += '<button class="btn3" data-segnueva="'+esc(l.id)+'">📝 Nota de seguimiento</button>';
     // Vino y no firmó / no vino / pidió reagendar, y después de 3 mensajes no responde más: pasa a BC desde acá (pide confirmar con un segundo toque)
     if (puedeBC(l)){ var bq=state.bcConf===l.id; html += '<button class="btn3'+(bq?' on bc-conf':'')+'" data-pasarbc="'+esc(l.id)+'">'+(bq?'Tocá de nuevo para confirmar: pasa a BC y sale de la agenda':'🚫 No responde más: pasar a BC')+'</button>'; }
@@ -2954,7 +2957,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (sec) html += '<div class="fi-sec">'+sec+'</div>';
     html += trBlk(l);
     html += internasBlk(l);
-    if (puedeCaso(l)) html += '<button class="btn3" data-marcanueva="'+esc(l.id)+'">'+I.swap+(puedeMarca(l)?'Pasar a otra rama':'Abrir caso en otra rama')+'</button>';
+    if (puedeCaso(l) && !yaFirmo(l)) html += '<button class="btn3" data-marcanueva="'+esc(l.id)+'">'+I.swap+(puedeMarca(l)?'Pasar a otra rama':'Abrir caso en otra rama')+'</button>';
     var fu=state.fichaUI||(state.fichaUI={});
     html += '<div class="fi-acts dos"><button data-fimodo="nota" class="'+(fu.modo==='nota'?'on':'')+'">＋ Nota</button><button data-fimodo="datos" class="'+(fu.modo==='datos'?'on':'')+'">Corregir datos</button></div>'+fichaPanel(l, fu);
     var dvi=derivDe(l); if (dvi) html += '<p class="hint" style="margin:8px 2px 0">↪ Derivada de '+esc(dvi.de)+' a '+esc(dvi.a)+' el '+esc(dvi.cuando)+(dvi.h0 && dvi.h1 ? ', de las '+esc(dvi.h0)+' a las '+esc(dvi.h1) : '')+(dvi.por && dvi.por!==dvi.de ? ' (la pasó '+esc(dvi.por)+')' : '')+'.</p>';
@@ -3132,7 +3135,6 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return html;
   }
   document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-nuevocli]'); if (!t) return; openSheet({type:'nuevo', fecha:t.getAttribute('data-nuevocli'), cliente:true}); });
-  document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-visitade]'); if (!t) return; var id=t.getAttribute('data-visitade'); if (!findLead(id)) return; closeSearch(); openSheet({type:'nuevo', cliente:true, de:id}); });
   function saveBloqueo(){
     syncNuevo(); var d=state.draft, cli=!!d.cliente;
     if (cli && !String(d.nombre||'').trim()){ toast('Escribí el nombre del cliente.', true); var cn=$('cliNom'); if (cn) cn.focus(); return; }
@@ -4134,7 +4136,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       (ultima?'<div class="pa-note">💬 '+esc(ultima)+'</div>':'')+
       (l.sinDia?'<div class="pa-note">'+(l.fase==='Reagenda'?'↻ Pidió reagendar y todavía no eligió día: cuando avise, cargale el turno con Agendar.':'📅 En la planilla figura '+esc(faseLbl(l.fase))+' pero sin día ni hora: cargale el turno con Agendar.')+'</div>':'')+
       (yaTurno?'<div class="pa-has">📅 Consulta: '+esc(diaCorto(l.fecha))+' '+esc(l.hora||'')+(l.abogada?' con '+esc(l.abogada):'')+'</div>':'')+
-      '<div class="pa-acts'+(phone(l.tel)&&wspRol()?' wsp3':'')+'">'+acts+(yaTurno?'<button class="btn2" data-'+(agendada(l.id)?'open':'ficha')+'="'+esc(l.id)+'">Ver la consulta</button>':'<button class="btn2" data-agendar="'+esc(l.id)+'">'+I.cal+' Agendar</button>')+'</div></li>';
+      '<div class="pa-acts'+(phone(l.tel)&&wspRol()?' wsp3':'')+'">'+acts+(yaTurno?'<button class="btn2" data-'+(agendada(l.id)?'open':'ficha')+'="'+esc(l.id)+'">Ver la consulta</button>':(yaFirmo(l) ? visitaBtn(l,'btn2') : '<button class="btn2" data-agendar="'+esc(l.id)+'">'+I.cal+' Agendar</button>'))+'</div></li>';
   }
   /* ---------- Ficha del lead: todo lo que se ve en la planilla, ordenado ---------- */
   // En la lista se muestran primero las respuestas que más ayudan a decidir (las de Sí/No solas dicen poco)
@@ -4169,16 +4171,16 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (phone(l.tel)) html += '<div class="big-acts"><a href="'+telHref(l.tel)+'" target="_top">'+I.call+'Llamar</a><a class="wa" href="'+waHref(l.tel)+'" target="_blank" rel="noopener">'+I.chat+'WhatsApp</a></div>';
     html += wspFicha(l);
     if (rol()==='intaker' && scLista().some(function(x){ return x.id===l.id; })) html += '<button class="btn3" data-levante="'+esc(l.id)+'">✓ Ya lo contacté por otro lado (llamada, otro WhatsApp)</button>';
-    html += visitaBtn(l);
+    html += visitaBtn(l)+otraRamaBtn(l); // quien ya firmó: las dos opciones juntas (vuelve por lo mismo / viene por otra rama)
     if (ag) html += '<div class="pa-has" style="margin:12px 2px 0">Ya tiene consulta: '+esc(diaCorto(l.fecha))+' '+esc(l.hora||'')+(l.abogada?' con '+esc(l.abogada):'')+'</div><button class="btn3" data-open="'+esc(l.id)+'">Ver la consulta</button>';
-    else if (puede('agendar')) html += '<button class="btn3 fi-ag" data-agendar="'+esc(l.id)+'">'+I.cal+'Agendar consulta</button>';
+    else if (puede('agendar') && !yaFirmo(l)) html += '<button class="btn3 fi-ag" data-agendar="'+esc(l.id)+'">'+I.cal+'Agendar consulta</button>';
     if (ag || trDe(l) || trDespues(l)) html += trBlk(l);
     html += internasBlk(l);
     var b=function(md, t){ var on=u.modo===md; return '<button data-fimodo="'+md+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+t+'</button>'; };
     var conFase=!ag && puede('agendar');
     html += '<div class="fi-acts'+(conFase?'':' dos')+'">'+(conFase?b('fase','Cambiar fase'):'')+b('nota','＋ Nota')+b('datos','Corregir datos')+'</div>'+fichaPanel(l, u);
     if (puedeMarca(l)) html += '<button class="btn3" data-marcanueva="'+esc(l.id)+'">'+I.swap+'Pasar a otra rama</button>';
-    else if (puedeCaso(l)) html += '<button class="btn3" data-marcanueva="'+esc(l.id)+'">'+I.swap+'Abrir caso en otra rama</button>';
+    else if (puedeCaso(l) && !yaFirmo(l)) html += '<button class="btn3" data-marcanueva="'+esc(l.id)+'">'+I.swap+'Abrir caso en otra rama</button>';
     html += fichaResumenBlk(l);
     html += '<div class="blk"><h3 class="blk-t">Contacto</h3><div class="box">'+fkv('Teléfono', l.tel||'—', 'num')+fkv('Email', l.email)+'</div></div>';
     if (l.info && l.info.length) html += '<div class="blk"><h3 class="blk-t">Lo que contó en el formulario</h3><div class="box">'+l.info.map(function(c){ return fkv(c.label, c.text, 'pre'); }).join('')+'</div></div>';
@@ -4357,7 +4359,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
   function dupLocal(tel){ var p=phone(tel); if (p.length<8) return null; var all=(state.data.leads||[]).concat(state.data.porAgendar||[]); for (var i=0;i<all.length;i++){ if (phone(all[i].tel)===p) return all[i]; } return null; }
   function dupHtml(){
     var d=dupLocal((state.manual||{}).tel); if (!d) return '';
-    return '<div class="warn">Ese teléfono ya está en la app: <b>'+esc(d.nombre||'Sin nombre')+'</b> ('+ramaLabel(d.rama)+', '+esc(d.fase||'sin fase')+(d.fecha?', consulta '+esc(diaCorto(d.fecha))+' '+esc(d.hora||''):'')+'). <button class="mini" data-agendar="'+esc(d.id)+'">'+(agendada(d.id)?'Reagendar':'Agendar')+' a esa persona</button></div>';
+    return '<div class="warn">Ese teléfono ya está en la app: <b>'+esc(d.nombre||'Sin nombre')+'</b> ('+ramaLabel(d.rama)+', '+esc(d.fase||'sin fase')+(d.fecha?', consulta '+esc(diaCorto(d.fecha))+' '+esc(d.hora||''):'')+'). '+(yaFirmo(d) ? visitaBtn(d,'mini','Agendar visita de esa persona')+' '+otraRamaBtn(d,'mini') : '<button class="mini" data-agendar="'+esc(d.id)+'">'+(agendada(d.id)?'Reagendar':'Agendar')+' a esa persona</button>')+'</div>';
   }
   function sheetManual(){
     var m=state.manual||(state.manual={});
@@ -4395,7 +4397,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     var x=state.dup; if (!x) return null; var l=x.lead, enApp=!!findLead(l.id);
     return '<div class="grab"></div><div class="sh-head"><div class="sh-who"><h2>Ese teléfono ya existe</h2></div><button class="close" data-close aria-label="Cerrar">'+I.x+'</button></div>'+
       '<div class="note"><b>'+esc(l.nombre||'Sin nombre')+'</b><br>'+ramaLabel(l.rama)+', fase '+esc(l.fase||'sin fase')+(l.pestana?', pestaña '+esc(l.pestana):'')+'.<br>Para no duplicar, conviene usar esa fila.</div>'+
-      (enApp ? '<button class="btn3" data-agendar="'+esc(l.id)+'">'+(agendada(l.id)?'Reagendar':'Agendar')+' a esa persona</button>' :
+      (enApp ? (yaFirmo(findLead(l.id)) ? visitaBtn(findLead(l.id),'btn3','Agendar visita de esa persona')+otraRamaBtn(findLead(l.id)) : '<button class="btn3" data-agendar="'+esc(l.id)+'">'+(agendada(l.id)?'Reagendar':'Agendar')+' a esa persona</button>') :
         '<p class="hint">Esa persona está en una fase que no aparece en Agendar ('+esc(faseLbl(l.fase))+'). Si es la misma, pasala a una de estas fases y la seguís desde la app:</p><div class="pick" style="margin-top:8px">'+['A','B','Llamada pendiente'].map(function(f){ return '<button data-dupfase="'+f+'">'+f+'</button>'; }).join('')+'</div>')+
       '<button class="btn3" data-mncrear>Es otra persona: crear la fila nueva</button>';
   }
@@ -6877,7 +6879,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
 
   /* ---------- eventos ---------- */
   document.addEventListener('click', function(ev){
-    var t = ev.target.closest('[data-reptipo],[data-turabrir],[data-turcambiar],[data-turdesdeok],[data-turactual],[data-turver],[data-turretry],[data-turcopiar],[data-turconf],[data-turnoconf],[data-turcerrar],[data-intocultar],[data-reptile],[data-repctl],[data-repsemq],[data-pindesbloq],[data-fin],[data-equipo],[data-view],[data-undo],[data-agotra],[data-agbuscartodo],[data-ficha],[data-pinok],[data-pinback],[data-pinreset],[data-salir],[data-fimodo],[data-fase],[data-notasave],[data-datosave],[data-mnfase],[data-mnsin],[data-dupfase],[data-derivar],[data-reagsindia],[data-pasarbc],[data-dvsel],[data-dvhora],[data-dvsave],[data-deon],[data-deque],[data-desem],[data-decopia],[data-deamplio],[data-dedia],[data-dequick],[data-decopy],[data-devolver],[data-definde],[data-demodo],[data-desave],[data-decancel],[data-repweek],[data-deadm],[data-reprow],[data-repmodo],[data-rtrama],[data-rtfresco],[data-repretry],[data-agmode],[data-wgday],[data-agrama],[data-agfase],[data-agmas],[data-agmes],[data-agvista],[data-agclr],[data-agnuevo],[data-mnrama],[data-mnorigen],[data-mnsig],[data-mncrear],[data-open],[data-result],[data-qr],[data-qrfirmo],[data-qrmot],[data-qrdet],[data-qrvolver],[data-bloq],[data-nuevo],[data-week],[data-day],[data-sum],[data-chip],[data-abog],[data-close],[data-res],[data-motivo],[data-save],[data-bqwho],[data-bqtodo],[data-agabrir],[data-savebq],[data-delbq],[data-retry],[data-pastefor],[data-pasteall],[data-rvcheck],[data-rvtoggle],[data-rvsave],[data-rvback],[data-yo],[data-yocambiar],[data-vcabrir],[data-vcsalir],[data-vercomo],[data-visto],[data-conf],[data-escribir],[data-agendar],[data-agfirmar],[data-agcorregir],[data-agdia],[data-slot],[data-agcorr],[data-saveag],[data-savecampos]');
+    var t = ev.target.closest('[data-visitade],[data-reptipo],[data-turabrir],[data-turcambiar],[data-turdesdeok],[data-turactual],[data-turver],[data-turretry],[data-turcopiar],[data-turconf],[data-turnoconf],[data-turcerrar],[data-intocultar],[data-reptile],[data-repctl],[data-repsemq],[data-pindesbloq],[data-fin],[data-equipo],[data-view],[data-undo],[data-agotra],[data-agbuscartodo],[data-ficha],[data-pinok],[data-pinback],[data-pinreset],[data-salir],[data-fimodo],[data-fase],[data-notasave],[data-datosave],[data-mnfase],[data-mnsin],[data-dupfase],[data-derivar],[data-reagsindia],[data-pasarbc],[data-dvsel],[data-dvhora],[data-dvsave],[data-deon],[data-deque],[data-desem],[data-decopia],[data-deamplio],[data-dedia],[data-dequick],[data-decopy],[data-devolver],[data-definde],[data-demodo],[data-desave],[data-decancel],[data-repweek],[data-deadm],[data-reprow],[data-repmodo],[data-rtrama],[data-rtfresco],[data-repretry],[data-agmode],[data-wgday],[data-agrama],[data-agfase],[data-agmas],[data-agmes],[data-agvista],[data-agclr],[data-agnuevo],[data-mnrama],[data-mnorigen],[data-mnsig],[data-mncrear],[data-open],[data-result],[data-qr],[data-qrfirmo],[data-qrmot],[data-qrdet],[data-qrvolver],[data-bloq],[data-nuevo],[data-week],[data-day],[data-sum],[data-chip],[data-abog],[data-close],[data-res],[data-motivo],[data-save],[data-bqwho],[data-bqtodo],[data-agabrir],[data-savebq],[data-delbq],[data-retry],[data-pastefor],[data-pasteall],[data-rvcheck],[data-rvtoggle],[data-rvsave],[data-rvback],[data-yo],[data-yocambiar],[data-vcabrir],[data-vcsalir],[data-vercomo],[data-visto],[data-conf],[data-escribir],[data-agendar],[data-agfirmar],[data-agcorregir],[data-agdia],[data-slot],[data-agcorr],[data-saveag],[data-savecampos]');
     if (!t) return;
     if (t.hasAttribute('data-intocultar')){ var oc=intOcultas(); ((state.data && state.data.paraMi)||[]).forEach(function(l){ intAbiertaMia(l).forEach(function(x){ var k=intOcId(l, x); if (x.tipo!=='control' && oc.indexOf(k)===-1) oc.push(k); }); }); var antes=store(intOcKey())||'[]'; store(intOcKey(), JSON.stringify(oc.slice(-300))); render(); toastUndo('Listo, lo saqué. Si te llega una consulta nueva, vuelve a aparecer.', function(){ store(intOcKey(), antes); render(); }); return; }
     if (t.hasAttribute('data-pindesbloq')){ var nd=t.getAttribute('data-pindesbloq'); t.disabled=true; t.textContent='Desbloqueando…'; call('desbloquearPin', {nombre:nd}).then(function(p){ if (state.data) state.data.pines=p; if (state.sheet) renderSheet(); render(); toast('Listo: '+nd+' ya puede entrar de nuevo.'); }).catch(function(e){ t.disabled=false; toast((e&&e.message)||'No se pudo desbloquear.', true); }); return; }
@@ -6958,6 +6960,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (t.hasAttribute('data-visto')){ markAllSeen(); render(); toast('Listo, novedades vistas'); return; }
     if (t.hasAttribute('data-conf')){ var cp=t.getAttribute('data-conf').split('|'), cv=cp.pop(), cc=cp.pop(); saveConf(cp.join('|'), cc, cv); return; } // el ID puede tener '|' (fuente|pestaña|ID)
     if (t.hasAttribute('data-escribir')){ openSheet({type:'escribir', id:t.getAttribute('data-escribir')}); return; }
+    if (t.hasAttribute('data-visitade')){ var vd=t.getAttribute('data-visitade'); if (findLead(vd)){ closeSearch(); openSheet({type:'nuevo', cliente:true, de:vd}); } return; }
     if (t.hasAttribute('data-agendar')){ closeSearch(); openSheet({type:'agendar', id:t.getAttribute('data-agendar')}); return; }
     if (t.hasAttribute('data-agfirmar')){ closeSearch(); openSheet({type:'agendar', id:t.getAttribute('data-agfirmar')}); if (state.draft){ state.draft.firmar=true; renderSheet(); } return; }
     if (t.hasAttribute('data-agcorregir')){ closeSearch(); openSheet({type:'agendar', id:t.getAttribute('data-agcorregir')}); if (state.draft){ state.draft.corregir=true; renderSheet(); } return; }
