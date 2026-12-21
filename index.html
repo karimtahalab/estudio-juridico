@@ -2436,6 +2436,10 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return '<div class="ag-acc"><button class="ag-acc-b cli" data-nuevocli="'+d+'"><span class="ic" aria-hidden="true">👤</span><span><b>Anotar visita de cliente</b><small>No cuenta como consulta</small></span></button>'+
       '<button class="ag-acc-b" data-nuevo="'+d+'">'+I.lock+'<span><b>Bloquear horario</b><small>No se agenda ahí</small></span></button></div>';
   }
+  // Día que se propone al anotar desde la vista Semana: hoy (o el próximo hábil) y, en una semana que todavía no llegó, su lunes. Se puede cambiar en la hoja
+  function diaVisita(lunes){ var h=nowBA().date, d=isHabil(h)?h:nextHabil(h); return lunes>d ? (isHabil(lunes)?lunes:nextHabil(lunes)) : d; }
+  // Ya firmó y tiene que volver al estudio: se anota como visita, sin tocar la fase (no es una consulta nueva)
+  function visitaBtn(l){ return (l && !l.parcial && FASE_RES[l.fase]==='firmo' && bqPersonas().length) ? '<button class="btn3" data-visitade="'+esc(l.id)+'">'+I.cal+'Agendar visita</button>' : ''; }
   // A quién le puede anotar algo en la agenda cada uno: administración e intakers, a cualquiera de los que ven; el resto, solo a sí mismo
   function bqPersonas(){ var ps=personas(), yo=state.me&&state.me.nombre; return (rol()==='admin' || puede('confirmar')) ? ps : ps.filter(function(p){ return p===yo; }); }
   function bqRow(b, o){
@@ -2657,7 +2661,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (state.dispEdit) return deView();
     if (modoAgenda()==='semana'){
       var ws=weekRange(), nw=inWeek().length;
-      return { h1:'Agenda', p:'Semana del '+dnum(ws.mon)+'/'+(mnum(ws.mon)+1)+' al '+dnum(ws.sun)+'/'+(mnum(ws.sun)+1)+', '+plural(nw,'consulta','consultas'), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:deBoton()+novBanner()+weekGrid() };
+      return { h1:'Agenda', p:'Semana del '+dnum(ws.mon)+'/'+(mnum(ws.mon)+1)+' al '+dnum(ws.sun)+'/'+(mnum(ws.sun)+1)+', '+plural(nw,'consulta','consultas'), extra:seg()+'<div class="agbar">'+weekNav()+agModoSeg()+'</div>', body:deBoton()+novBanner()+agAcciones(diaVisita(ws.mon))+weekGrid() };
     }
     if (state.week===0 && !state.weekDay) state.weekDay=(isHabil(today) || onDate(today).length) ? today : nextHabil(today);
     if (state.week===0 && state.weekDay && state.weekDay>weekRange().sun) state.week=1;
@@ -2828,7 +2832,11 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
       var who = state.abog!=='Todas' ? state.abog : ((state.data.user&&state.data.user.abogada)||'');
       var hh = Math.min(19, Math.max(8, Math.ceil((nowBA().min+1)/30)*30/60|0));
       state.draft={ abogada:who, fecha:sh.fecha||nowBA().date, todoDia:false, desde:('0'+hh).slice(-2)+':00', hasta:('0'+(hh+1)).slice(-2)+':00', aclaracion:'' };
-      if (sh.cliente){ var yoCli=state.me&&state.me.nombre; state.draft.cliente=true; state.draft.nombre=''; state.draft.tel=''; state.draft.nota=''; state.draft.hasta=cliMas(state.draft.desde, 30); var bpC=bqPersonas(); if (yoCli && bpC.indexOf(yoCli)!==-1) state.draft.abogada=yoCli; else if (bpC.indexOf(state.draft.abogada)===-1) state.draft.abogada=bpC.length===1?bpC[0]:''; }
+      if (sh.cliente){ var yoCli=state.me&&state.me.nombre; state.draft.cliente=true; state.draft.nombre=''; state.draft.tel=''; state.draft.nota=''; state.draft.hasta=cliMas(state.draft.desde, 30); var bpC=bqPersonas(); if (yoCli && bpC.indexOf(yoCli)!==-1) state.draft.abogada=yoCli; else if (bpC.indexOf(state.draft.abogada)===-1) state.draft.abogada=bpC.length===1?bpC[0]:'';
+        var lv=sh.de ? findLead(sh.de) : null; // desde la ficha de alguien que ya firmó: nombre, teléfono, abogada y hora de su consulta
+        if (lv){ var hv=hmin(lv.hora); state.draft.nombre=lv.nombre||''; state.draft.tel=lv.tel||''; state.draft.fecha=nextHabil(nowBA().date);
+          if (bpC.indexOf(lv.abogada)!==-1) state.draft.abogada=lv.abogada;
+          if (hv!==null && hv%30===0 && hv>=7*60 && hv<=20*60+30){ state.draft.desde=cliMas(lv.hora, 0); state.draft.hasta=cliMas(lv.hora, 30); } } }
       else { var bpN=bqPersonas(); if (bpN.indexOf(state.draft.abogada)===-1) state.draft.abogada=bpN.length===1?bpN[0]:''; } // bloquear: solo a quien le puede bloquear
     }
     if (sh.type==='bloq') state.draft={ armed:false };
@@ -2935,6 +2943,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (puede('agendar') && (isPend(s) || needsResult(l) || s==='reagenda' || s==='novino')) html += '<button class="btn3" data-agendar="'+esc(l.id)+'">'+I.cal+'Reagendar</button>';
     // Vino y no firmó, y vuelve a firmar: turno nuevo en Consulta agendada (no cuenta como reagenda)
     if (puede('agendar') && s==='nofirmo') html += '<button class="btn3" data-agfirmar="'+esc(l.id)+'">'+I.cal+'Viene a firmar: agendar</button>';
+    html += visitaBtn(l);
     if (segPuede() && !l.parcial) html += '<button class="btn3" data-segnueva="'+esc(l.id)+'">📝 Nota de seguimiento</button>';
     // Vino y no firmó / no vino / pidió reagendar, y después de 3 mensajes no responde más: pasa a BC desde acá (pide confirmar con un segundo toque)
     if (puedeBC(l)){ var bq=state.bcConf===l.id; html += '<button class="btn3'+(bq?' on bc-conf':'')+'" data-pasarbc="'+esc(l.id)+'">'+(bq?'Tocá de nuevo para confirmar: pasa a BC y sale de la agenda':'🚫 No responde más: pasar a BC')+'</button>'; }
@@ -3123,6 +3132,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     return html;
   }
   document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-nuevocli]'); if (!t) return; openSheet({type:'nuevo', fecha:t.getAttribute('data-nuevocli'), cliente:true}); });
+  document.addEventListener('click', function(ev){ var t=ev.target.closest && ev.target.closest('[data-visitade]'); if (!t) return; var id=t.getAttribute('data-visitade'); if (!findLead(id)) return; closeSearch(); openSheet({type:'nuevo', cliente:true, de:id}); });
   function saveBloqueo(){
     syncNuevo(); var d=state.draft, cli=!!d.cliente;
     if (cli && !String(d.nombre||'').trim()){ toast('Escribí el nombre del cliente.', true); var cn=$('cliNom'); if (cn) cn.focus(); return; }
@@ -4159,6 +4169,7 @@ body:has(#entorno-prueba) .sc-preg{bottom:calc(114px + env(safe-area-inset-botto
     if (phone(l.tel)) html += '<div class="big-acts"><a href="'+telHref(l.tel)+'" target="_top">'+I.call+'Llamar</a><a class="wa" href="'+waHref(l.tel)+'" target="_blank" rel="noopener">'+I.chat+'WhatsApp</a></div>';
     html += wspFicha(l);
     if (rol()==='intaker' && scLista().some(function(x){ return x.id===l.id; })) html += '<button class="btn3" data-levante="'+esc(l.id)+'">✓ Ya lo contacté por otro lado (llamada, otro WhatsApp)</button>';
+    html += visitaBtn(l);
     if (ag) html += '<div class="pa-has" style="margin:12px 2px 0">Ya tiene consulta: '+esc(diaCorto(l.fecha))+' '+esc(l.hora||'')+(l.abogada?' con '+esc(l.abogada):'')+'</div><button class="btn3" data-open="'+esc(l.id)+'">Ver la consulta</button>';
     else if (puede('agendar')) html += '<button class="btn3 fi-ag" data-agendar="'+esc(l.id)+'">'+I.cal+'Agendar consulta</button>';
     if (ag || trDe(l) || trDespues(l)) html += trBlk(l);
